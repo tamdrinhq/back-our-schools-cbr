@@ -1,0 +1,21 @@
+# Dependencies for tools/build-cards.js and tools/qa.js (install with: npm i puppeteer-core axe-core)
+node_modules/
+package-lock.json
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor folders
+.vscode/
+.idea/
+
+# Local scratch output
+*.log
+tmp/
+
+# Old local files kept out of the public repo (unused Leaflet copy, early draft screenshots)
+site/vendor/leaflet/
+research/v0.*.png
+previews/

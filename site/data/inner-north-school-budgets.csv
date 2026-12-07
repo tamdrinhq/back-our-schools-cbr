@@ -1,0 +1,113 @@
+group,school,year,enrolments,total_budget,base_allocation,ses_equity,one_off_adjustment_2026,projected_actual_expenditure_2026,exceptions_2027,status,source
+inner-north,Majura Primary School,2023,793,6704747,6160457,544290,,,,published,S2
+inner-north,Majura Primary School,2024,796,7226924,6778163,448760,,,,published,S2
+inner-north,Majura Primary School,2025,778,7351906,6834674,517232,,,,published,S2
+inner-north,Majura Primary School,2026,748,9782700,6621212,514581,2646907,9186419,,published,S2
+inner-north,Majura Primary School,2027,748,7955895,6972511,701488,,,281896,projected,S1
+feeder,Palmerston District Primary School,2023,782,7085520,6227888,857632,,,,published,S2
+feeder,Palmerston District Primary School,2024,768,7372361,6474880,897481,,,,published,S2
+feeder,Palmerston District Primary School,2025,737,7649577,6548692,1100885,,,,published,S2
+feeder,Palmerston District Primary School,2026,691,10241305,6447598,1143352,2650356,9789878,,published,S2
+feeder,Palmerston District Primary School,2027,691,8813791,6891400,1395233,,,527158,projected,S1
+inner-north,Ainslie Primary School,2023,480,4516854,4201417,315438,,,,published,S2
+inner-north,Ainslie Primary School,2024,441,4429232,4199815,229417,,,,published,S2
+inner-north,Ainslie Primary School,2025,386,4369484,3968013,401471,,,,published,S2
+inner-north,Ainslie Primary School,2026,371,5171136,4005426,407102,758608,5153299,,published,S2
+inner-north,Ainslie Primary School,2027,371,4720046,4137238,582807,,,0,projected,S1
+feeder,Throsby School,2023,322,4049905,3299151,750754,,,,published,S2
+feeder,Throsby School,2024,351,4112414,3766971,345442,,,,published,S2
+feeder,Throsby School,2025,398,4715725,4202451,513274,,,,published,S2
+feeder,Throsby School,2026,375,5889586,4073025,469126,1347434,5275510,,published,S2
+feeder,Throsby School,2027,375,4861505,4220517,640988,,,0,projected,S1
+inner-north,Turner School,2023,451,5674053,4324706,1349347,,,,published,S2
+inner-north,Turner School,2024,397,5206921,4242891,964030,,,,published,S2
+inner-north,Turner School,2025,355,4813993,4113722,700272,,,,published,S2
+inner-north,Turner School,2026,323,5804884,3991694,684901,1128289,5176074,,published,S2
+inner-north,Turner School,2027,323,4855416,4039723,815693,,,0,projected,S1
+feeder,Harrison School,2023,1602,15687450,13530794,2156657,,,,published,S2
+feeder,Harrison School,2024,1514,15275041,13459859,1815182,,,,published,S2
+feeder,Harrison School,2025,1427,15261905,13498835,1763070,,,,published,S2
+feeder,Harrison School,2026,1386,18006581,13680817,1869989,2455775,17060886,,published,S2
+feeder,Harrison School,2027,1386,16427376,14144963,2282413,,,0,projected,S1
+feeder,Neville Bonner Primary School,2023,787,6971782,6111416,860366,,,,published,S2
+feeder,Neville Bonner Primary School,2024,737,6981023,6116814,864209,,,,published,S2
+feeder,Neville Bonner Primary School,2025,695,7127103,6301770,825333,,,,published,S2
+feeder,Neville Bonner Primary School,2026,657,8286029,6088390,901195,1296445,7954544,,published,S2
+feeder,Neville Bonner Primary School,2027,657,7694501,6354694,1339807,,,0,projected,S1
+inner-north,Campbell High School,2023,590,6894268,6279457,614811,,,,published,S2
+inner-north,Campbell High School,2024,461,6033891,5465734,568157,,,,published,S2
+inner-north,Campbell High School,2025,414,6000173,5400935,599238,,,,published,S2
+inner-north,Campbell High School,2026,413,6491200,5614942,530050,346209,6227683,,published,S2
+inner-north,Campbell High School,2027,413,6091828,5722007,369821,,,0,projected,S1
+feeder,Margaret Hendry School,2023,641,6338678,5635605,703073,,,,published,S2
+feeder,Margaret Hendry School,2024,688,6822701,6027356,795345,,,,published,S2
+feeder,Margaret Hendry School,2025,735,7820915,6687247,1133668,,,,published,S2
+feeder,Margaret Hendry School,2026,818,10430299,7270364,1232961,1926975,9632323,,published,S2
+feeder,Margaret Hendry School,2027,818,9516061,7676233,1839828,,,0,projected,S1
+feeder,Ngunnawal Primary School,2023,745,7499742,6044635,1455107,,,,published,S2
+feeder,Ngunnawal Primary School,2024,742,7783328,6298496,1484832,,,,published,S2
+feeder,Ngunnawal Primary School,2025,749,8214857,6623844,1591012,,,,published,S2
+feeder,Ngunnawal Primary School,2026,731,9279356,6850461,1625159,803736,9125864,,published,S2
+feeder,Ngunnawal Primary School,2027,731,9079820,7337298,1742522,,,0,projected,S1
+feeder,Shirley Smith High School,2024,78,3423995,3286512,137483,,,,published,S2
+feeder,Shirley Smith High School,2025,188,3698924,3389582,309342,,,,published,S2
+feeder,Shirley Smith High School,2026,323,5722134,4760086,493327,468722,5536611,,published,S2
+feeder,Shirley Smith High School,2027,323,5512216,4927027,585189,,,0,projected,S1
+inner-north,Lyneham High School,2023,1061,10989087,10168946,820141,,,,published,S2
+inner-north,Lyneham High School,2024,1050,11411646,10606575,805071,,,,published,S2
+inner-north,Lyneham High School,2025,1042,12129571,10943939,1185632,,,,published,S2
+inner-north,Lyneham High School,2026,1029,13684423,11159988,1183131,1341304,13088955,,published,S2
+inner-north,Lyneham High School,2027,1029,13139576,11606696,1532880,,,0,projected,S1
+inner-north,Dickson College,2023,846,9294045,7453867,1840178,,,,published,S2
+inner-north,Dickson College,2024,841,9664216,7801352,1862863,,,,published,S2
+inner-north,Dickson College,2025,915,10581945,8837299,1744647,,,,published,S2
+inner-north,Dickson College,2026,989,11694874,9793044,1701225,200606,11090524,,published,S2
+inner-north,Dickson College,2027,989,11169078,9602064,1567014,,,0,projected,S1
+inner-north,O'Connor Cooperative School,2023,67,1242554,1191013,51541,,,,published,S2
+inner-north,O'Connor Cooperative School,2024,81,1352626,1286460,66166,,,,published,S2
+inner-north,O'Connor Cooperative School,2025,83,1422244,1387421,34824,,,,published,S2
+inner-north,O'Connor Cooperative School,2026,78,1477026,1390382,73125,13519,1583300,,published,S2
+inner-north,O'Connor Cooperative School,2027,78,1595817,1436058,159760,,,0,projected,S1
+feeder,Franklin Primary School,2023,490,4883380,4348799,534581,,,,published,S2
+feeder,Franklin Primary School,2024,534,5644227,4608082,1036145,,,,published,S2
+feeder,Franklin Primary School,2025,543,6031226,4964604,1066622,,,,published,S2
+feeder,Franklin Primary School,2026,549,6615817,5186050,1203391,226376,7116264,,published,S2
+feeder,Franklin Primary School,2027,549,7174451,5465953,1708498,,,0,projected,S1
+inner-north,Campbell Primary School,2023,336,3389557,3173942,215615,,,,published,S2
+inner-north,Campbell Primary School,2024,328,3479034,3295095,183939,,,,published,S2
+inner-north,Campbell Primary School,2025,308,3531061,3353221,177840,,,,published,S2
+inner-north,Campbell Primary School,2026,289,3766902,3323129,202130,241642,3813221,,published,S2
+inner-north,Campbell Primary School,2027,289,3860826,3436747,424079,,,0,projected,S1
+feeder,Gungahlin College,2023,1161,11232162,10297465,934697,,,,published,S2
+feeder,Gungahlin College,2024,1118,11342869,10294058,1048811,,,,published,S2
+feeder,Gungahlin College,2025,1114,12107687,10776807,1330880,,,,published,S2
+feeder,Gungahlin College,2026,1137,12951615,11463645,1487970,0,12738746,,published,S2
+feeder,Gungahlin College,2027,1137,12912184,11349461,1562723,,,0,projected,S1
+inner-north,Lyneham Primary School,2023,528,4906020,4404591,501429,,,,published,S2
+inner-north,Lyneham Primary School,2024,533,5099028,4610275,488753,,,,published,S2
+inner-north,Lyneham Primary School,2025,536,5577820,4984169,593651,,,,published,S2
+inner-north,Lyneham Primary School,2026,545,6073408,5135440,648619,289349,6378146,,published,S2
+inner-north,Lyneham Primary School,2027,545,6469939,5350464,1119475,,,0,projected,S1
+feeder,Amaroo School,2023,1829,18192046,15526844,2665201,,,,published,S2
+feeder,Amaroo School,2024,1802,18914501,16258164,2656338,,,,published,S2
+feeder,Amaroo School,2025,1683,19118658,16430542,2688116,,,,published,S2
+feeder,Amaroo School,2026,1606,22212287,16206205,2893467,3112615,20680695,,published,S2
+feeder,Amaroo School,2027,1606,20984079,17025573,3049863,,,908643,projected,S1
+inner-north,North Ainslie Primary School,2023,633,5945668,5200265,745403,,,,published,S2
+inner-north,North Ainslie Primary School,2024,613,5872481,5098340,774141,,,,published,S2
+inner-north,North Ainslie Primary School,2025,562,5878885,5089707,789178,,,,published,S2
+inner-north,North Ainslie Primary School,2026,570,6549289,5348407,834674,366208,6650246,,published,S2
+inner-north,North Ainslie Primary School,2027,570,6756040,5467443,1288597,,,0,projected,S1
+feeder,Aunty Agnes Shea High School,2025,81,3499984,3401429,98554,,,,published,S2
+feeder,Aunty Agnes Shea High School,2026,181,4002698,3505283,238373,259043,3847487,,published,S2
+feeder,Aunty Agnes Shea High School,2027,181,3925052,3551732,373319,,,0,projected,S1
+feeder,Gold Creek School,2023,1308,14107064,11734447,2372617,,,,published,S2
+feeder,Gold Creek School,2024,1342,14807792,12461697,2346095,,,,published,S2
+feeder,Gold Creek School,2025,1344,15618109,13086411,2531698,,,,published,S2
+feeder,Gold Creek School,2026,1339,18197682,13630257,2873194,1694231,17490913,,published,S2
+feeder,Gold Creek School,2027,1339,17872574,14626422,3246153,,,0,projected,S1
+inner-north,Black Mountain School,2023,132,7024007,3131269,3892739,,,,published,S2
+inner-north,Black Mountain School,2024,115,7209071,3494684,3714387,,,,published,S2
+inner-north,Black Mountain School,2025,109,7184029,3637262,3546767,,,,published,S2
+inner-north,Black Mountain School,2026,117,10975820,3832162,3852168,3291490,10275069,,published,S2
+inner-north,Black Mountain School,2027,117,11440397,4086336,7354061,,,0,projected,S1

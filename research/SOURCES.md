@@ -1,0 +1,67 @@
+# Sources and references
+
+Every figure on the site must cite one of these IDs. Accessed 7 December 2026 unless noted.
+Tier: **P** = primary/official data, **N** = news reporting, **A** = advocacy/opinion, **D** = design reference.
+
+## Official data and documents (Tier P)
+
+| ID | Source | What we use it for |
+|----|--------|--------------------|
+| S1 | ACT Government, *ACT public school budgets* (projected 2027 budgets, exceptions funding, explanatory notes). https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets | 2027 projected budget per school (total, base, SES/equity, exceptions); $1.2b system budget (+7.3%); SRS shares; $8m exceptions fund, $6,553,339 allocated; $25m disability model, $7m Aboriginal and Torres Strait Islander students, $7m specialist schools |
+| S2 | ACT Government, *Past school budgets* (2023, 2024, 2025, 2026 tables). https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets/past-school-budgets | Enrolments, total budget, base, equity per school 2023-2026; 2026 projected actual expenditure (the government's own baseline for 2027 comparisons) and the 2026 "one-off adjustment" |
+| S3 | ACT Public School System Resourcing Review, final report of the Expert Panel (PDF 2.55MB). https://www.act.gov.au/__data/assets/pdf_file/0011/3073961/ACT-Public-School-System-Resourcing-Review-final-report-of-the-Expert-Panel.PDF | Rationale for new model. **TODO: download and read in full (blocked from our tools; needs a manual download).** |
+| S4 | Australian Government Dept of Education, *Increased funding for ACT public schools* (Better and Fairer Schools Agreement, signed 19 Nov 2024). https://www.education.gov.au/node/18765 | Federal share rising to 22.5% of SRS by 2026; extra $110.5m 2025-2029 for ACT public schools |
+| S5 | Better and Fairer Schools Agreement 2025-2034. https://www.education.gov.au/recurrent-funding-schools/national-school-reform-agreement/better-and-fairer-schools-agreement-20252034 | Context on national agreement |
+| S6 | ACT-Commonwealth bilateral agreement (PDF). https://www.education.gov.au/download/19187/australian-capital-territory-bilateral-agreement-better-and-fairer-schools-agreement-full-and-fair/41453/document/pdf | Detail of ACT obligations (80% → 81.5% of SRS by 2030) |
+| S7 | ACT Budget 2026-27, Budget Statement F (Education). https://www.treasury.act.gov.au/__data/assets/pdf_file/0011/3080765/ACT-Budget-2026-27-Statement-F.pdf | **TODO: read** for directorate-level figures |
+| S8 | AEU ACT Branch, 2025 Budget Submission. https://www.treasury.act.gov.au/__data/assets/pdf_file/0004/2888455/104.-AEU_ACT_Branch_Budget_Submission_2025.pdf | **TODO: read** for union position |
+| S9 | ACT Assembly, QTON 003 answer, AEU classes without teachers by school level. https://www.parliament.act.gov.au/__data/assets/pdf_file/0005/3101747/QTON-003-Answer-AEU-Classes-without-teachers-by-school-level-LEE.pdf | **TODO: read** |
+| S10 | My School (ACARA). https://myschool.edu.au/ | ICSEA, enrolment profile per school (not yet extracted). Note S1 warns My School finance figures are not comparable with school budgets. |
+
+## News reporting (Tier N)
+
+| ID | Source | Key facts |
+|----|--------|-----------|
+| S11 | ABC News, "At least 18 Canberra public schools will be worse off under new funding model", 17 Nov 2026. https://www.abc.net.au/news/2026-11-17/act-government-announces-budgets-canberra-schools/107395480 | 18 schools cut >5%, 22 up >5%; $40.5m extra in 2027; AEU: 43 schools under "extreme resourcing pressure" reduced to 13 by directorate |
+| S12 | ABC News, ACT school budget data shows funding gains and losses, 26 Nov 2026. https://www.abc.net.au/news/2026-11-26/act-school-budget-data-shows-funding-gains-and-losses/107428824 | 41 of 91 schools cut vs projected 2026 spend; 5 cut >10%; Majura −13.4%; every school except Wanniassa Hills higher than 2025 |
+| S13 | Region Canberra (Ian Bushnell), "The biggest school budget losers revealed as Minister relents", 26 Nov 2026. https://region.com.au/the-biggest-school-budget-losers-revealed-as-minister-relents/1018885/ | Majura −$1,230,524 (−13.4%), hardest hit in ACT; biggest cuts in North Canberra and Gungahlin; 16 of 18 big cuts are primary schools; savings via larger/combined classes, LSAs moved, extracurricular trimmed; Minister quotes |
+| S14 | Region Canberra, "All about equity: 18 schools big losers in 2027 budgets but government refuses to name them". https://region.com.au/all-about-equity-18-schools-big-losers-in-2027-budgets-but-government-refuses-to-name-them/1016537/ | Background |
+| S15 | Canberra Times (Sarah Lansdown), "Data reveals 58 ACT public schools facing funding cuts", 23 Sep 2026. https://www.canberratimes.com.au/story/9354528/act-public-schools-face-budget-cuts-58-schools-hit/ | Majura $2.2m cut (earlier data, vs 2026 budget); Majura moved preschool LSAs and stopped casual LSA shifts; Mount Rogers LSAs 30 → 3 |
+| S16 | Canberra Times, "ACT public schools: Budget cuts hit disadvantaged hardest". https://www.canberratimes.com.au/story/9362524/act-public-schools-budget-cuts-hit-disadvantaged-hardest/ | ICSEA analysis: lower-advantage schools hit harder |
+| S17 | Canberra Times, "ACT public schools face violence risk after 2027 budget cuts". https://www.canberratimes.com.au/story/9355310/act-public-schools-face-violence-risk-after-2027-budget-cuts/ | Crisis management team; LSAs cut; DG quote on lack of system-level data |
+| S18 | Canberra Times (Dylan Fox, opinion), "Why are Canberra schools facing a funding crisis?". https://www.canberratimes.com.au/story/9357553/why-are-canberra-schools-facing-a-funding-crisis/ | May 2026 review: 77 of 92 schools over budget; $4m moved from colleges to primaries; enrolment shift public → private |
+| S19 | Wisevoter, "ACT Assembly orders school funding documents", 3 Dec 2026. https://wisevoter.com/world/au/act/2026/12/03/act-assembly-orders-school-funding-documents | Assembly unanimously ordered modelling documents, due 15 Jan 2027; Ainslie −8.4%; $2m review of the model after cuts begin |
+| S21 | Canberra Daily, "Teachers warn of 'horror 2027' as ACT schools face budget cuts". https://canberradaily.com.au/teachers-warn-of-horror-2027-as-act-schools-face-budget-cuts/ | **TODO: read** |
+| S22 | Canberra Daily, "Larger classes, less support? ACT parents fear school funding cuts". https://canberradaily.com.au/larger-classes-less-support-act-parents-fear-school-funding-cuts/ | **TODO: read** |
+| S23 | Canberra Times editorial, "Transparency needed as ACT public schools face budget cuts". https://www.canberratimes.com.au/story/9355080/canberra-times-our-say-transparency-needed-as-act-public-schools-face-budget-cuts/ | **TODO: read** |
+
+## Civic process and enrolment areas (Tier P unless noted)
+
+| ID | Source | Use |
+|----|--------|-----|
+| S25 | Kurrajong electorate (Wikipedia, N tier, cross-check). https://en.wikipedia.org/wiki/Kurrajong_electorate | Inner north suburbs are in Kurrajong; members Barr, Stephen-Smith (Labor), Lee (Liberal), Emerson (Independent), Greens seat |
+| S26 | Elections ACT, Casual vacancies in the 11th Legislative Assembly. https://www.elections.act.gov.au/elections/casual-vacancies/casual-vacancies-in-the-11th-legislative-assembly-2024-2028 | Rattenbury resigned 15 May 2026; Rebecca Vassarotti (Greens) declared elected 5 Jun 2026 |
+| S27 | ACT Government, Find a school in your Priority Enrolment Area. https://www.act.gov.au/education-and-training/find-a-school-and-enrol/find-a-school-in-your-priority-enrolment-area | Feeder layer: all Gungahlin suburbs share the Gungahlin College / Dickson College PEA; Watson and Downer share Shirley Smith High; inner north primary to high mapping |
+| S28 | ACT Legislative Assembly, Petitions explainer. https://www.parliament.act.gov.au/visit-and-learn/learn/resources/tx/petitions | Paper and e-petitions; MLA sponsor needed; minister responds within 3 months; 500+ signatures referred to committee |
+| S29 | ACT Legislative Assembly e-petitions. https://epetitions.parliament.act.gov.au | Where to sign/start |
+| S30 | ACT Legislative Assembly, Find a member. https://www.parliament.act.gov.au/members/find | MLA contact details |
+
+## Map data
+
+| ID | Source | Use |
+|----|--------|-----|
+| S20 | OpenStreetMap contributors, via Nominatim geocoder (ODbL). https://www.openstreetmap.org/copyright | School point locations (OSM ids in data file). Attribution "© OpenStreetMap contributors" required on the map. |
+| S24 | ACTGOV School Location Current (data.gov.au / ACTmapi). https://data.gov.au/data/dataset/actgov-school-location-current | Official alternative for locations; link moved, re-check |
+
+## Not used (and why)
+- World Socialist Web Site articles (wsws.org): partisan; only use to find primary sources, never cite.
+- Aggregators (KioskNews, khanlist, headtopics, futurepositive): reprints; cite the original.
+
+## School crests
+- **S31** School crests, shown from each school's official website (header logo images at www.<school>.act.edu.au, listed in `data/school-logos.json`). The crests belong to the schools. Accessed 7 Dec 2026.
+- **S32** Region Canberra (Ian Bushnell), "Vive la révolution: School resourcing review cements the long overdue ACT schools shake-up", 29 May 2026. https://region.com.au/vive-la-revolution-school-resourcing-review-cements-the-long-overdue-act-schools-shake-up/970142/ Supports the timeline entry "May 2026: independent review released". S11 doesn't give a month, so S11 is no longer used for that entry.
+
+## Re-check on 7 Dec 2026 (v0.7)
+- S1 and S2 were re-read live. Every 2027, 2026, 2025, 2024 and 2023 figure for all 23 schools matches the site's data exactly. ACT ranks were recomputed across all 92 schools and all 23 match. 18 schools face cuts of more than 5%, 42 of 92 face a cut, and Majura is the largest cut (−13.40%, next is Latham at −12.96%).
+- S13 is no longer cited for "Majura largest cut". Region's article body says Majura and Latham are both at −12.96%, which contradicts its own lead (13.4%). The hero now cites S12 (ABC, 13.4%) plus our calculation.
+- S26 confirms Rebecca Vassarotti (Greens) filled Shane Rattenbury's Kurrajong seat in June 2026. The five Kurrajong MLAs on the site are correct.

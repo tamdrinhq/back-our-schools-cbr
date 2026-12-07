@@ -1,0 +1,465 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.155136,
+     -35.2381569
+    ]
+   },
+   "properties": {
+    "id": "majura-primary",
+    "group": "inner-north",
+    "name": "Majura Primary School",
+    "type": "Primary (P–6)",
+    "suburb": "Watson",
+    "osm": "way/15881039",
+    "pct_change_2027_vs_2026_projected_actual": -13.4,
+    "change_$": -1230524
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.120819,
+     -35.196906
+    ]
+   },
+   "properties": {
+    "id": "palmerston-primary",
+    "group": "feeder",
+    "name": "Palmerston District Primary School",
+    "type": "Primary (P–6)",
+    "suburb": "Palmerston",
+    "osm": "relation/9967179",
+    "pct_change_2027_vs_2026_projected_actual": -9.97,
+    "change_$": -976087
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.1395941,
+     -35.2733784
+    ]
+   },
+   "properties": {
+    "id": "ainslie-primary",
+    "group": "inner-north",
+    "name": "Ainslie Primary School",
+    "type": "Primary (P–6)",
+    "suburb": "Braddon",
+    "osm": "way/547147145",
+    "pct_change_2027_vs_2026_projected_actual": -8.41,
+    "change_$": -433253
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.1656,
+     -35.192286
+    ]
+   },
+   "properties": {
+    "id": "throsby",
+    "group": "feeder",
+    "name": "Throsby School",
+    "type": "Primary (P–6)",
+    "suburb": "Throsby",
+    "osm": "way/616094425",
+    "pct_change_2027_vs_2026_projected_actual": -7.85,
+    "change_$": -414005
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.1259577,
+     -35.2646881
+    ]
+   },
+   "properties": {
+    "id": "turner-school",
+    "group": "inner-north",
+    "name": "Turner School",
+    "type": "Primary (P–6)",
+    "suburb": "Turner",
+    "osm": "way/19853797",
+    "pct_change_2027_vs_2026_projected_actual": -6.2,
+    "change_$": -320658
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.152253,
+     -35.199758
+    ]
+   },
+   "properties": {
+    "id": "harrison",
+    "group": "feeder",
+    "name": "Harrison School",
+    "type": "Combined (P–10)",
+    "suburb": "Harrison",
+    "osm": "way/23099945",
+    "pct_change_2027_vs_2026_projected_actual": -3.71,
+    "change_$": -633510
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.140661,
+     -35.161903
+    ]
+   },
+   "properties": {
+    "id": "neville-bonner",
+    "group": "feeder",
+    "name": "Neville Bonner Primary School",
+    "type": "Primary (P–6)",
+    "suburb": "Bonner",
+    "osm": "way/227402402",
+    "pct_change_2027_vs_2026_projected_actual": -3.27,
+    "change_$": -260043
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.1468083,
+     -35.277704
+    ]
+   },
+   "properties": {
+    "id": "campbell-high",
+    "group": "inner-north",
+    "name": "Campbell High School",
+    "type": "High (7–10)",
+    "suburb": "Campbell",
+    "osm": "way/51537581",
+    "pct_change_2027_vs_2026_projected_actual": -2.18,
+    "change_$": -135855
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.112419,
+     -35.15201
+    ]
+   },
+   "properties": {
+    "id": "margaret-hendry",
+    "group": "feeder",
+    "name": "Margaret Hendry School",
+    "type": "Primary (P–6)",
+    "suburb": "Taylor",
+    "osm": "way/675336463",
+    "pct_change_2027_vs_2026_projected_actual": -1.21,
+    "change_$": -116262
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.110955,
+     -35.168807
+    ]
+   },
+   "properties": {
+    "id": "ngunnawal-primary",
+    "group": "feeder",
+    "name": "Ngunnawal Primary School",
+    "type": "Primary (P–6)",
+    "suburb": "Ngunnawal",
+    "osm": "way/895154137",
+    "pct_change_2027_vs_2026_projected_actual": -0.5,
+    "change_$": -46044
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.153726,
+     -35.210348
+    ]
+   },
+   "properties": {
+    "id": "shirley-smith-high",
+    "group": "feeder",
+    "name": "Shirley Smith High School",
+    "type": "High (7–10)",
+    "suburb": "Kenny",
+    "osm": "way/941998471",
+    "pct_change_2027_vs_2026_projected_actual": -0.44,
+    "change_$": -24395
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.1295787,
+     -35.25214
+    ]
+   },
+   "properties": {
+    "id": "lyneham-high",
+    "group": "inner-north",
+    "name": "Lyneham High School",
+    "type": "High (7–10)",
+    "suburb": "Lyneham",
+    "osm": "way/20211272",
+    "pct_change_2027_vs_2026_projected_actual": 0.39,
+    "change_$": 50621
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.1532008,
+     -35.2488795
+    ]
+   },
+   "properties": {
+    "id": "dickson-college",
+    "group": "inner-north",
+    "name": "Dickson College",
+    "type": "College (11–12)",
+    "suburb": "Dickson",
+    "osm": "way/57922282",
+    "pct_change_2027_vs_2026_projected_actual": 0.71,
+    "change_$": 78554
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.1201815,
+     -35.2610554
+    ]
+   },
+   "properties": {
+    "id": "oconnor-cooperative",
+    "group": "inner-north",
+    "name": "O'Connor Cooperative School",
+    "type": "Primary (K–6)",
+    "suburb": "O'Connor",
+    "osm": "way/695887698",
+    "pct_change_2027_vs_2026_projected_actual": 0.79,
+    "change_$": 12517
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.144807,
+     -35.196246
+    ]
+   },
+   "properties": {
+    "id": "franklin-primary",
+    "group": "feeder",
+    "name": "Franklin Primary School",
+    "type": "Primary (P–6)",
+    "suburb": "Franklin",
+    "osm": "way/221077611",
+    "pct_change_2027_vs_2026_projected_actual": 0.82,
+    "change_$": 58187
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.1565619,
+     -35.2899448
+    ]
+   },
+   "properties": {
+    "id": "campbell-primary",
+    "group": "inner-north",
+    "name": "Campbell Primary School",
+    "type": "Primary (P–6)",
+    "suburb": "Campbell",
+    "osm": "way/53072779",
+    "pct_change_2027_vs_2026_projected_actual": 1.25,
+    "change_$": 47605
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.12989,
+     -35.185457
+    ]
+   },
+   "properties": {
+    "id": "gungahlin-college",
+    "group": "feeder",
+    "name": "Gungahlin College",
+    "type": "College (11–12)",
+    "suburb": "Gungahlin",
+    "osm": "way/147809718",
+    "pct_change_2027_vs_2026_projected_actual": 1.36,
+    "change_$": 173438
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.1260377,
+     -35.251584
+    ]
+   },
+   "properties": {
+    "id": "lyneham-primary",
+    "group": "inner-north",
+    "name": "Lyneham Primary School",
+    "type": "Primary (P–6)",
+    "suburb": "Lyneham",
+    "osm": "relation/13931980",
+    "pct_change_2027_vs_2026_projected_actual": 1.44,
+    "change_$": 91793
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.127458,
+     -35.165599
+    ]
+   },
+   "properties": {
+    "id": "amaroo",
+    "group": "feeder",
+    "name": "Amaroo School",
+    "type": "Combined (P–10)",
+    "suburb": "Amaroo",
+    "osm": "node/5183475363",
+    "pct_change_2027_vs_2026_projected_actual": 1.47,
+    "change_$": 303384
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.1471574,
+     -35.2547957
+    ]
+   },
+   "properties": {
+    "id": "north-ainslie-primary",
+    "group": "inner-north",
+    "name": "North Ainslie Primary School",
+    "type": "Primary (P–6)",
+    "suburb": "Ainslie",
+    "osm": "way/51318373",
+    "pct_change_2027_vs_2026_projected_actual": 1.59,
+    "change_$": 105794
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.109624,
+     -35.1521
+    ]
+   },
+   "properties": {
+    "id": "aunty-agnes-shea-high",
+    "group": "feeder",
+    "name": "Aunty Agnes Shea High School",
+    "type": "High (7–10)",
+    "suburb": "Taylor",
+    "osm": "way/762985171",
+    "pct_change_2027_vs_2026_projected_actual": 2.02,
+    "change_$": 77565
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.095173,
+     -35.179954
+    ]
+   },
+   "properties": {
+    "id": "gold-creek",
+    "group": "feeder",
+    "name": "Gold Creek School",
+    "type": "Combined (P–10)",
+    "suburb": "Nicholls",
+    "osm": "relation/7265816",
+    "pct_change_2027_vs_2026_projected_actual": 2.18,
+    "change_$": 381661
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.1130609,
+     -35.2648595
+    ]
+   },
+   "properties": {
+    "id": "black-mountain",
+    "group": "inner-north",
+    "name": "Black Mountain School",
+    "type": "Specialist (7–12)",
+    "suburb": "O'Connor",
+    "osm": "way/51372028",
+    "pct_change_2027_vs_2026_projected_actual": 11.34,
+    "change_$": 1165328
+   }
+  }
+ ]
+}
