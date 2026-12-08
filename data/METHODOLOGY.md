@@ -21,10 +21,15 @@ Secondary measures shown for honesty:
 
 ## ACT-wide ranking
 All 92 schools with both a 2026 and 2027 figure were ranked by % change (Whitlam School excluded: no 2027 figure).
-Rank 1 = largest proportional cut. Majura Primary ranks 1 of 92.
+Rank 1 = largest proportional cut. Majura Primary ranks 1 of 92. On the site this is the "cut rank", shown only for schools that get less.
+
+## ACT-wide funding per student
+`data/act-2027-all-schools.csv` copies two columns of the S1 2027 table for every school: 2026 enrolments and 2027 total projected budget (read 8 Dec 2026; Whitlam has no figures).
+Budget per student = total ÷ enrolments. All 92 schools are ranked, 1 = the most per student. `python3 data/add_per_student_rank.py` writes the rank into the site data and checks that each of our 23 per-student figures matches the all-schools table.
+Majura Primary ranks 90 of 92 ($10,636); only Narrabundah College ($10,623) and Garran Primary ($10,510) get less per student. The four specialist schools (Black Mountain, The Woden School, Malkara, Cranleigh) rank 1 to 4, at $86,878 to $97,781.
 
 ## Caveats the site must state (from S1, S2)
-- 2027 figures are **projections** based on Feb 2026 enrolments; final budgets come after the Feb 2027 census (March-April 2027).
+- 2027 figures are **projections** based on Feb 2026 enrolments; final funding is updated using February 2027 census enrolments (S1), and schools receive their final 2027 budgets in Term 1 2027 (S38).
 - Government says budgets are not like-for-like across years or schools and differ from My School finance data.
 - Per-student figures are our calculation (budget ÷ enrolments shown in the same table).
 - Nominal dollars. Not yet adjusted for inflation or the teacher pay rise. **TODO:** add Canberra CPI (ABS) and the agreed

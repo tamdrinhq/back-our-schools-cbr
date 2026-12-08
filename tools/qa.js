@@ -1,15 +1,31 @@
 // Automated checks for the site. Prints PASS/FAIL per check and exits 1 if anything fails.
 // Run from the repository root:
-//   NODE_PATH=<folder with puppeteer-core and axe-core> node tools/qa.js [path-to-chrome]
+//   npm install        (once)
+//   npm run qa         (finds Chrome or Edge; or: npm run qa -- "path\\to\\chrome.exe")
 // It opens site/index.html from disk, so map tiles and school crests (hotlinked) may not load: that is expected,
 // and the page must still work (simplified map, initials instead of crests).
 const fs = require('fs'), path = require('path');
-const puppeteer = require('puppeteer-core');
+let puppeteer;
+try { puppeteer = require('puppeteer-core'); }
+catch (e) { console.error('Missing tools. In the project folder run:  npm install   then try again.'); process.exit(1); }
 const ROOT = path.resolve(__dirname, '..');
 const URL = 'file://' + path.join(ROOT, 'site/index.html');
 const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site-config.json'), 'utf8'));
-const chrome = process.argv[2] || '/usr/bin/google-chrome';
+// Finds Chrome or Edge on Windows, macOS or Linux, unless a path is given on the command line.
+function findBrowser(arg) {
+  if (arg) return arg;
+  const env = process.env, cands = process.platform === 'win32' ? [
+    `${env['PROGRAMFILES']}\\Google\\Chrome\\Application\\chrome.exe`, `${env['PROGRAMFILES(X86)']}\\Google\\Chrome\\Application\\chrome.exe`,
+    `${env.LOCALAPPDATA}\\Google\\Chrome\\Application\\chrome.exe`, `${env['PROGRAMFILES(X86)']}\\Microsoft\\Edge\\Application\\msedge.exe`,
+    `${env['PROGRAMFILES']}\\Microsoft\\Edge\\Application\\msedge.exe`]
+    : process.platform === 'darwin' ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge']
+    : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge'];
+  const hit = cands.find(p => { try { return require('fs').existsSync(p); } catch (e) { return false; } });
+  if (!hit) { console.error('Could not find Chrome or Edge. Pass its path, for example: npm run qa -- "C:\\path\\to\\chrome.exe"'); process.exit(1); }
+  return hit;
+}
+const chrome = findBrowser(process.argv[2]);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 let failed = 0;
@@ -38,6 +54,30 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     check(`${w}px: no script errors`, !errs.length, errs.join(' | '));
     check(`${w}px: no sideways scrolling`, r.overflow <= 0, r.overflow + 'px');
     check(`${w}px: headline and school picker visible without scrolling`, r.fold);
+    // v0.8 layout: on phones and narrow screens the school card sits straight under the picker and the four steps are a
+    // swipeable row with step buttons; on desktop the card sits under the map and the steps scroll with a sticky picture.
+    const narrow = w <= 900;
+    const l = await p.evaluate(() => ({
+      cardUnderPicker: !!document.querySelector('#cardSlot #card'), cardUnderMap: !!document.querySelector('.mapwrap #card'),
+      nav: getComputedStyle(document.getElementById('storyNav')).display !== 'none',
+      days: document.getElementById('cdDays').textContent,
+    }));
+    check(`${w}px: school card is ${narrow ? 'under the picker' : 'under the map'}`, narrow ? l.cardUnderPicker : l.cardUnderMap, JSON.stringify(l));
+    check(`${w}px: step buttons ${narrow ? 'shown' : 'hidden'}`, l.nav === narrow);
+    if (narrow) {
+      await p.click('#stNext'); await wait(700);
+      const st = await p.evaluate(() => [document.getElementById('stCount').textContent, document.querySelector('.story-steps li.on').dataset.stage]);
+      check(`${w}px: Next step button moves to step 2`, st[0] === 'Step 2 of 4' && st[1] === '2', st.join(' / '));
+    }
+    check(`${w}px: census countdown shows a number of days (or "Now")`, /^(\d+|Now)$/.test(l.days) || new Date() >= new Date(2027, 2, 1), l.days);
+    await p.close();
+  }
+
+  // 1b. Accessibility (axe-core) on the phone layout too: it has its own controls (swipeable steps, the card under the picker).
+  for (const [w, h] of [[390, 844], [768, 1024]]) {
+    const { p } = await open(b, w, h);
+    await p.evaluate(() => { const d = document.querySelector('.stu-more'); if (d) d.open = true; });
+    const v = await axe(p); check(`${w}px: accessibility scan: 0 violations`, !v.length, v.join(', '));
     await p.close();
   }
 
@@ -45,6 +85,9 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
 
   // 2. Accessibility (axe-core, WCAG 2 A/AA rules) on the page.
   const v = await axe(p); check('accessibility scan of the page: 0 violations', !v.length, v.join(', '));
+
+  // 2b. The map holds clickable school markers once tiles load, so it must not be labelled as one picture (axe nested-interactive).
+  check('map container is not role="img"', await p.evaluate(() => document.getElementById('map').getAttribute('role') !== 'img'));
 
   // 3. Citations: every citation link points at a source that exists, and every figure in the text has a citation.
   const c = await p.evaluate(() => {
@@ -110,6 +153,38 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   check(`icon files exist (${s.icons.length})`, s.icons.length >= 4 && !missingIcons.length, missingIcons.join(', '));
   const share = fs.readFileSync(path.join(ROOT, 'site/s/majura-primary.html'), 'utf8');
   check('share page uses the configured address for its preview image', share.includes(`content="${cfg.siteUrl}cards/majura-primary-wide.png"`));
+
+  // 8b. "What these cuts mean for students" and the second comparison on the school card.
+  s = await p.evaluate(() => ({
+    section: !!document.getElementById('students'),
+    cards: document.querySelectorAll('#students .pic').length,
+    vsBudget: (document.querySelector('#card .vs-budget') || {}).textContent || '',
+  }));
+  check('students section has its three pictures', s.section && s.cards === 3, JSON.stringify(s));
+  await p.evaluate(() => { location.hash = 'majura-primary'; }); await wait(300);
+  s = await p.evaluate(() => document.querySelector('#card .vs-budget').textContent);
+  check('Majura card shows −18.7% against its 2026 budget', s.includes('−18.7%') && s.includes('−$1.83m'), s);
+  s = await p.evaluate(() => [...document.querySelectorAll('#students sup.src a')].map(a => a.getAttribute('href').slice(1)).filter(i => !document.getElementById(i)));
+  check('every citation in the students section points at a listed source', !s.length, s.join(', '));
+
+  // 8c. Funding per student: all 23 schools, in ACT-wide rank order (out of 92); Majura is 90th. The switch shows and hides the two views.
+  await p.click('.view-switch button[data-view=per]'); await wait(200);
+  s = await p.evaluate(() => ({ shown: !document.getElementById('viewPer').hidden && document.getElementById('viewChange').hidden,
+    ranks: [...document.querySelectorAll('#perList .prow .prk')].map(e => +e.textContent.replace(/\D/g, '')) }));
+  check('per-student view lists all 23 schools in ACT rank order, Majura 90th of 92', s.shown && s.ranks.length === 23 && s.ranks.every((r, i) => r >= 1 && r <= 92 && (!i || r > s.ranks[i - 1])) && s.ranks[22] === 90, JSON.stringify(s));
+  await p.click('.view-switch button[data-view=change]'); await wait(200);
+
+  // 8d. School-reported changes: Majura shows its six sourced items; a cut school with no public reports says so.
+  await p.evaluate(() => { location.hash = 'majura-primary'; }); await wait(300);
+  s = await p.evaluate(() => [...document.querySelectorAll('#card .chip')].map(c => c.querySelectorAll('sup.src').length));
+  check('Majura card shows 6 reported changes, each with a source', s.length === 6 && s.every(n => n > 0), JSON.stringify(s));
+  await p.evaluate(() => { location.hash = 'turner-school'; }); await wait(300);
+  s = await p.evaluate(() => !!document.querySelector('#card .c-imp.none'));
+  check('a cut school with no public reports says so on its card', s);
+
+  // 8e. One-tap email: goes to all five Members for Kurrajong and names the chosen school.
+  s = await p.evaluate(() => decodeURIComponent(document.getElementById('emailMlas').getAttribute('href')));
+  check('email link goes to all five Kurrajong MLAs and names the school', s.startsWith('mailto:') && (s.match(/@/g) || []).length === 5 && s.includes('Turner School'), s.slice(0, 120));
 
   // 9. Footer: Tamdrin logo links to tamdrin.com.au.
   s = await p.evaluate(() => { const a = document.querySelector('footer .made a'); return { href: a.href, alt: a.querySelector('img').alt }; });

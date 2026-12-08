@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://tamdrin.github.io/back-our-schools-cbr/">View the site</a> ·
+  <a href="https://tamdrinhq.github.io/back-our-schools-cbr/">View the site</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#run-it-yourself">Run it yourself</a> ·
   <a href="research/SOURCES.md">Sources</a>
@@ -31,7 +31,10 @@
 | 📖 **How the money works** | Four short steps explain where the money comes from and what changes. A small map and a bar change as you scroll through them. |
 | 🔗 **Every figure sourced** | Every number has a small link (S1, S12…) to the official page or news report it comes from. |
 | 🖼️ **Shareable image cards** | Each school has a square and a wide image, ready for Facebook, Instagram or a P&C group. The wide image is also the preview when someone shares a link. |
-| ✉️ **What you can do** | Lists the local MLAs to write to, and offers a suggested motion to take to your P&C. |
+| 🎒 **What it means for students** | Shows what the cuts can mean in class: fewer learning support assistants, bigger classes, support that moves. Includes Majura's reported LSA numbers, what the evidence says, the government's view and questions to ask your school. |
+| 💲 **Funding per student** | Each school's budget per student in 2026 and 2027, ranked across all 23 schools, as a chart and in the table. |
+| 📋 **What each school reports** | Where a school community has said publicly what the cut means (for example fewer learning support assistants), it shows on that school's card with its source. |
+| ✉️ **What you can do** | One tap opens an email to all five local MLAs with your school's figures filled in. Also: share your school's image card, and copy a motion for your P&C. |
 
 <p align="center">
   <img src="docs/screenshot-phone.png" alt="The site on a phone" width="260">
@@ -57,13 +60,13 @@ flowchart LR
   F --> G["site/cards/<br/>image cards"]
   F --> H["site/s/<br/>share pages"]
   F --> D
-  D --> I["tools/qa.js<br/>33 automated checks"]
+  D --> I["tools/qa.js<br/>automated checks"]
 ```
 
 - **A plain static site.** It's only HTML, CSS and JavaScript, with no server and nothing to compile. It runs free on GitHub Pages.
 - **The map** uses [MapLibre](https://maplibre.org) with free [OpenFreeMap](https://openfreemap.org) tiles (no API key). If the tiles can't load, it draws a simplified map instead.
 - **The measure** is the ACT Government's own comparison: the projected 2027 budget against projected 2026 spending. See [`data/METHODOLOGY.md`](data/METHODOLOGY.md).
-- **Fonts** are Fraunces and Inter, self-hosted. The design system is in [`DESIGN.md`](DESIGN.md).
+- **Fonts** are Newsreader (headlines and big numbers) and Atkinson Hyperlegible Next (everything else), self-hosted from `site/fonts/`. The design system is in [`DESIGN.md`](DESIGN.md).
 
 ## Run it yourself
 
@@ -78,25 +81,29 @@ flowchart LR
 
 ```json
 {
-  "siteUrl": "https://tamdrin.github.io/back-our-schools-cbr/",
-  "repoUrl": "https://github.com/Tamdrin/back-our-schools-cbr"
+  "siteUrl": "https://tamdrinhq.github.io/back-our-schools-cbr/",
+  "repoUrl": "https://github.com/tamdrinhq/back-our-schools-cbr"
 }
 ```
 
-Then rebuild the cards and share pages. The same command also updates the link-preview tags in `site/index.html`:
+Then rebuild the cards and share pages. The same command also updates the link-preview tags in `site/index.html`.
+
+**One-off setup for the tools.** Install [Node.js](https://nodejs.org), then in the project folder run:
 
 ```bash
-npm i puppeteer-core axe-core
-NODE_PATH=node_modules node tools/build-cards.js [path-to-chrome]
+npm install
 ```
 
-**Run the checks.** The script checks 4 screen sizes, accessibility (axe-core), citations, the school picker, sharing, the image pop-up, icons and link previews:
+This installs the two packages the tools need (`puppeteer-core` and `axe-core`) into `node_modules/`, which git ignores. The tools find Chrome or Edge by themselves on Windows, macOS and Linux.
 
 ```bash
-NODE_PATH=node_modules node tools/qa.js [path-to-chrome]
+npm run cards     # rebuild the image cards and share pages
+npm run qa        # run the checks
 ```
 
-It prints `PASS` or `FAIL` for each check and exits with 1 if anything fails.
+If your browser is somewhere unusual, pass its path, for example `npm run qa -- "C:\Program Files\Google\Chrome\Application\chrome.exe"`.
+
+The checks cover 4 screen sizes, accessibility (axe-core, at desktop, tablet and phone widths), citations, the school picker, sharing, the image pop-up, icons and link previews. Each check prints `PASS` or `FAIL`, and the run exits with 1 if anything fails.
 
 **Update the figures.**
 1. The ACT budget pages ([S1](https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets), [S2](https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets/past-school-budgets)) block automated downloads, so copy their tables from a browser.
@@ -116,7 +123,8 @@ site/                 the website (this folder is what gets published)
   cards/  s/          image cards and share pages (generated by tools/build-cards.js)
   fonts/ icons/ brand/ vendor/
 data/                 budget data, method, site address
-tools/                build-cards.js, qa.js
+tools/                build-cards.js, qa.js (run with npm run cards / npm run qa)
+package.json          the two tools' packages, and the font packages the site's fonts come from
 research/             SOURCES.md, VALIDATION.md, notes
 docs/                 screenshots for this README
 .github/workflows/    publishes site/ to GitHub Pages
@@ -142,7 +150,7 @@ TODO.md               open items and parked content
 | School crests | Belong to each school. **Not licensed for reuse.** |
 | Tamdrin name and logo | Tamdrin trademarks. **Not licensed for reuse.** |
 | Map data | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL). Tiles by [OpenFreeMap](https://openfreemap.org). |
-| Fonts | [Fraunces](https://github.com/undercasetype/Fraunces) and [Inter](https://rsms.me/inter/), SIL Open Font License |
+| Fonts | [Newsreader](https://github.com/productiontype/Newsreader) and [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), SIL Open Font License |
 | MapLibre GL JS | 3-Clause BSD |
 
 News sources are listed in [`research/SOURCES.md`](research/SOURCES.md). They stay the publishers' copyright. The full details are in [`LICENSE-CONTENT.md`](LICENSE-CONTENT.md).

@@ -19,3 +19,6 @@ tmp/
 site/vendor/leaflet/
 research/v0.*.png
 previews/
+
+# Working files from Claude sessions
+Claude outputs/

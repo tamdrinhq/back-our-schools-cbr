@@ -60,12 +60,16 @@ Parked HTML (v0.3, cited, validated on 7 Dec 2026):
 
 ## Other open items
 
-- The maintainer creates the public GitHub repository under Tamdrin and turns on GitHub Pages. Then set `siteUrl` and `repoUrl` in `data/site-config.json` and re-run `tools/build-cards.js` (see README). Nothing else needs editing.
+- Done (8 Dec 2026): the site is live on GitHub Pages at https://tamdrinhq.github.io/back-our-schools-cbr/ and `data/site-config.json` points there; cards and share pages are rebuilt.
 - Check the exact February 2027 census date and, if it is published, count down to it instead of 1 February.
-- Add the ACT funding review report (S3) once a stable link is found. The parliament PDF may serve: https://www.parliament.act.gov.au/__data/assets/pdf_file/0003/3080505/2_ACT-Public-School-System-Resourcing-Review-Final-report.pdf
+- Done in v0.9: the funding review report (S3) is linked using the Legislative Assembly copy.
+- "What these cuts mean for students": add LSA or staffing figures for other inner north schools only when a P&C, the school or the government publishes them. Check the 15 Jan 2027 document release for staffing profiles.
+- Majura P&C figures left out because they couldn't be checked: "two assistants for 29 classes, almost 650 students" in 2028. The published enrolment is 748 (S1), and the P&C's count may exclude preschool. Ask the P&C before using it.
+- Not used: the Minister quotes "over-resourced" and budgets "aren't set in stone", which appear in the Majura P&C guide. Use them only if they're found in Hansard or a news report.
+- Read the Canberra Times article on Majura LSAs (https://www.canberratimes.com.au/story/9398660/majura-primary-school-budget-cuts-hit-learning-support-staff/). It's paywalled, so it wasn't checked.
 - When the petition action comes back, re-add source S28 (ACT Legislative Assembly, Petitions: https://www.parliament.act.gov.au/visit-and-learn/learn/resources/tx/petitions). It was removed from the source list in v0.7 because nothing cites it now.
 - Real-terms change: adjust for Canberra CPI and the teacher pay rise (see data/METHODOLOGY.md).
-- Re-check all figures after the 15 Jan 2027 modelling release and the March to April 2027 final budgets.
+- Re-check all figures after the 15 Jan 2027 modelling release and when schools receive their final 2027 budgets in Term 1 2027 (S1, S38).
 - School crests are hotlinked from school websites; ask schools or the Education Directorate whether they are happy for them to be shown.
 
 ## Voices from our schools (removed in v0.6, 7 Dec 2026)
@@ -102,3 +106,7 @@ Yours sincerely,
   };
 
 ```
+
+## Added 8 Dec 2026 (v1.2)
+- School-reported changes: only Majura has public details so far. Ask P&Cs at the other cut schools (Ainslie, Turner, Campbell High, Palmerston, Throsby, Harrison, Neville Bonner, Margaret Hendry, Ngunnawal, Shirley Smith) whether they will publish what the cut means, then add it to `site/impacts.js` (see research/school-impacts.md).
+- The one-tap email goes to the Kurrajong MLAs. Gungahlin (Yerrabi) families are pointed to "find your MLAs". A second email for Yerrabi MLAs could be added for the feeder schools.

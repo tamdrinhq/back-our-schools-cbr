@@ -1,6 +1,6 @@
 # Sources and references
 
-Every figure on the site must cite one of these IDs. Accessed 7 December 2026 unless noted.
+Every figure on the site must cite one of these IDs. Accessed 7 December 2026 unless noted. S1, S2 and the sources cited in the students section were re-checked on 8 December 2026 (see research/VALIDATION.md).
 Tier: **P** = primary/official data, **N** = news reporting, **A** = advocacy/opinion, **D** = design reference.
 
 ## Official data and documents (Tier P)
@@ -9,7 +9,7 @@ Tier: **P** = primary/official data, **N** = news reporting, **A** = advocacy/op
 |----|--------|--------------------|
 | S1 | ACT Government, *ACT public school budgets* (projected 2027 budgets, exceptions funding, explanatory notes). https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets | 2027 projected budget per school (total, base, SES/equity, exceptions); $1.2b system budget (+7.3%); SRS shares; $8m exceptions fund, $6,553,339 allocated; $25m disability model, $7m Aboriginal and Torres Strait Islander students, $7m specialist schools |
 | S2 | ACT Government, *Past school budgets* (2023, 2024, 2025, 2026 tables). https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets/past-school-budgets | Enrolments, total budget, base, equity per school 2023-2026; 2026 projected actual expenditure (the government's own baseline for 2027 comparisons) and the 2026 "one-off adjustment" |
-| S3 | ACT Public School System Resourcing Review, final report of the Expert Panel (PDF 2.55MB). https://www.act.gov.au/__data/assets/pdf_file/0011/3073961/ACT-Public-School-System-Resourcing-Review-final-report-of-the-Expert-Panel.PDF | Rationale for new model. **TODO: download and read in full (blocked from our tools; needs a manual download).** |
+| S3 | ACT Public School System Resourcing Review: Final report (Expert Panel, dated 2 Apr 2026, tabled 27 May 2026). Legislative Assembly copy, read 8 Dec 2026: https://www.parliament.act.gov.au/__data/assets/pdf_file/0003/3080505/2_ACT-Public-School-System-Resourcing-Review-Final-report.pdf (the act.gov.au copy, 0011/3073961, couldn't be opened by our tools) | LSA headcount 795 (2021) to 1,127 (2025), teachers 3,968 to 4,009 (s4.3.4, Fig 10); 25.1% of K–12 students needed an NCCD adjustment in 2025, likely under-reported (s4.2.1); reliance on least-qualified staff for most complex students (p.87); LSAs as default response not evidence-based; Rec 15: reduce reliance, fund qualified staff, upskill LSAs (pp.91–95) |
 | S4 | Australian Government Dept of Education, *Increased funding for ACT public schools* (Better and Fairer Schools Agreement, signed 19 Nov 2024). https://www.education.gov.au/node/18765 | Federal share rising to 22.5% of SRS by 2026; extra $110.5m 2025-2029 for ACT public schools |
 | S5 | Better and Fairer Schools Agreement 2025-2034. https://www.education.gov.au/recurrent-funding-schools/national-school-reform-agreement/better-and-fairer-schools-agreement-20252034 | Context on national agreement |
 | S6 | ACT-Commonwealth bilateral agreement (PDF). https://www.education.gov.au/download/19187/australian-capital-territory-bilateral-agreement-better-and-fairer-schools-agreement-full-and-fair/41453/document/pdf | Detail of ACT obligations (80% → 81.5% of SRS by 2030) |
@@ -65,3 +65,34 @@ Tier: **P** = primary/official data, **N** = news reporting, **A** = advocacy/op
 - S1 and S2 were re-read live. Every 2027, 2026, 2025, 2024 and 2023 figure for all 23 schools matches the site's data exactly. ACT ranks were recomputed across all 92 schools and all 23 match. 18 schools face cuts of more than 5%, 42 of 92 face a cut, and Majura is the largest cut (−13.40%, next is Latham at −12.96%).
 - S13 is no longer cited for "Majura largest cut". Region's article body says Majura and Latham are both at −12.96%, which contradicts its own lead (13.4%). The hero now cites S12 (ABC, 13.4%) plus our calculation.
 - S26 confirms Rebecca Vassarotti (Greens) filled Shane Rattenbury's Kurrajong seat in June 2026. The five Kurrajong MLAs on the site are correct.
+
+## Added 8 Dec 2026 (v0.9, "What these cuts mean for students")
+| ID | Source | Use |
+|----|--------|-----|
+| S14 | (now cited) Region, 17 Nov 2026 | The Minister wouldn't say whether LSAs would lose jobs (mobile workforce); budgets to be reviewed when February enrolments are known |
+| S17 | (now cited) Canberra Times, Sep 2026, violence risk | Directorate risk assessment: reduced supports may escalate behaviour; medium risk of occupational violence |
+| S23 | (now cited) Canberra Times editorial, Sep 2026 | Salaries are most of school costs; LSAs being let go; what LSAs do |
+| S38 | ACT Government, Understanding the Student Resource Allocation fact sheet (PDF). https://www.act.gov.au/__data/assets/pdf_file/0010/3118969/Understanding-the-Student-Resource-Allocation-for-ACT-public-schools-factsheet.pdf | The Adjustments-Based Resourcing Model replaces diagnosis-based funding and uses NCCD data |
+| S39 | Majura Primary School P&C, 2027 budget guide (Google Doc, Dec 2026). https://docs.google.com/document/d/e/2PACX-1vShbjLBnlTp7BdVTZW-hS9kSZnLv-_rIsszumCftjRZ6gu_3anhqVyaLaOsEIEcQg/pub | Tier A (school community). LSAs 17 → 10 (2027) → 7 (2028) FTE; other staffing and program changes; 18.7% cut vs 2026 budget (matches S1/S2: 9,782,700 → 7,955,895) |
+| S40 | Education Endowment Foundation, Teaching assistant interventions. https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/teaching-assistant-interventions | Assistants have the most impact in targeted small-group or one-to-one work |
+
+Checks: 1,127 ÷ 795 = +41.8% (S3 says 42%). 10 ÷ 17 − 1 = −41.2%. Majura vs 2026 budget: 7,955,895 ÷ 9,782,700 − 1 = −18.67%, −$1,826,805.
+
+## Re-check on 8 Dec 2026 (v1.1)
+- S1 read in a browser: all 23 schools' 2027 figures match; the $8m exceptions fund, $1.2b (+7.3%) and $25m disability model confirmed. S1 gives no date for final budgets; S38 says schools receive their actual 2027 budgets in Term 1 2027.
+- S11 attributes "43 schools" to the teachers' union president; S19 reports the Directorate review cutting the tier to 13.
+- S13 doesn't call ACT Parents the peak body for P&Cs; the site no longer does either.
+- S17: headline and date couldn't be confirmed from the page; the site describes the article instead.
+
+## Added 8 Dec 2026 (v1.2)
+| ID | Source | Use |
+|----|--------|-----|
+| S33 | ACT Legislative Assembly, Current members. https://www.parliament.act.gov.au/members/current | Email addresses for Barr (barr@act.gov.au), Stephen-Smith (stephen-smith@act.gov.au), Lee (lee@parliament.act.gov.au), Emerson (emerson@parliament.act.gov.au), used in the one-tap email |
+| S34 | ACT Legislative Assembly, Rebecca Vassarotti, Member for Kurrajong. https://www.parliament.act.gov.au/members/current/vassarotti | Email address vassarotti@parliament.act.gov.au |
+
+Funding per student is our calculation (calc) from S1 and S2: 2027 budget ÷ 2027 enrolments, and 2026 projected spending ÷ 2026 enrolments. S1 describes funding as a base amount per student plus extra for student need. School-reported impacts and the search behind them: research/school-impacts.md.
+
+## 8 Dec 2026: ACT-wide funding per student
+- S1's 2027 table was read in full in a real browser: 93 rows, 92 with figures (Whitlam: N/A, TBC). Enrolments and total projected budget for every school are saved in `data/act-2027-all-schools.csv`.
+- Per-student ranks out of 92 (1 = most): Majura 90th ($10,636). Below it: Narrabundah College ($10,623), Garran Primary ($10,510). Top four are the specialist schools (Black Mountain, The Woden School, Malkara, Cranleigh).
+- All 23 of the site's per-student figures match the all-schools table (checked by `data/add_per_student_rank.py`).

@@ -1,3 +1,34 @@
+# Validation report: v1.1 (8 Dec 2026, evening AEDT)
+
+Everything from today's session was checked again: the phone layout, countdown, swipeable steps, "What it means for students", the second comparison on the school card, the review report link, the coral and teal redesign, the fonts, the image cards and icons, the tools and the docs.
+
+## Sources: re-checked live
+- **S1 (2027 budgets):** read in a real browser, because the per-school table loads in a way a plain page fetch can't see. All 23 schools' 2027 enrolments, total, base, equity and exceptions figures match `site/data.js` exactly. Also confirmed: $1.2 billion and +7.3%, $25 million for the new disability model, the $8 million exceptions fund, "fairer, more consistent and more closely based on student need", and final funding updated from February census enrolments.
+- **S2 (past budgets):** Majura's 2026 enrolments, total, base, equity, one-off adjustment and projected spending match exactly.
+- **S3, S11, S12, S13, S14, S15, S17, S19, S23, S32, S38, S39, S40:** each cited claim re-read.
+- **Our calculations:** 4 of 11 schools get less; −$2.12m combined; 3 of the ACT's 15 biggest cuts (ranks 1, 9, 15); Majura −13.4% and −18.7% against its 2026 budget; $1,645 less per student; formula funding $7.14m → $7.67m; LSAs 795 → 1,127 (+42%) and 17 → 10 (−41%).
+
+## Corrections made
+- Timeline: "Mar to Apr 2027, final budgets confirmed" had no source. It now says schools get their final 2027 budgets in Term 1 2027, updated for February census enrolments (S1, S38). METHODOLOGY.md and TODO.md were corrected to match.
+- "43 → 13 schools": ABC (S11) attributes the 43 to the teachers' union. The text now says so; S19 reports the Directorate review.
+- "ACT Parents, the peak body for P&Cs": S13 doesn't describe it that way, so the description was removed.
+- S17's listing used a headline and date that couldn't be confirmed. It now describes the article and gives the access date. S23 likewise shows its access date instead of an unconfirmed month.
+- S12 gives Majura's 13.4% but doesn't rank it. "The biggest cut in the ACT" rests on our ranking of all 92 schools (calc), which is cited beside it.
+
+## Code, layout and accessibility
+- `npm run qa`: all checks pass, now including accessibility scans at 390px and 768px (with the students details box open), and a check that the map container is not `role="img"`.
+- axe-core: 0 violations at 1440, 1024, 768, 390 and 360px. The nested-interactive failure the maintainer saw (live map markers inside a `role="img"` container) was reproduced with stand-in markers and is fixed.
+- Layout checked by screenshot at 1440, 1024, 768, 390 and 360px. No sideways scrolling; resizing between desktop and phone moves the school card correctly.
+- HTML well formed, no duplicate ids, every in-page link has a target; every CSS variable is defined; one unused CSS rule removed.
+- Image cards rebuilt with the 8 Dec access date. Share pages unchanged.
+
+## Left as is
+- The phone table still scrolls sideways for its last columns (the school column stays fixed). This is unchanged from before.
+- The README screenshots are taken offline, so the map shows its simplified fallback and crests show as initials.
+- `Claude outputs/` in the project folder holds files saved from the Claude app. It isn't part of the site; add it to `.gitignore` or delete it if you don't want it in the repository.
+
+---
+
 # Validation report: v0.5 (7 Dec 2026, evening AEDT)
 
 What changed: image cards and share pages for every school, the story scroll, the warmer palette and the census countdown. Data is unchanged.

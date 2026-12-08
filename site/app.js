@@ -4,7 +4,7 @@
   const IN = S.filter(s => s.group === 'inner-north');
   const FEED = S.filter(s => s.group === 'feeder');
   const byId = Object.fromEntries(S.map(s => [s.id, s]));
-  const CUT = '#D4460B', UP = '#4F46E5';
+  const CUT = '#E0533D', UP = '#13827A'; // keep in step with --cut and --up in styles.css
 
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = n => '$' + Math.round(Math.abs(n)).toLocaleString('en-AU');
@@ -18,6 +18,12 @@
   const shortName = n => n.replace(' District', '').replace(' Primary School', ' Primary').replace(' High School', ' High').replace(' School', '');
   const toast = msg => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); };
   const $ = id => document.getElementById(id);
+  const ps27 = s => s.change.perStudent2027, ps26 = s => s.change.perStudent2026ProjActual;
+  const specialist = s => /specialist/i.test(s.type);
+  // Two ACT-wide ranks, both out of all 92 schools with figures (data/add_per_student_rank.py, METHODOLOGY.md):
+  // cutRank: 1 = the biggest percentage cut. perRank: 1 = the most 2027 budget per student.
+  const cutRank = s => s.change.actRankOf92_byPctCut, perRank = s => s.change.actRankOf92_byPerStudent2027;
+  const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
   const initials = n => shortName(n).split(/[\s']+/).filter(w => /^[A-Z]/.test(w)).slice(0, 2).map(w => w[0]).join('');
 
   // ---------- School crests (hotlinked from each school's website, cropped with CSS) ----------
@@ -36,6 +42,12 @@
   // Mark crests as loaded (hides initials) or failed (removes the image). Works for crests added later too.
   document.addEventListener('load', e => { if (e.target.matches && e.target.matches('.crest img')) e.target.parentNode.classList.add('ok'); }, true);
   document.addEventListener('error', e => { if (e.target.matches && e.target.matches('.crest img')) e.target.remove(); }, true);
+
+  // Phones and narrow screens (the same 900px breakpoint as styles.css).
+  const narrow = matchMedia('(max-width:900px)');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // On narrow screens a school picked on the map or in the bars is shown in the card under the picker, so bring it into view.
+  const showCard = () => { if (narrow.matches) $('card').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); };
 
   let current = 'majura-primary';
   let feederOn = false;
@@ -85,7 +97,7 @@
   list.addEventListener('mousemove', e => { const o = e.target.closest('[role=option]'); if (o && opts.indexOf(o) !== active) setActive(opts.indexOf(o)); });
   document.addEventListener('click', e => { if (!list.hidden && !e.target.closest('.combo')) closeList(false); });
   const renderBtn = s => {
-    btn.innerHTML = `<span class="vh">Your school: </span>${logo(s, 36)}<span class="b-txt"><span class="b-name">${esc(s.name)}</span><span class="b-sub">${esc(s.suburb)} · <span class="${chg(s) < 0 ? 'cut' : 'up'}">${pct(chg(s))}</span> in 2027</span></span><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+    btn.innerHTML = `<span class="vh">Your school: </span>${logo(s, 36)}<span class="b-txt"><span class="b-name">${esc(s.name)}</span><span class="b-sub">${esc(s.suburb)}, <span class="${chg(s) < 0 ? 'cut' : 'up'}">${pct(chg(s))}</span> in 2027</span></span><svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
     opts.forEach(o => o.setAttribute('aria-selected', String(o.dataset.id === s.id)));
   };
 
@@ -107,7 +119,7 @@
   const pad = () => ({ top: 90, bottom: 50, left: 60, right: 70 });
   const mkSize = s => Math.round(30 + Math.sqrt(s.budgets['2027'].total / 1e6) * 2.4);
   const markers = {};
-  // One crest marker per school: ring colour shows less (orange) or more (indigo) money; size shows budget.
+  // One crest marker per school: ring colour shows less (coral) or more (teal) money; size shows budget.
   function addMarkers() {
     S.forEach(s => {
       const el = document.createElement('button');
@@ -116,7 +128,7 @@
       el.style.setProperty('--d', mkSize(s) + 'px');
       el.setAttribute('aria-label', `${s.name}, ${pct(chg(s))} in 2027`);
       el.innerHTML = logo(s, mkSize(s) - 6);
-      el.addEventListener('click', ev => { ev.stopPropagation(); select(s.id); });
+      el.addEventListener('click', ev => { ev.stopPropagation(); select(s.id); showCard(); });
       markers[s.id] = new maplibregl.Marker({ element: el }).setLngLat([s.lon, s.lat]).addTo(map);
     });
     syncMarkers();
@@ -147,7 +159,7 @@
       map.addLayer({ id: 'labels', type: 'symbol', source: 'schools',
         layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 12.5,
           'text-variable-anchor': ['top', 'bottom', 'right', 'left'], 'text-radial-offset': ['get', 'off'], 'text-justify': 'auto' },
-        paint: { 'text-color': '#14213D', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } });
+        paint: { 'text-color': '#1F2A30', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } });
       addMarkers();
     });
   }
@@ -169,12 +181,12 @@
     const ox = (W - (x1 - x0) * k * sc) / 2, oy = T + (H - T - B - (y1 - y0) * sc) / 2;
     const px = s => [ox + (s.lon - x0) * k * sc, oy + (y1 - s.lat) * sc];
     mapEl.innerHTML = `<svg class="fallback" viewBox="0 0 ${W} ${H}" role="img" aria-label="Simplified map of schools">
-      <rect width="${W}" height="${H}" fill="#EEF0F3"/>
+      <rect width="${W}" height="${H}" fill="#EFEDEA"/>
       ${list.map(s => { const [x, y] = px(s), r = 7 + Math.sqrt(s.budgets['2027'].total / 1e6) * 3, on = s.id === current;
-        return `<g data-id="${esc(s.id)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r}" fill="${col(s)}" fill-opacity="${s.group === 'feeder' ? .55 : .92}" stroke="${on ? '#14213D' : '#fff'}" stroke-width="${on ? 3 : 1.5}"/>
-          <text x="${x}" y="${y + r + 14}" text-anchor="middle" font-size="12" font-family="Inter,sans-serif" fill="#14213D" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(shortName(s.name))}</text></g>`; }).join('')}
-      <text x="${W - 12}" y="${H - 10}" text-anchor="end" font-size="11" fill="#667085">Simplified map (map tiles unavailable)</text></svg>`;
-    mapEl.querySelectorAll('g[data-id]').forEach(g => g.addEventListener('click', () => select(g.dataset.id)));
+        return `<g data-id="${esc(s.id)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r}" fill="${col(s)}" fill-opacity="${s.group === 'feeder' ? .55 : .92}" stroke="${on ? '#1F2A30' : '#fff'}" stroke-width="${on ? 3 : 1.5}"/>
+          <text x="${x}" y="${y + r + 14}" text-anchor="middle" font-size="12" font-family="Atkinson Hyperlegible Next,sans-serif" fill="#1F2A30" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(shortName(s.name))}</text></g>`; }).join('')}
+      <text x="${W - 12}" y="${H - 10}" text-anchor="end" font-size="11" fill="#5C676C">Simplified map (map tiles unavailable)</text></svg>`;
+    mapEl.querySelectorAll('g[data-id]').forEach(g => g.addEventListener('click', () => { select(g.dataset.id); showCard(); }));
   }
 
   // ---------- Feeder toggle ----------
@@ -186,24 +198,57 @@
   }
   toggle.addEventListener('change', () => setFeeder(toggle.checked));
 
+  // ---------- School card placement ----------
+  // Desktop: under the map, beside the picker. Narrow screens: straight under the picker, so the answer sits with the question.
+  const cardEl = $('card'), mapwrapEl = document.querySelector('.mapwrap');
+  function placeCard() {
+    const target = narrow.matches ? $('cardSlot') : mapwrapEl;
+    if (cardEl.parentNode !== target) target.appendChild(cardEl);
+    if (map) map.resize();
+  }
+  placeCard();
+  narrow.addEventListener('change', () => { placeCard(); if (fallback) drawFallback(); });
+
   // ---------- School card ----------
   const ICON_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg>';
   const ICON_IMG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="m21 15-5-5L5 21"/></svg>';
   function card(s) {
     const c = s.change, b27 = s.budgets['2027'], per = c.perStudent2027 - c.perStudent2026ProjActual, less = d$(s) < 0;
     return `<div class="c-head"><div><h2 class="h3">${esc(s.name)}${s.group === 'feeder' ? '<span class="tag">Gungahlin</span>' : ''}</h2>
-        <div class="meta">${esc(s.type)} · ${esc(s.suburb)} · ${b27.enrol.toLocaleString('en-AU')} students${src('S1')}</div></div>
+        <div class="meta">${esc(s.type)}, ${esc(s.suburb)}, ${b27.enrol.toLocaleString('en-AU')} students${src('S1')}</div></div>
         <div class="c-tools"><button class="icon-btn" type="button" id="cardImg" aria-label="Image card for ${esc(s.name)}" title="Image card">${ICON_IMG}</button>
         <button class="icon-btn" type="button" id="shareSchool" aria-label="Share ${esc(s.name)}" title="Share">${ICON_SHARE}</button></div></div>
       <div class="c-main"><div class="delta ${less ? 'cut' : 'up'}">${pct(chg(s))}</div>
         <p class="sub">${less ? `<strong>${mill(d$(s))} less</strong> in 2027 than it expects to spend in 2026, about ${money(per)} less per student.` :
         `<strong>${mill(d$(s))} more</strong> in 2027 than it expects to spend in 2026, about ${money(per)} more per student.`}${src('S1', 'S2', 'M')}</p></div>
+      <p class="vs-budget">Compared with its 2026 budget instead: <span class="nw"><strong class="${c.vs2026Budget_pct < 0 ? 'cut' : 'up'}">${pct(c.vs2026Budget_pct)}</strong> (${sgnMill(c['vs2026Budget_$'])})${src('S1', 'S2', 'M')}</span></p>
       <div class="c-foot"><dl class="facts">
         <div><dt>2027 budget</dt><dd>${mill(b27.total)}${src('S1')}</dd></div>
         <div><dt>2026 spending</dt><dd>${mill(s.budgets['2026'].projActual)}${src('S2')}</dd></div>
-        <div><dt>ACT rank</dt><dd>${c.actRankOf92_byPctCut} of 92${src('M')}</dd></div></dl>
-        <a class="more" href="#breakdown">Why it changes <span aria-hidden="true">→</span></a></div>`;
+        <div><dt>Per student, 2027</dt><dd>${money(ps27(s))}<span class="dd-note">${ord(perRank(s))} of 92 schools${src('S1', 'M')}</span></dd></div>
+        <div><dt>Across the ACT</dt><dd>${less ? (cutRank(s) === 1 ? 'Biggest cut' : `${ord(cutRank(s))} biggest cut`) : 'Gets more'}<span class="dd-note">${less ? 'of 92 schools' : 'than it spends in 2026'}${src('M')}</span></dd></div></dl></div>
+      ${impacts(s)}<a class="more" href="#breakdown">Why it changes</a>`;
   }
+
+  // ---------- What the school community has said (impacts.js) ----------
+  const IMP = window.IMPACTS || {};
+  const ICONS = {
+    lsa: '<path d="M9 7a3 3 0 1 0 0-.01M3.5 20c.5-3.5 2.8-5.5 5.5-5.5s5 2 5.5 5.5"/><path d="M15.5 11.5l4 4m0-4-4 4"/>',
+    staff: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>',
+    program: '<path d="M12 21c-4.5-2-7-5.5-7-10 4 0 6 1.5 7 4 1-2.5 3-4 7-4 0 4.5-2.5 8-7 10z"/><path d="M12 15V6"/>',
+    language: '<path d="M4 6h10M9 4v2c0 4-2.5 7-5 8M6.5 10c1 2 3 3.5 5.5 4"/><path d="M13 20l3.5-8 3.5 8M14.2 17.5h4.6"/>',
+    office: '<rect x="4" y="5" width="16" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    class: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10"/>'
+  };
+  function impacts(s) {
+    const I = IMP[s.id];
+    if (I && I.items && I.items.length) return `<div class="c-imp"><p class="c-imp-h">What ${esc(I.by)} report</p><ul class="chips">${I.items.map(it =>
+      `<li class="chip"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[it.icon] || ICONS.class}</svg><span><b>${esc(it.label)}</b> ${esc(it.detail)}${src(...it.src)}</span></li>`).join('')}</ul></div>`;
+    if (d$(s) < 0) return `<div class="c-imp none"><p>No public reports yet on what this means in class. <a href="#ask" class="ask-link">Questions to ask your principal</a></p></div>`;
+    return '';
+  }
+  // "Questions to ask your principal" opens the details box in the students section.
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.ask-link'); if (a) { const d = $('ask'); if (d) d.open = true; } });
 
   // ---------- Breakdown graphic ----------
   function breakdown(s) {
@@ -224,7 +269,7 @@
   }
 
   // ---------- Story scroll: a sticky picture that changes as you read the four steps ----------
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = reduceMotion;
   let stage = 1, smap = null, smapReady = false;
   const storyEl = document.querySelector('.story');
   const CANBERRA = { center: [149.115, -35.30], zoom: 9.3 };
@@ -257,7 +302,7 @@
       $('storyK').textContent = `${s.name}, 2026`;
       $('storyV').innerHTML = a.oneOff > 0 ? `plus a ${mill(a.oneOff)} one-off top-up that ends${src('S2')}` : `no one-off top-up in 2026${src('S2')}`;
       bar.innerHTML = seg(a.base, 'c-base') + seg(a.equity, 'c-eq') + seg(a.oneOff, 'c-one');
-      $('storyNote').textContent = 'Striped orange: the 2026 one-off top-up.';
+      $('storyNote').textContent = 'Striped: the 2026 one-off top-up.';
     } else {
       const d = d$(s);
       $('storyK').textContent = `${s.name}, 2027`;
@@ -267,8 +312,14 @@
     }
   }
   function setStage(n) {
+    if (n === stage && document.querySelector('.story-steps li.on')) return;
     stage = n;
     document.querySelectorAll('.story-steps li').forEach(li => li.classList.toggle('on', +li.dataset.stage === n));
+    if ($('stCount')) {
+      $('stCount').textContent = `Step ${n} of 4`;
+      document.querySelectorAll('.st-dots button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.go === n)));
+      $('stPrev').disabled = n === 1; $('stNext').disabled = n === 4;
+    }
     storyText(); storyCamera();
   }
   function initStoryMap() {
@@ -278,18 +329,44 @@
       smap = new maplibregl.Map({ container: 'storyMap', style: 'https://tiles.openfreemap.org/styles/positron', ...CANBERRA, interactive: false, attributionControl: { compact: true } });
     } catch (e) { smap = null; return; }
     smap.on('error', () => { if (!smap.isStyleLoaded()) document.querySelector('.story-map').classList.add('off'); });
+    // As for the main map: if the tiles haven't loaded after 8 seconds, hide the empty map and keep the caption and bar.
+    setTimeout(() => { if (!smapReady) document.querySelector('.story-map').classList.add('off'); }, 8000);
     smap.on('load', () => {
       smap.addSource('st', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      smap.addLayer({ id: 'st-dot', type: 'circle', source: 'st', paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 9, 5], 'circle-color': ['get', 'c'], 'circle-stroke-color': ['case', ['==', ['get', 'sel'], 1], '#14213D', '#fff'], 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3, 1.2] } });
-      smap.addLayer({ id: 'st-lbl', type: 'symbol', source: 'st', filter: ['==', ['get', 'sel'], 1], layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 13, 'text-offset': [0, 1.3], 'text-anchor': 'top' }, paint: { 'text-color': '#14213D', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } });
+      smap.addLayer({ id: 'st-dot', type: 'circle', source: 'st', paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 9, 5], 'circle-color': ['get', 'c'], 'circle-stroke-color': ['case', ['==', ['get', 'sel'], 1], '#1F2A30', '#fff'], 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3, 1.2] } });
+      smap.addLayer({ id: 'st-lbl', type: 'symbol', source: 'st', filter: ['==', ['get', 'sel'], 1], layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 13, 'text-offset': [0, 1.3], 'text-anchor': 'top' }, paint: { 'text-color': '#1F2A30', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } });
       smapReady = true; storyCamera();
     });
   }
+  // Narrow screens: the four steps are cards you swipe sideways (or step through with the buttons), with the picture above them.
+  const stepsEl = document.querySelector('.story-steps'), stepLis = [...document.querySelectorAll('.story-steps li')];
+  if (stepsEl) {
+    let raf = 0;
+    stepsEl.addEventListener('scroll', () => {
+      if (!narrow.matches || raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        let best = 0, bd = Infinity;
+        stepLis.forEach((li, i) => { const d = Math.abs(li.offsetLeft - stepsEl.scrollLeft); if (d < bd) { bd = d; best = i; } });
+        // At the very end of the scroller the last card may not reach the left edge, so treat "scrolled to the end" as the last step.
+        if (stepsEl.scrollLeft + stepsEl.clientWidth >= stepsEl.scrollWidth - 4) best = stepLis.length - 1;
+        setStage(best + 1);
+      });
+    }, { passive: true });
+    const goStep = n => { n = Math.max(1, Math.min(4, n)); stepsEl.scrollTo({ left: stepLis[n - 1].offsetLeft, behavior: reduce ? 'auto' : 'smooth' }); setStage(n); };
+    $('stPrev').onclick = () => goStep(stage - 1);
+    $('stNext').onclick = () => goStep(stage + 1);
+    document.querySelectorAll('.st-dots button').forEach(b => b.addEventListener('click', () => goStep(+b.dataset.go)));
+    narrow.addEventListener('change', () => { if (smap) smap.resize(); if (narrow.matches) stepsEl.scrollLeft = stepLis[stage - 1].offsetLeft; });
+  }
   if (storyEl && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) setStage(+e.target.dataset.stage); }), { rootMargin: '-45% 0px -45% 0px' });
+    // Desktop: the step in the middle of the screen sets the picture.
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !narrow.matches) setStage(+e.target.dataset.stage); }), { rootMargin: '-45% 0px -45% 0px' });
     document.querySelectorAll('.story-steps li').forEach(li => io.observe(li));
     new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { initStoryMap(); o.disconnect(); } }, { rootMargin: '400px' }).observe(storyEl);
   }
+
+  if (storyEl) { stage = 0; setStage(1); }
 
   // ---------- Select ----------
   function select(id, updateUrl = true) {
@@ -302,7 +379,8 @@
     $('cardImg').onclick = () => openImage(s);
     breakdown(s);
     if (storyEl) { storyText(); storyCamera(); }
-    document.querySelectorAll('.bar').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+    document.querySelectorAll('.bar,.prow').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+    actions(s);
     refreshMap(false);
     if (map && map.loaded()) map.easeTo({ center: [s.lon, s.lat], duration: 500 });
     if (updateUrl) history.replaceState(null, '', '#' + id);
@@ -379,36 +457,97 @@
   if ($('shareSite')) $('shareSite').onclick = () => share(null);
   if ($('copyMotion')) $('copyMotion').onclick = () => copyText($('motionText').textContent).then(() => toast('Motion copied'), () => showLink($('motionText').textContent));
 
+  // ---------- What you can do: email the five Members for Kurrajong, share the card ----------
+  // Addresses from the Legislative Assembly's members pages (S33, S34).
+  const MLAS = ['barr@act.gov.au', 'stephen-smith@act.gov.au', 'lee@parliament.act.gov.au', 'vassarotti@parliament.act.gov.au', 'emerson@parliament.act.gov.au'];
+  function emailHref(s) {
+    const less = d$(s) < 0, I = IMP[s.id];
+    const fig = less ? `Under the projected 2027 budgets, ${s.name} will have ${mill(d$(s))} (${Math.abs(chg(s)).toFixed(1)}%) less than it expects to spend in 2026.`
+      : `I'm concerned about nearby schools facing cuts, including Majura Primary, which faces the largest percentage cut in the ACT.`;
+    const rep = I ? `\n\nOur school community reports: ${I.items.map(it => `${it.label.toLowerCase()} (${it.detail})`).join('; ')}.` : '';
+    const body = `Dear Members for Kurrajong,\n\nI'm a parent at ${s.name}. ${fig}${rep}\n\nPlease ask the Education Minister to:\n1. tell each school community, in plain English, what the 2027 budget means for class sizes, learning support and programs;\n2. protect learning support for students who need it while the new model settles in.\n\n(Add a sentence about your child or school.)\n\nYours sincerely,\n(Your name, your suburb)`;
+    return `mailto:${MLAS.join(',')}?subject=${encodeURIComponent('2027 budget for ' + s.name)}&body=${encodeURIComponent(body)}`;
+  }
+  function actions(s) {
+    if ($('emailMlas')) $('emailMlas').href = emailHref(s);
+    document.querySelectorAll('.act-school').forEach(el => (el.textContent = shortName(s.name) + "'s"));
+    if ($('actThumb')) { $('actThumb').src = `cards/${s.id}-square.png`; $('actThumb').alt = `Image card: ${s.name}, ${pct(chg(s))} in its 2027 budget`; }
+  }
+  if ($('actImg')) $('actImg').onclick = () => openImage(byId[current]);
+
   // ---------- Bars ----------
   const maxAbs = Math.max(...S.map(s => Math.abs(chg(s))));
   const bar = s => {
     const p = chg(s), w = (Math.abs(p) / maxAbs) * 50;
     return `<button class="bar${s.group === 'feeder' ? ' feeder' : ''}" type="button" data-id="${esc(s.id)}" aria-pressed="false">
       <span class="nm">${logo(s, 24)}<span>${esc(shortName(s.name))}</span></span><span class="track"><span class="fill" style="background:${col(s)};width:${w}%;${p < 0 ? 'right:50%' : 'left:50%'}"></span></span>
-      <span class="v ${p < 0 ? 'cut' : 'up'}">${pct(p)}</span><span class="rk"><span class="vh">ACT rank </span>${s.change.actRankOf92_byPctCut}</span></button>`;
+      <span class="v ${p < 0 ? 'cut' : 'up'}">${pct(p)}</span><span class="rk">${p < 0 ? `<span class="vh">Biggest cut in the ACT: </span>${ord(cutRank(s))}` : '<span class="vh">Gets more</span>'}</span></button>`;
   };
   document.getElementById('bars').innerHTML = `<h3>Inner north</h3>${IN.map(bar).join('')}
     <div class="feeder-row" hidden><h3>Gungahlin feeder schools</h3>${FEED.map(bar).join('')}</div>`;
-  document.querySelectorAll('.bar').forEach(b => b.addEventListener('click', () => { select(b.dataset.id); document.getElementById('top').scrollIntoView(); }));
+  document.querySelectorAll('.bar').forEach(b => b.addEventListener('click', () => { select(b.dataset.id); if (narrow.matches) showCard(); else $('top').scrollIntoView(); }));
+
+  // ---------- Funding per student (dumbbell: 2026 spending per student → 2027 budget per student) ----------
+  // The scale is set by the mainstream schools; a specialist school's much higher figure runs off the end, marked with a break.
+  const perMax = Math.ceil(Math.max(...S.filter(s => !specialist(s)).map(s => Math.max(ps26(s), ps27(s)))) * 1.04 / 2000) * 2000;
+  const pos = v => Math.min(v / perMax, 1) * 100;
+  const prow = s => {
+    const a = ps26(s), b = ps27(s), d = b - a, off = specialist(s);
+    const l = Math.min(pos(a), pos(b)), w = Math.abs(pos(b) - pos(a));
+    return `<button class="prow${s.group === 'feeder' ? ' feeder' : ''}" type="button" data-id="${esc(s.id)}" aria-pressed="false">
+      <span class="prk"><span class="vh">Funding per student, ACT rank </span>${perRank(s)}</span>
+      <span class="nm">${logo(s, 24)}<span>${esc(shortName(s.name))}</span>${s.group === 'feeder' ? '<span class="tag">Gungahlin</span>' : ''}</span>
+      <span class="ptrack">${off ? `<span class="pbreak" title="Specialist school: off the scale"></span>` :
+        `<span class="pline ${d < 0 ? 'cut' : 'up'}" style="left:${l}%;width:${w}%"></span><span class="pdot old" style="left:${pos(a)}%"></span><span class="pdot new ${d < 0 ? 'cut' : 'up'}" style="left:${pos(b)}%"></span>`}</span>
+      <span class="pv">${money(b)}</span><span class="pd ${d < 0 ? 'cut' : 'up'}">${d < 0 ? '−' : '+'}${money(d)}</span></button>`;
+  };
+  $('perList').innerHTML = `<div class="per-axis" aria-hidden="true"><span>Of 92</span><span>School</span><span class="ax"><span>$0</span><span>${money(perMax / 2)}</span><span>${money(perMax)}</span></span><span>2027</span><span>Change</span></div>` +
+    [...S].sort((a, b) => perRank(a) - perRank(b)).map(prow).join('');
+  document.querySelectorAll('.prow').forEach(b => b.addEventListener('click', () => { select(b.dataset.id); if (narrow.matches) showCard(); else $('top').scrollIntoView(); }));
+  document.querySelectorAll('.view-switch button').forEach(b => b.addEventListener('click', () => {
+    const per = b.dataset.view === 'per';
+    $('viewPer').hidden = !per; $('viewChange').hidden = per;
+    document.querySelectorAll('.view-switch button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
 
   // ---------- Table ----------
   const m2 = n => (n / 1e6).toFixed(2);
   const row = s => `<tr${s.group === 'feeder' ? ' class="feeder-row" hidden' : ''}><th scope="row"><span class="tn">${logo(s, 22)}<span>${esc(shortName(s.name))}</span></span></th>${['2023', '2024', '2025'].map(y => `<td class="past">${s.budgets[y] ? m2(s.budgets[y].total) : '–'}</td>`).join('')}
-    <td>${m2(s.budgets['2026'].projActual)}</td><td class="y27">${m2(s.budgets['2027'].total)}</td><td class="${d$(s) < 0 ? 'cut' : 'up'}">${d$(s) < 0 ? '−' : '+'}${m2(Math.abs(d$(s)))}</td><td><span class="pc ${d$(s) < 0 ? 'cut' : 'up'}">${pct(chg(s))}</span></td></tr>`;
+    <td>${m2(s.budgets['2026'].projActual)}</td><td class="y27">${m2(s.budgets['2027'].total)}</td><td class="ps">${money(ps27(s))}</td><td class="${d$(s) < 0 ? 'cut' : 'up'}">${d$(s) < 0 ? '−' : '+'}${m2(Math.abs(d$(s)))}</td><td><span class="pc ${d$(s) < 0 ? 'cut' : 'up'}">${pct(chg(s))}</span></td></tr>`;
   document.getElementById('tbl').insertAdjacentHTML('beforeend',
-    `<thead><tr><th scope="col">School</th><th scope="col" class="past">2023</th><th scope="col" class="past">2024</th><th scope="col" class="past">2025</th><th scope="col">2026 spending</th><th scope="col" class="y27">2027 budget</th><th scope="col">Change</th><th scope="col">Change %</th></tr></thead><tbody>
-    <tr class="grp"><td colspan="8">Inner north</td></tr>${IN.map(row).join('')}
-    <tr class="grp feeder-row" hidden><td colspan="8">Gungahlin feeder schools</td></tr>${FEED.map(row).join('')}</tbody>`);
+    `<thead><tr><th scope="col">School</th><th scope="col" class="past">2023</th><th scope="col" class="past">2024</th><th scope="col" class="past">2025</th><th scope="col">2026 spending</th><th scope="col" class="y27">2027 budget</th><th scope="col" class="ps">Per student 2027</th><th scope="col">Change</th><th scope="col">Change %</th></tr></thead><tbody>
+    <tr class="grp"><td colspan="9">Inner north</td></tr>${IN.map(row).join('')}
+    <tr class="grp feeder-row" hidden><td colspan="9">Gungahlin feeder schools</td></tr>${FEED.map(row).join('')}</tbody>`);
 
   // ---------- Countdown to February (the census month) ----------
+  // Counted in Canberra calendar days, whatever the visitor's time zone, and worked out fresh in the browser:
+  // on every page load, at Canberra midnight if the page stays open, and when a phone brings the tab back.
   (function countdown() {
     const el = $('countdown'); if (!el) return;
-    const now = new Date(), feb = new Date(2027, 1, 1), end = new Date(2027, 2, 1);
-    if (now >= end) return; // after February the band stays hidden
-    const days = Math.ceil((feb - now) / 864e5);
-    if (days > 0) { $('cdDays').textContent = days; $('cdUnit').textContent = days === 1 ? 'day' : 'days'; }
-    else { $('cdDays').textContent = 'Now'; $('cdUnit').textContent = ''; $('cd-h').textContent = 'The February census is happening now. It sets final 2027 budgets'; }
-    el.hidden = false;
+    const FEB = Date.UTC(2027, 1, 1), MAR = Date.UTC(2027, 2, 1);
+    const canberraToday = () => {
+      try {
+        const p = Object.fromEntries(new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', year: 'numeric', month: 'numeric', day: 'numeric' })
+          .formatToParts(new Date()).map(x => [x.type, x.value]));
+        return Date.UTC(+p.year, +p.month - 1, +p.day);
+      } catch (e) { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
+    };
+    let shown = null;
+    function render() {
+      const today = canberraToday();
+      if (today === shown) return;
+      shown = today;
+      if (today >= MAR) { el.hidden = true; return; } // after February the band stays hidden
+      const days = Math.round((FEB - today) / 864e5);
+      if (days > 0) {
+        $('cdDays').textContent = days; $('cdUnit').textContent = days === 1 ? 'day' : 'days';
+        $('cd-h').textContent = 'Until the February census that sets final 2027 budgets';
+      } else { $('cdDays').textContent = 'Now'; $('cdUnit').textContent = ''; $('cd-h').textContent = 'The February census is happening now. It sets final 2027 budgets'; }
+      el.hidden = false;
+    }
+    render();
+    setInterval(render, 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
     $('cdImg').onclick = () => openImage(byId[current]);
   })();
 

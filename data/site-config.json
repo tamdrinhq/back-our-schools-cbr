@@ -1,7 +1,7 @@
 {
   "siteName": "Back Our Schools CBR",
-  "siteUrl": "https://tamdrin.github.io/back-our-schools-cbr/",
-  "repoUrl": "https://github.com/Tamdrin/back-our-schools-cbr",
-  "accessed": "7 Dec 2026",
+  "siteUrl": "https://tamdrinhq.github.io/back-our-schools-cbr/",
+  "repoUrl": "https://github.com/tamdrinhq/back-our-schools-cbr",
+  "accessed": "8 Dec 2026",
   "howToChange": "This is the only place the site's web address and repository address are set. Change siteUrl (keep the trailing slash) and repoUrl, then run: NODE_PATH=<folder with puppeteer-core> node tools/build-cards.js. That updates the image cards, the share pages and the social-preview tags in site/index.html."
 }
