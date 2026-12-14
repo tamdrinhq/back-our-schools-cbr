@@ -6,13 +6,13 @@ Downer, Hackett, Lyneham, O'Connor, Reid, Turner, Watson). Public preschools in 
 schools, so preschool funding sits inside the primary school's budget (S1).
 Ainslie Primary School (Braddon), North Ainslie Primary (Ainslie), Campbell Primary, Campbell High, Majura Primary (Watson),
 Lyneham Primary, Lyneham High, Turner School, O'Connor Cooperative School, Dickson College, Black Mountain School (specialist, O'Connor).
-**Open question for the maintainer:** confirm this boundary (e.g. add Gungahlin or Belconnen schools that feed inner north high schools?).
+Gungahlin schools that feed inner north high schools and colleges are a separate layer that can be switched on (S27).
 
 ## How a "cut" is measured
 Primary measure (same as the ACT Government, ABC and Region Canberra): **projected 2027 total budget (S1) compared with
 2026 projected actual expenditure (S2)**. Our numbers reproduce the published ones exactly
 (Majura −$1,230,524 / −13.4%; Black Mountain +$1,165,328 / +11.34%; ACT-wide 18 schools cut by more than 5% and 5 by more than 10%).
-Re-checked against the live S1 and S2 pages on 7 Dec 2026: every figure for all 23 schools matches, and so do all 23 ACT ranks.
+Re-checked against the live S1 and S2 pages on 14 Dec 2026: every figure for all 23 schools matches, and so do all 23 ACT ranks.
 
 Secondary measures shown for honesty:
 - vs 2026 total budget (S2) — larger cuts for schools whose 2026 one-off adjustment was big.
@@ -38,3 +38,12 @@ Majura Primary ranks 90 of 92 ($10,636); only Narrabundah College ($10,623) and 
 ## Reproducing
 `inner-north-schools.json` is generated from the S1/S2 tables (captured 7 Dec 2026). Re-capture when the
 final 2027 budgets are published.
+
+## Funding standard (SRS) comparison (v1.3)
+- **What we compare:** a school's 2027 projected total budget (S1) ÷ its students from Kindergarten to Year 12 at the February 2026 census (S42), against the estimated 2027 SRS **base** amounts (S41): $14,973 per primary student and $18,816 per secondary student, weighted by the school's mix. `data/build_srs.py` checks that the census total equals the S1 enrolment for every school. Census totals include Introductory English Centre students (Dickson College, North Ainslie, Franklin), the Ngunnawal Koori preschool, and Year 10 students attending Gungahlin College.
+- **Why K–12 only:** the SRS doesn't cover preschool (S3). Preschool funding stays in the school's budget, so the per-student figure is, if anything, on the high side.
+- **What it is not:** it is not each school's SRS, which adds loadings (disability, Aboriginal and Torres Strait Islander students, disadvantage, English proficiency, school size, location), and it is not all public funding spent on a school's students, because some is spent centrally (S3). Across the system the ACT funds above the SRS (S1, S3). So the site says a **school's budget** is above or below the base amount, never that its students are funded below the SRS.
+- **Context:** 17 of the 23 schools on the site (7 of 11 in the inner north) have 2027 budgets below the base amount, high schools and colleges by the most. A gap on its own is therefore not special to one school.
+- **Specialist schools** aren't compared: their funding is mostly for disability, which the base amount leaves out.
+- **Sum of school budgets:** all 92 schools in S1's 2027 table add to $699,553,315. S1's $1.2 billion is for the 2026-27 financial year and is not the same measure.
+- **Not checked:** My School (ACARA) per-student finance figures, which are calculated differently (S1 warns against comparing them).

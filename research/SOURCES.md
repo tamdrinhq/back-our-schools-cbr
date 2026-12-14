@@ -1,21 +1,18 @@
 # Sources and references
 
-Every figure on the site must cite one of these IDs. Accessed 7 December 2026 unless noted. S1, S2 and the sources cited in the students section were re-checked on 8 December 2026 (see research/VALIDATION.md).
+Every figure on the site must cite one of these IDs. Accessed 7 December 2026 unless noted. S1 and S2 were re-checked on 14 December 2026 (see research/VALIDATION.md).
 Tier: **P** = primary/official data, **N** = news reporting, **A** = advocacy/opinion, **D** = design reference.
 
 ## Official data and documents (Tier P)
 
 | ID | Source | What we use it for |
 |----|--------|--------------------|
-| S1 | ACT Government, *ACT public school budgets* (projected 2027 budgets, exceptions funding, explanatory notes). https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets | 2027 projected budget per school (total, base, SES/equity, exceptions); $1.2b system budget (+7.3%); SRS shares; $8m exceptions fund, $6,553,339 allocated; $25m disability model, $7m Aboriginal and Torres Strait Islander students, $7m specialist schools |
+| S1 | ACT Government, *ACT public school budgets* (projected 2027 budgets, exceptions funding, explanatory notes). https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets | 2027 projected budget per school (total, base, SES/equity, exceptions); $1.2b system budget (+7.3%); SRS shares; $8m exceptions fund, $7,000,660 allocated (read 14 Dec 2026; it was $6,553,339 on 7 Dec); $25m disability model, $7m Aboriginal and Torres Strait Islander students, $7m specialist schools |
 | S2 | ACT Government, *Past school budgets* (2023, 2024, 2025, 2026 tables). https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets/past-school-budgets | Enrolments, total budget, base, equity per school 2023-2026; 2026 projected actual expenditure (the government's own baseline for 2027 comparisons) and the 2026 "one-off adjustment" |
 | S3 | ACT Public School System Resourcing Review: Final report (Expert Panel, dated 2 Apr 2026, tabled 27 May 2026). Legislative Assembly copy, read 8 Dec 2026: https://www.parliament.act.gov.au/__data/assets/pdf_file/0003/3080505/2_ACT-Public-School-System-Resourcing-Review-Final-report.pdf (the act.gov.au copy, 0011/3073961, couldn't be opened by our tools) | LSA headcount 795 (2021) to 1,127 (2025), teachers 3,968 to 4,009 (s4.3.4, Fig 10); 25.1% of K–12 students needed an NCCD adjustment in 2025, likely under-reported (s4.2.1); reliance on least-qualified staff for most complex students (p.87); LSAs as default response not evidence-based; Rec 15: reduce reliance, fund qualified staff, upskill LSAs (pp.91–95) |
 | S4 | Australian Government Dept of Education, *Increased funding for ACT public schools* (Better and Fairer Schools Agreement, signed 19 Nov 2024). https://www.education.gov.au/node/18765 | Federal share rising to 22.5% of SRS by 2026; extra $110.5m 2025-2029 for ACT public schools |
 | S5 | Better and Fairer Schools Agreement 2025-2034. https://www.education.gov.au/recurrent-funding-schools/national-school-reform-agreement/better-and-fairer-schools-agreement-20252034 | Context on national agreement |
 | S6 | ACT-Commonwealth bilateral agreement (PDF). https://www.education.gov.au/download/19187/australian-capital-territory-bilateral-agreement-better-and-fairer-schools-agreement-full-and-fair/41453/document/pdf | Detail of ACT obligations (80% → 81.5% of SRS by 2030) |
-| S7 | ACT Budget 2026-27, Budget Statement F (Education). https://www.treasury.act.gov.au/__data/assets/pdf_file/0011/3080765/ACT-Budget-2026-27-Statement-F.pdf | **TODO: read** for directorate-level figures |
-| S8 | AEU ACT Branch, 2025 Budget Submission. https://www.treasury.act.gov.au/__data/assets/pdf_file/0004/2888455/104.-AEU_ACT_Branch_Budget_Submission_2025.pdf | **TODO: read** for union position |
-| S9 | ACT Assembly, QTON 003 answer, AEU classes without teachers by school level. https://www.parliament.act.gov.au/__data/assets/pdf_file/0005/3101747/QTON-003-Answer-AEU-Classes-without-teachers-by-school-level-LEE.pdf | **TODO: read** |
 | S10 | My School (ACARA). https://myschool.edu.au/ | ICSEA, enrolment profile per school (not yet extracted). Note S1 warns My School finance figures are not comparable with school budgets. |
 
 ## News reporting (Tier N)
@@ -30,10 +27,10 @@ Tier: **P** = primary/official data, **N** = news reporting, **A** = advocacy/op
 | S16 | Canberra Times, "ACT public schools: Budget cuts hit disadvantaged hardest". https://www.canberratimes.com.au/story/9362524/act-public-schools-budget-cuts-hit-disadvantaged-hardest/ | ICSEA analysis: lower-advantage schools hit harder |
 | S17 | Canberra Times, "ACT public schools face violence risk after 2027 budget cuts". https://www.canberratimes.com.au/story/9355310/act-public-schools-face-violence-risk-after-2027-budget-cuts/ | Crisis management team; LSAs cut; DG quote on lack of system-level data |
 | S18 | Canberra Times (Dylan Fox, opinion), "Why are Canberra schools facing a funding crisis?". https://www.canberratimes.com.au/story/9357553/why-are-canberra-schools-facing-a-funding-crisis/ | May 2026 review: 77 of 92 schools over budget; $4m moved from colleges to primaries; enrolment shift public → private |
-| S19 | Wisevoter, "ACT Assembly orders school funding documents", 3 Dec 2026. https://wisevoter.com/world/au/act/2026/12/03/act-assembly-orders-school-funding-documents | Assembly unanimously ordered modelling documents, due 15 Jan 2027; Ainslie −8.4%; $2m review of the model after cuts begin |
-| S21 | Canberra Daily, "Teachers warn of 'horror 2027' as ACT schools face budget cuts". https://canberradaily.com.au/teachers-warn-of-horror-2027-as-act-schools-face-budget-cuts/ | **TODO: read** |
-| S22 | Canberra Daily, "Larger classes, less support? ACT parents fear school funding cuts". https://canberradaily.com.au/larger-classes-less-support-act-parents-fear-school-funding-cuts/ | **TODO: read** |
-| S23 | Canberra Times editorial, "Transparency needed as ACT public schools face budget cuts". https://www.canberratimes.com.au/story/9355080/canberra-times-our-say-transparency-needed-as-act-public-schools-face-budget-cuts/ | **TODO: read** |
+| S19 | Wisevoter, "ACT Assembly Demands School Funding Documents", 4 Dec 2026 (Canberra time). https://wisevoter.com/world/au/act/2026/12/03/act-assembly-orders-school-funding-documents | Assembly unanimously ordered modelling documents, due 15 Jan 2027; Ainslie −8.4%; $2m review of the model after cuts begin |
+| S21 | Canberra Daily, "Teachers warn of 'horror 2027' as ACT schools face budget cuts". https://canberradaily.com.au/teachers-warn-of-horror-2027-as-act-schools-face-budget-cuts/ | Listed on the news page |
+| S22 | Canberra Daily, "Larger classes, less support? ACT parents fear school funding cuts". https://canberradaily.com.au/larger-classes-less-support-act-parents-fear-school-funding-cuts/ | Listed on the news page |
+| S23 | Canberra Times editorial, "Transparency needed as ACT public schools face budget cuts". https://www.canberratimes.com.au/story/9355080/canberra-times-our-say-transparency-needed-as-act-public-schools-face-budget-cuts/ | Cited in the students section; see below |
 
 ## Civic process and enrolment areas (Tier P unless noted)
 
@@ -51,11 +48,10 @@ Tier: **P** = primary/official data, **N** = news reporting, **A** = advocacy/op
 | ID | Source | Use |
 |----|--------|-----|
 | S20 | OpenStreetMap contributors, via Nominatim geocoder (ODbL). https://www.openstreetmap.org/copyright | School point locations (OSM ids in data file). Attribution "© OpenStreetMap contributors" required on the map. |
-| S24 | ACTGOV School Location Current (data.gov.au / ACTmapi). https://data.gov.au/data/dataset/actgov-school-location-current | Official alternative for locations; link moved, re-check |
 
 ## Not used (and why)
 - World Socialist Web Site articles (wsws.org): partisan; only use to find primary sources, never cite.
-- Aggregators (KioskNews, khanlist, headtopics, futurepositive): reprints; cite the original.
+- Aggregators (KioskNews, khanlist, headtopics, futurepositive, inkl, misryoum, particle, beloud, federalnews): reprints; cite the original. The one exception is the government statement on the news page, linked through Mirage News.
 
 ## School crests
 - **S31** School crests, shown from each school's official website (header logo images at www.<school>.act.edu.au, listed in `data/school-logos.json`). The crests belong to the schools. Accessed 7 Dec 2026.
@@ -96,3 +92,14 @@ Funding per student is our calculation (calc) from S1 and S2: 2027 budget ÷ 202
 - S1's 2027 table was read in full in a real browser: 93 rows, 92 with figures (Whitlam: N/A, TBC). Enrolments and total projected budget for every school are saved in `data/act-2027-all-schools.csv`.
 - Per-student ranks out of 92 (1 = most): Majura 90th ($10,636). Below it: Narrabundah College ($10,623), Garran Primary ($10,510). Top four are the specialist schools (Black Mountain, The Woden School, Malkara, Cranleigh).
 - All 23 of the site's per-student figures match the all-schools table (checked by `data/add_per_student_rank.py`).
+
+## Added 14 Dec 2026 (v1.3: petition, funding standard, news)
+| ID | Source | Use |
+|----|--------|-----|
+| S28 | (cited again) ACT Legislative Assembly, Petitions explainer, read 14 Dec 2026 | E-petitions need a sponsoring MLA; minister replies within three months; 500+ signatures also go to a committee, which may hold an inquiry |
+| S41 | Australian Government Department of Education, Schooling Resource Standard. https://www.education.gov.au/recurrent-funding-schools/schooling-resource-standard | SRS definition; estimated 2027 base amounts $14,973 (primary) and $18,816 (secondary); loadings; 3.5% indexation is an estimate |
+| S42 | ACT Government, ACT schools census, February 2026 (PDF). https://www.act.gov.au/__data/assets/pdf_file/0003/3090261/2026-ACT-schools-census-February.pdf | Preschool, K–6 and 7–12 students per school (`data/act-2026-census-by-level.csv`). Totals equal the enrolments in S1 for all 23 schools |
+| S43 | ACT Legislative Assembly, e-petition e-PET-112-26. https://epetitions.parliament.act.gov.au/details/e-pet-112-26 | ACT residents; sponsor Elizabeth Lee; posted 14 Dec 2026, closes 28 Jan 2027; 331 signatures when read on 14 Dec (not shown on the site, as it changes) |
+| S1, S3 | (also used for the funding standard) | S1: school funding is based on the SRS; the ACT and Commonwealth shares put ACT public schools above it. S3: only jurisdiction above 100%; SRS is split between schools and central office; preschool and capital are outside it (pp. 23, 41–42) |
+
+**News page.** Stories are listed in `data/news.csv`. Headlines and dates were read from each publisher's page on 14 Dec 2026 (Canberra dates), except the two ABC stories, which use the titles and dates already recorded for S11 and S12. Paywalled stories were not read in full; listing a story doesn't mean a claim in it has been checked.

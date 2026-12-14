@@ -5,6 +5,7 @@
 // It opens site/index.html from disk, so map tiles and school crests (hotlinked) may not load: that is expected,
 // and the page must still work (simplified map, initials instead of crests).
 const fs = require('fs'), path = require('path');
+const csv = require('./csv');
 let puppeteer;
 try { puppeteer = require('puppeteer-core'); }
 catch (e) { console.error('Missing tools. In the project folder run:  npm install   then try again.'); process.exit(1); }
@@ -94,7 +95,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     const ids = [...document.querySelectorAll('sup.src a')].map(a => a.getAttribute('href').slice(1));
     const missing = [...new Set(ids)].filter(i => !document.getElementById(i));
     const uncited = [...document.querySelectorAll('main p, main li, main .kpi, main h1, main dd')]
-      .filter(el => !el.closest('#sources,.timeline time,#numbers,.combo-list,.mlas,.motion'))
+      .filter(el => !el.closest('#sources,.timeline time,#numbers,.combo-list,.motion'))
       .filter(el => /\$\d|\d%|\d{2,}|\bbillion\b/.test(el.textContent.replace(/20(2[3-7])|\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*/g, '')))
       .filter(el => !el.querySelector('sup.src'))
       .map(el => el.textContent.trim().slice(0, 70));
@@ -185,6 +186,104 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   // 8e. One-tap email: goes to all five Members for Kurrajong and names the chosen school.
   s = await p.evaluate(() => decodeURIComponent(document.getElementById('emailMlas').getAttribute('href')));
   check('email link goes to all five Kurrajong MLAs and names the school', s.startsWith('mailto:') && (s.match(/@/g) || []).length === 5 && s.includes('Turner School'), s.slice(0, 120));
+  // Every school's email: labels keep their capitals, the budget it quotes is named, and mail apps can open the link.
+  const emails = await p.evaluate(async () => {
+    const out = {};
+    for (const { id } of window.SCHOOLS) {
+      location.hash = id; await new Promise(r => setTimeout(r, 30));
+      const href = document.getElementById('emailMlas').getAttribute('href');
+      out[id] = { len: href.length, body: decodeURIComponent(href.split('&body=')[1]) };
+    }
+    return out;
+  });
+  const majura = emails['majura-primary'].body, gaining = emails['north-ainslie-primary'].body; // gets more, yet below the base amount
+  check('email keeps the capitals in school-reported changes', majura.includes('- English language support: ') && majura.includes('LSA') && !/\blsa\b|\benglish\b/.test(majura), majura);
+  check("email for a school getting more funds says the figure is its own school's", gaining.includes("our school's 2027 budget is $") && !gaining.includes('that budget'), gaining);
+  const long = Object.entries(emails).filter(([, e]) => e.len > 2000).map(([id, e]) => `${id} ${e.len}`);
+  check('every email link is short enough to open (2000 characters)', !long.length, long.join(', '));
+
+  // 8f. Funding standard (SRS): Majura is shown below the base amount, on its card and in the section; wording stays careful.
+  await p.evaluate(() => { location.hash = 'majura-primary'; }); await wait(300);
+  s = await p.evaluate(() => ({ line: (document.querySelector('#card .srs-line') || {}).textContent || '', big: document.getElementById('srsBig').textContent,
+    text: document.getElementById('srsText').textContent, rows: document.querySelectorAll('#srsTbl tbody tr:not(.grp)').length, section: document.getElementById('srs').textContent }));
+  check('Majura card shows $12,036 per K–6 student, 19.6% below the SRS base amount', s.line.includes('$12,036') && s.line.includes('19.6% below'), s.line);
+  check('SRS section shows the chosen school ($14,973 base, $1.94m less)', s.big.includes('19.6%') && s.text.includes('$14,973') && s.text.includes('$1.94m'), s.big + ' | ' + s.text);
+  check('SRS table lists all 23 schools', s.rows === 23, String(s.rows));
+  check('SRS section says what the comparison does not show', s.section.includes("What it doesn't show") && s.section.includes('funds above the standard'));
+  await p.evaluate(() => { location.hash = 'oconnor-cooperative'; }); await wait(300);
+  s = await p.evaluate(() => document.getElementById('srsBig').textContent);
+  check('a school above the base amount says "above"', s.includes('above'), s);
+  await p.evaluate(() => { location.hash = 'black-mountain'; }); await wait(300);
+  s = await p.evaluate(() => ({ big: document.getElementById('srsBig').textContent, line: !!document.querySelector('#card .srs-line') }));
+  check('the specialist school is not compared with the base amount', s.big.includes('Specialist') && !s.line, JSON.stringify(s));
+
+  // 8g. Petition: linked from the countdown and the actions, and it hides itself after it closes (28 January 2027).
+  s = await p.evaluate(() => [...document.querySelectorAll('a[href="https://epetitions.parliament.act.gov.au/details/e-pet-112-26"]')].length);
+  check('the petition is linked from the countdown, the actions and the sources', s >= 3, String(s));
+  for (const [day, open_] of [['2027-01-28T10:00:00+11:00', true], ['2027-01-29T10:00:00+11:00', false]]) {
+    const q = await b.newPage();
+    await q.evaluateOnNewDocument(t => { const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return new R(t).getTime(); } }; }, day);
+    await q.goto(URL, { waitUntil: 'load' }); await wait(800);
+    // Count both ways, so one element left showing after the close is a failure; also read what a visitor would see.
+    const st = await q.evaluate(() => { const all = [...document.querySelectorAll('[data-petition-open]')];
+      return { total: all.length, shown: all.filter(e => !e.hidden).length, closedNote: !document.querySelector('[data-petition-closed]').hidden,
+        promise: (document.body.innerText.match(/[^.\n]*(petition closes|open until)[^.\n]*/gi) || []) }; });
+    check(`petition ${open_ ? 'still open on its closing date' : 'shown as closed the day after'}`,
+      st.shown === (open_ ? st.total : 0) && st.closedNote !== open_ && !!st.promise.length === open_, JSON.stringify(st));
+    await q.close();
+  }
+
+  // 8h. Wording: "funds", not "money", in the page's own words (news headlines are the publishers' own).
+  // textContent, not innerText, so closed panels and pop-ups are read too.
+  const ownWords = () => { const c = document.body.cloneNode(true); c.querySelectorAll('script, style, .news-list a').forEach(e => e.remove()); return c.textContent; };
+  const moneyIn = t => t.match(/[^.\n]*\bmoney\b[^.\n]*/gi) || [];
+  s = [...moneyIn(await p.evaluate(ownWords)), ...Object.values(emails).flatMap(e => moneyIn(e.body))];
+  check('the main page and its emails do not use the word "money"', !s.length, s.join(' | '));
+  const np = await b.newPage(); await np.goto(URL.replace('index.html', 'news.html'), { waitUntil: 'load' });
+  s = moneyIn(await np.evaluate(ownWords));
+  check('the news page\'s own words do not use "money"', !s.length, s.join(' | '));
+
+  // 8h-2. Generated and copied files are in step with their sources.
+  const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
+  const listed = await np.evaluate(() => [...document.querySelectorAll('.news-list li')].map(li => [li.querySelector('time').getAttribute('datetime'), li.querySelector('a').textContent, li.querySelector('a').getAttribute('href')].join(' | ')));
+  await np.close();
+  const stories = csv(read('data/news.csv')).sort((x, y) => y.date.localeCompare(x.date)).map(r => [r.date, r.title, r.url].join(' | '));
+  const stale = stories.filter((x, i) => listed[i] !== x);
+  check('news.html matches data/news.csv (if not, run: npm run news)', listed.length === stories.length && !stale.length, stale.slice(0, 3).join(' ;; '));
+  check('the site\'s CSV download is the same file as data/inner-north-school-budgets.csv', read('site/data/inner-north-school-budgets.csv') === read('data/inner-north-school-budgets.csv'));
+  const copies = await p.evaluate(() => ({ schools: window.SCHOOLS, logos: window.LOGOS }));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  check('site/data.js matches data/inner-north-schools.json', same(copies.schools, JSON.parse(read('data/inner-north-schools.json')).schools));
+  check('site/logos.js matches data/school-logos.json', same(copies.logos, JSON.parse(read('data/school-logos.json'))));
+  s = await p.evaluate(() => window.SCHOOLS.filter(x => (window.SRS.levels[x.id] || []).reduce((a, n) => a + n, 0) !== x.budgets['2027'].enrol).map(x => x.id));
+  check('census year levels add up to each school\'s enrolment', !s.length, s.join(', '));
+
+  // 8i. News page: loads, has no sideways scrolling or accessibility violations, every story link is https and dated newest first.
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const q = await b.newPage(); await q.setViewport({ width: w, height: h });
+    const qe = []; q.on('pageerror', e => qe.push(e.message));
+    await q.goto(URL.replace('index.html', 'news.html'), { waitUntil: 'load' }); await wait(600);
+    const n = await q.evaluate(() => ({ overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      dates: [...document.querySelectorAll('.news-list time')].map(t => t.getAttribute('datetime')),
+      links: [...document.querySelectorAll('.news-list a')].map(a => a.getAttribute('href')),
+      tab: [...document.querySelectorAll('header [aria-current=page]')].filter(a => a.getClientRects().length).map(a => a.getAttribute('href')) }));
+    check(`news ${w}px: stories listed, newest first, https links`, n.links.length >= 20 && n.links.every(l => l.startsWith('https://')) && n.dates.every((d, i) => !i || d <= n.dates[i - 1]), JSON.stringify([n.links.length]));
+    check(`news ${w}px: no sideways scrolling or script errors`, n.overflow <= 0 && !qe.length, n.overflow + 'px ' + qe.join(' | '));
+    check(`news ${w}px: the News ${w > 1040 ? 'link' : 'tab'} is marked as the current page`, n.tab.length === 1 && n.tab[0] === 'news.html', JSON.stringify(n.tab));
+    const nv = await axe(q); check(`news ${w}px: accessibility scan: 0 violations`, !nv.length, nv.join(', '));
+    await q.close();
+  }
+
+  // 8j. Header: the section links fit on one line at every desktop width, and the tabs take over below that.
+  for (const w of [1041, 1100, 1181, 1280, 1040, 901, 360]) {
+    const q = await b.newPage(); await q.setViewport({ width: w, height: 800 });
+    await q.goto(URL, { waitUntil: 'load' }); await wait(500);
+    const n = await q.evaluate(() => { const row = document.querySelector('.site-head > .wrap'), kids = [...row.children].filter(e => e.getClientRects().length);
+      const r = row.getBoundingClientRect(), last = kids[kids.length - 1].getBoundingClientRect(), pad = parseFloat(getComputedStyle(row).paddingRight);
+      return { fits: row.scrollWidth <= row.clientWidth && last.right <= r.right - pad + 1, nav: !!document.querySelector('.main-nav').getClientRects().length, tabs: !!document.querySelector('.page-tabs').getClientRects().length }; });
+    check(`${w}px: header fits, with ${w > 1040 ? 'section links' : 'page tabs'}`, n.fits && n.nav === w > 1040 && n.tabs === w <= 1040, JSON.stringify(n));
+    await q.close();
+  }
 
   // 9. Footer: Tamdrin logo links to tamdrin.com.au.
   s = await p.evaluate(() => { const a = document.querySelector('footer .made a'); return { href: a.href, alt: a.querySelector('img').alt }; });

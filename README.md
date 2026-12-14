@@ -28,13 +28,16 @@
 |---|---|
 | 🗺️ **Map of every school** | Shows the 11 inner north public schools. The Gungahlin schools that feed them are a layer you can switch on. |
 | 🏫 **Your school, explained** | Pick a school to see its 2027 budget against what it expects to spend in 2026. It also shows the change per student and where the school ranks among all 92 ACT public schools. |
-| 📖 **How the money works** | Four short steps explain where the money comes from and what changes. A small map and a bar change as you scroll through them. |
+| 📖 **How the funds work** | Four short steps explain where the funds come from and what changes. A small map and a bar change as you scroll through them. |
+| 📏 **The national funding standard** | For each school, its budget per student beside the Schooling Resource Standard (SRS) base amount, with what that does and doesn't show and a question to ask. |
+| 📰 **In the news** | A separate page listing news and opinion about the 2027 budgets, newest first, with a link to each publisher. |
+| 🖊️ **Petition** | Links to the Assembly e-petition (ACT residents, closes 28 January 2027). The buttons hide themselves after it closes. |
 | 🔗 **Every figure sourced** | Every number has a small link (S1, S12…) to the official page or news report it comes from. |
 | 🖼️ **Shareable image cards** | Each school has a square and a wide image, ready for Facebook, Instagram or a P&C group. The wide image is also the preview when someone shares a link. |
 | 🎒 **What it means for students** | Shows what the cuts can mean in class: fewer learning support assistants, bigger classes, support that moves. Includes Majura's reported LSA numbers, what the evidence says, the government's view and questions to ask your school. |
-| 💲 **Funding per student** | Each school's budget per student in 2026 and 2027, ranked across all 23 schools, as a chart and in the table. |
+| 💲 **Funding per student** | Each school's budget per student in 2026 and 2027, with its rank among all 92 ACT public schools, as a chart and in the table. |
 | 📋 **What each school reports** | Where a school community has said publicly what the cut means (for example fewer learning support assistants), it shows on that school's card with its source. |
-| ✉️ **What you can do** | One tap opens an email to all five local MLAs with your school's figures filled in. Also: share your school's image card, and copy a motion for your P&C. |
+| ✉️ **What you can do** | Sign the petition. One tap opens an email to all five local MLAs with your school's figures filled in. Also: share your school's image card, and copy a motion for your P&C. |
 
 <p align="center">
   <img src="docs/screenshot-phone.png" alt="The site on a phone" width="260">
@@ -73,8 +76,8 @@ flowchart LR
 **Preview.** Download or clone the repository and double-click `site/index.html`. Nothing else is needed.
 
 **Publish on GitHub Pages.** The repository includes a workflow, [`.github/workflows/pages.yml`](.github/workflows/pages.yml), that publishes the `site/` folder on every push to `main`.
-1. Make sure the workflow file is at `.github/workflows/pages.yml`. If it's missing, copy [`tools/pages-workflow.yml`](tools/pages-workflow.yml) there. Then push to `main`.
-2. In the repository, go to **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
+1. In the repository, go to **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
+2. Push to `main`.
 3. Check the **Actions** tab. When the run turns green, the site is live at the address it shows.
 
 **Set the site address (one place only).** Edit [`data/site-config.json`](data/site-config.json):
@@ -94,38 +97,53 @@ Then rebuild the cards and share pages. The same command also updates the link-p
 npm install
 ```
 
-This installs the two packages the tools need (`puppeteer-core` and `axe-core`) into `node_modules/`, which git ignores. The tools find Chrome or Edge by themselves on Windows, macOS and Linux.
+This installs what the tools need (`puppeteer-core`, `axe-core` and the two font packages) into `node_modules/`, which git ignores. The tools find Chrome or Edge by themselves on Windows, macOS and Linux.
 
 ```bash
 npm run cards     # rebuild the image cards and share pages
+npm run news      # rebuild the news page from data/news.csv
 npm run qa        # run the checks
 ```
 
 If your browser is somewhere unusual, pass its path, for example `npm run qa -- "C:\Program Files\Google\Chrome\Application\chrome.exe"`.
 
-The checks cover 4 screen sizes, accessibility (axe-core, at desktop, tablet and phone widths), citations, the school picker, sharing, the image pop-up, icons and link previews. Each check prints `PASS` or `FAIL`, and the run exits with 1 if anything fails.
+The checks cover 4 screen sizes, accessibility (axe-core, at desktop, tablet and phone widths), citations, the school picker, sharing, the emails, the image pop-up, the funding standard figures, the petition's closing date, the news page, icons, link previews, and that generated files match their sources. Each check prints `PASS` or `FAIL`, and the run exits with 1 if anything fails.
 
 **Update the figures.**
 1. The ACT budget pages ([S1](https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets), [S2](https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets/past-school-budgets)) block automated downloads, so copy their tables from a browser.
-2. Update `data/build_data.py` and regenerate the data files.
-3. Re-run both tools.
+2. Update the figures in `data/build_data.py`, and the every-school table in `data/act-2027-all-schools.csv` (used for the ACT-wide ranks).
+3. Regenerate, then check:
+
+   ```bash
+   python3 data/build_data.py .
+   python3 data/add_per_student_rank.py   # also writes site/data.js and both CSV copies
+   python3 data/build_srs.py
+   npm run cards
+   npm run qa
+   ```
 4. Record the check in [`research/VALIDATION.md`](research/VALIDATION.md).
+
+**Add a news story.** Add a row to [`data/news.csv`](data/news.csv), then run `npm run news`. It needs no other tools.
+
+**Update the funding standard figures.** Change the two base amounts in `data/build_srs.py` (or the year levels in `data/act-2026-census-by-level.csv`), then run `python3 data/build_srs.py`.
 
 ## What's in the folder
 
 ```
 site/                 the website (this folder is what gets published)
   index.html          page structure and wording
+  news.html           the news page        (generated from data/news.csv)
   styles.css          design (one section per component)
   app.js              map, school picker, story, sharing, pop-up
   data.js             school data          (generated from data/)
-  logos.js            school crest crops   (generated from data/school-logos.json)
+  srs.js              funding standard     (generated by data/build_srs.py)
+  logos.js            school crest crops   (a copy of data/school-logos.json)
   cards/  s/          image cards and share pages (generated by tools/build-cards.js)
   fonts/ icons/ brand/ vendor/
-data/                 budget data, method, site address
-tools/                build-cards.js, qa.js (run with npm run cards / npm run qa)
-package.json          the two tools' packages, and the font packages the site's fonts come from
-research/             SOURCES.md, VALIDATION.md, notes
+data/                 budget data, census levels, news list, method, site address, build scripts
+tools/                build-cards.js, build-news.js, qa.js (npm run cards / news / qa); csv.js is shared by two of them
+package.json          the tools' packages, and the font packages the site's fonts come from
+research/             SOURCES.md, VALIDATION.md, school-impacts.md
 docs/                 screenshots for this README
 .github/workflows/    publishes site/ to GitHub Pages
 DESIGN.md             design system

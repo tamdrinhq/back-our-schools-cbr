@@ -37,10 +37,12 @@
       <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#1F2A30"/><path d="M7 13.5 14 8l7 5.5V21H7z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 21v-4h4v4" fill="none" stroke="#F4A492" stroke-width="1.8"/></svg>
       Back Our Schools CBR
     </a>
-    <nav aria-label="Sections"><a href="#changing">What's changing</a><a href="#every-school">Every school</a><a href="#students">For students</a><a href="#act">What you can do</a><a href="#sources">Sources</a></nav>
-    <span class="draft">Draft v1.2</span>
+    <nav class="main-nav" aria-label="Sections"><a href="#changing">What's changing</a><a href="#srs">SRS</a><a href="#every-school">Every school</a><a href="#students">For students</a><a href="#act">What you can do</a><a href="news.html">News</a></nav>
+    <span class="draft">Draft v1.3</span>
     <a class="btn" href="#act">Take action</a>
   </div>
+  <!-- Phones and narrow screens, where the section links don't fit: the two pages as tabs. -->
+  <nav class="page-tabs" aria-label="Pages"><div class="wrap"><a href="index.html" aria-current="page">School budgets</a><a href="news.html">In the news</a></div></nav>
 </header>
 
 <main id="main">
@@ -49,8 +51,8 @@
   <div class="wrap">
     <div class="hero-copy">
       <p class="kicker">2027 ACT public school budgets</p>
-      <h1 id="hero-h">4 of 11 inner north public schools are set to get less money in 2027<sup class="src"><a href="#M">calc</a></sup></h1>
-      <p class="lead">Majura Primary in Watson faces the biggest percentage cut of any public school in the ACT. Choose a school to see what changes.<sup class="src"><a href="#S12">S12</a></sup><sup class="src"><a href="#M">calc</a></sup></p>
+      <h1 id="hero-h">4 of 11 inner north public schools are set to have fewer funds in 2027<sup class="src"><a href="#M">calc</a></sup></h1>
+      <p class="lead">Majura Primary in Watson has the largest percentage reduction of any public school in the ACT. Choose a school to see what changes for its students.<sup class="src"><a href="#S12">S12</a></sup><sup class="src"><a href="#M">calc</a></sup></p>
       <div class="picker yours">
         <span class="picker-label" id="pickLbl">Your school</span>
         <div class="combo">
@@ -61,16 +63,16 @@
         <div class="card-slot" id="cardSlot"></div>
       </div>
       <div class="kpis">
-        <div class="kpi"><b class="cut">−$2.12m</b><span>total cut at the 4 schools, 2027 vs 2026 spending<sup class="src"><a href="#M">calc</a></sup></span></div>
-        <div class="kpi"><b class="cut">−13.4%</b><span>Majura Primary, the largest cut in the ACT<sup class="src"><a href="#S12">S12</a></sup><sup class="src"><a href="#M">calc</a></sup></span></div>
-        <div class="kpi"><b>3 of 15</b><span>of the ACT's biggest cuts are at inner north schools<sup class="src"><a href="#M">calc</a></sup></span></div>
+        <div class="kpi"><b class="cut">−$2.12m</b><span>less in total at the 4 schools, 2027 vs 2026 spending<sup class="src"><a href="#M">calc</a></sup></span></div>
+        <div class="kpi"><b class="cut">−13.4%</b><span>Majura Primary, the largest reduction in the ACT<sup class="src"><a href="#S12">S12</a></sup><sup class="src"><a href="#M">calc</a></sup></span></div>
+        <div class="kpi"><b>3 of 15</b><span>of the ACT's largest reductions are at inner north schools<sup class="src"><a href="#M">calc</a></sup></span></div>
       </div>
     </div>
     <div class="mapwrap">
       <div id="map" role="region" aria-label="Map of inner north public schools, coloured by their 2027 budget change. Use the school picker for the same information."></div>
       <div class="map-legend">
-        <div class="k"><i style="background:var(--cut)"></i>Less money in 2027</div>
-        <div class="k"><i style="background:var(--up)"></i>More money in 2027</div>
+        <div class="k"><i style="background:var(--cut)"></i>Fewer funds in 2027</div>
+        <div class="k"><i style="background:var(--up)"></i>More funds in 2027</div>
         <div class="k fk"><i class="ring"></i>Gungahlin feeder school</div>
         <label class="switch"><input type="checkbox" id="feederToggle"> Show Gungahlin schools</label>
       </div>
@@ -87,9 +89,9 @@
     <div class="cd-num" aria-hidden="true"><b id="cdDays"></b><span id="cdUnit">days</span></div>
     <div class="cd-copy">
       <h2 class="h3" id="cd-h">Until the February census that sets final 2027 budgets</h2>
-      <p>2027 budgets are projections until the February census of enrolled students. Speak up before then.<sup class="src"><a href="#S1">S1</a></sup></p>
+      <p>2027 budgets are projections until the February census of enrolled students. Speak up before then.<sup class="src"><a href="#S1">S1</a></sup> <span data-petition-open>The Assembly petition closes on 28 January.<sup class="src"><a href="#S43">S43</a></sup></span></p>
     </div>
-    <div class="cd-acts"><a class="btn" href="#act">Write to your MLAs</a><button class="link-btn" type="button" id="cdImg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="m21 15-5-5L5 21"/></svg>Share your school's card</button></div>
+    <div class="cd-acts"><a class="btn" href="https://epetitions.parliament.act.gov.au/details/e-pet-112-26" rel="noopener" data-petition-open>Sign the petition</a><a class="btn secondary" href="#act">Write to your MLAs</a><button class="link-btn" type="button" id="cdImg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="m21 15-5-5L5 21"/></svg>Share your school's card</button></div>
   </div>
 </section>
 
@@ -98,18 +100,18 @@
   <div class="wrap">
     <div class="section-head">
       <h2 id="ch-h">What's changing, in four steps</h2>
-      <p class="lead">You don't need to be a budget expert. This is how money reaches your child's classroom, and what changes in 2027.</p>
+      <p class="lead">You don't need to be a budget expert. This is how funds reach your child's classroom, and what changes in 2027.</p>
     </div>
     <div class="story">
     <ol class="steps story-steps">
       <li data-stage="1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18M5 10v8M19 10v8M9.5 10v8M14.5 10v8M3 20h18M12 3l9 5H3z"/></svg></div>
-        <h3>Where the money comes from</h3><p>Both governments fund public schools, and the ACT pays most. The 2026-27 Budget sets aside $1.2 billion.<sup class="src"><a href="#S1">S1</a></sup></p></li>
+        <h3>Where the funds come from</h3><p>Both governments fund public schools, and the ACT pays most. The 2026-27 Budget sets aside $1.2 billion.<sup class="src"><a href="#S1">S1</a></sup></p></li>
       <li data-stage="2"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6"/></svg></div>
         <h3>How it's shared</h3><p>A formula gives each school a base amount per student, plus extra for students who need more support.<sup class="src"><a href="#S1">S1</a></sup></p></li>
       <li data-stage="3" class="key"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/><path d="M16 15l4 4M20 15l-4 4"/></svg></div>
-        <h3>What changes in 2027</h3><p>The 2026 one-off top-ups end. A new model shares money by student need, and a few schools get help to adjust.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#S2">S2</a></sup></p></li>
+        <h3>What changes in 2027</h3><p>The 2026 one-off top-ups end. A new model shares funds according to student need, and a few schools get help to adjust.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#S2">S2</a></sup></p></li>
       <li data-stage="4"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2.5 20c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14 15.5c2.6-.6 5.6.6 6.5 4.5"/></svg></div>
-        <h3>What a cut means in class</h3><p>Fuller or combined classes, leaders teaching more, learning support assistants moved, and fewer extras.<sup class="src"><a href="#S13">S13</a></sup></p></li>
+        <h3>What a reduction can mean in class</h3><p>Fuller or combined classes, leaders teaching more, learning support assistants moved, and fewer extras.<sup class="src"><a href="#S13">S13</a></sup></p></li>
     </ol>
     <div class="story-nav" id="storyNav">
       <button class="icon-btn" type="button" id="stPrev" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -141,6 +143,54 @@
   </div>
 </section>
 
+<!-- 3b. SCHOOLING RESOURCE STANDARD (v1.3). The chosen school's figures are filled in by app.js from data.js and srs.js.
+     Wording rule: compare the SCHOOL BUDGET with the SRS BASE amount, and never say students are funded below the SRS.
+     The ACT funds its system as a whole above the SRS (S1, S3). Method: data/METHODOLOGY.md. -->
+<section class="band" id="srs" aria-labelledby="srs-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="srs-h">Your school and the national funding standard</h2>
+      <p class="lead">The Schooling Resource Standard (SRS) estimates how much public funding a school needs to meet its students' needs. Here is each school's own budget beside the standard's starting amount for its students.<sup class="src"><a href="#S41">S41</a></sup></p>
+    </div>
+
+    <div class="srs-panel">
+      <div class="srs-answer" aria-live="polite">
+        <h3 id="srsName"></h3>
+        <p class="srs-big" id="srsBig"></p>
+        <p id="srsText"></p>
+      </div>
+      <div class="srs-chart">
+        <div id="srsBars"></div>
+        <p class="small" id="srsNote"></p>
+      </div>
+    </div>
+
+    <div class="stu-cols srs-about">
+      <div><h3>What the standard is</h3><p>A base amount for every student, plus up to six extras called loadings.<sup class="src"><a href="#S41">S41</a></sup> For 2027 the base amounts are estimated at $14,973 for a primary student and $18,816 for a secondary student.<sup class="src"><a href="#S41">S41</a></sup></p></div>
+      <div><h3>The extras on top</h3><ul>
+        <li>Students with disability: $6,209 to $46,716 more for each student, depending on the support they need<sup class="src"><a href="#S41">S41</a></sup></li>
+        <li>Aboriginal and Torres Strait Islander students<sup class="src"><a href="#S41">S41</a></sup></li>
+        <li>Socio-educational disadvantage, and students still learning English<sup class="src"><a href="#S41">S41</a></sup></li>
+        <li>Smaller schools, and regional or remote schools<sup class="src"><a href="#S41">S41</a></sup></li></ul></div>
+      <div><h3>Where the ACT stands</h3><p>Across its whole public school system, the ACT funds above the standard, and is the only state or territory that does.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#S3">S3</a></sup> That total is shared between schools and central office, so a school's budget isn't the same as its SRS.<sup class="src"><a href="#S3">S3</a></sup> Preschool isn't covered by the standard.<sup class="src"><a href="#S3">S3</a></sup></p></div>
+    </div>
+
+    <div class="srs-read">
+      <div class="stu-cols">
+        <div><h3>What this comparison shows</h3><p>Whether the budget a school itself has to work with is above or below the standard's base amount for its students. We count the whole budget, including equity, exceptions and preschool funding, and set it against the base alone, before any extras.<sup class="src"><a href="#M">calc</a></sup></p></div>
+        <div><h3>What it doesn't show</h3><p>That students are funded below the standard overall. All 2027 school budgets add to about $700 million, while the government puts its 2026-27 public school investment at $1.2 billion.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#M">calc</a></sup> The two cover different periods and things, but a school budget clearly isn't everything spent on its students. We haven't found a published SRS figure for any ACT public school.</p></div>
+        <div><h3>A fair question to ask</h3><blockquote id="srsAsk"></blockquote><button class="btn secondary" type="button" id="copySrs">Copy the question</button></div>
+      </div>
+    </div>
+
+    <details class="stu-more srs-all">
+      <summary>Compare every school with the standard</summary>
+      <p class="small">2027 projected school budget for each student from Kindergarten to Year 12, beside the SRS base amount for the same students. Furthest below first.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#S41">S41</a></sup><sup class="src"><a href="#S42">S42</a></sup><sup class="src"><a href="#M">calc</a></sup></p>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Funding standard table, scrolls sideways"><table id="srsTbl"><caption class="vh">School budget per student and SRS base amount, 2027</caption></table></div>
+    </details>
+  </div>
+</section>
+
 <!-- 4. EVERY SCHOOL -->
 <section class="band" id="every-school" aria-labelledby="ev-h">
   <div class="wrap">
@@ -153,8 +203,8 @@
       <button type="button" data-view="per" aria-pressed="false">Funding per student</button>
     </div>
     <div class="ev-view" id="viewChange">
-      <p class="ev-note small">2027 budget against 2026 spending, the government's comparison. The last column ranks each cut against all 92 ACT public schools: 1st is the biggest cut in the ACT.<sup class="src"><a href="#M">calc</a></sup></p>
-      <div class="bars-axis" aria-hidden="true"><span>School</span><span class="ax"><span>← less money</span><span>more money →</span></span><span style="text-align:right">Change</span><span class="rk" style="text-align:right">Cut rank</span></div>
+      <p class="ev-note small">2027 budget against 2026 spending, the government's comparison. The last column ranks each reduction against all 92 ACT public schools: 1st is the largest reduction in the ACT.<sup class="src"><a href="#M">calc</a></sup></p>
+      <div class="bars-axis" aria-hidden="true"><span>School</span><span class="ax"><span>← fewer funds</span><span>more funds →</span></span><span style="text-align:right">Change</span><span class="rk" style="text-align:right">Rank</span></div>
       <div class="bars" id="bars"></div>
     </div>
     <div class="ev-view" id="viewPer" hidden>
@@ -165,13 +215,13 @@
 </section>
 
 <!-- 4b. WHAT THESE CUTS MEAN FOR STUDENTS (v1.0). Short on purpose: three pictures, one line, details on request.
-     Every figure is cited. Majura staffing figures are school-reported (S39). Research notes: research/lsa-and-majura-guide.md -->
+     Every figure is cited. Majura staffing figures are school-reported (S39). -->
 <section class="band" id="students" aria-labelledby="stu-h">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="kid" viewBox="0 0 12 20"><circle cx="6" cy="4" r="3.3"/><path d="M1.2 20v-6.8a4.8 4.8 0 0 1 9.6 0V20z"/></symbol></svg>
   <div class="wrap">
     <div class="section-head">
       <h2 id="stu-h">What it means for students</h2>
-      <p class="lead">Most of a school's budget pays for staff. When the budget shrinks, this is what can change in class.<sup class="src"><a href="#S23">S23</a></sup></p>
+      <p class="lead">Most of a school's budget pays for staff. When a budget is smaller, this is what can change in class.<sup class="src"><a href="#S23">S23</a></sup></p>
     </div>
     <div class="pics">
       <figure class="pic">
@@ -183,11 +233,11 @@
         <figcaption><b class="pic-n">10 → 20</b><span>A K–3 class of 10 could grow to 18 to 20 as classes are filled to their limits.<sup class="src"><a href="#S13">S13</a></sup></span></figcaption>
       </figure>
       <figure class="pic">
-        <svg class="picto" viewBox="0 0 84 98" role="img" aria-label="17 learning support assistants, 7 of them gone"><use href="#kid" width="12" height="20" x="0" y="0" class="lsa"/><use href="#kid" width="12" height="20" x="18" y="0" class="lsa"/><use href="#kid" width="12" height="20" x="36" y="0" class="lsa"/><use href="#kid" width="12" height="20" x="54" y="0" class="lsa"/><use href="#kid" width="12" height="20" x="72" y="0" class="lsa"/><use href="#kid" width="12" height="20" x="0" y="26" class="lsa"/><use href="#kid" width="12" height="20" x="18" y="26" class="lsa"/><use href="#kid" width="12" height="20" x="36" y="26" class="lsa"/><use href="#kid" width="12" height="20" x="54" y="26" class="lsa"/><use href="#kid" width="12" height="20" x="72" y="26" class="lsa"/><use href="#kid" width="12" height="20" x="0" y="52" class="gone"/><use href="#kid" width="12" height="20" x="18" y="52" class="gone"/><use href="#kid" width="12" height="20" x="36" y="52" class="gone"/><use href="#kid" width="12" height="20" x="54" y="52" class="gone"/><use href="#kid" width="12" height="20" x="72" y="52" class="gone"/><use href="#kid" width="12" height="20" x="0" y="78" class="gone"/><use href="#kid" width="12" height="20" x="18" y="78" class="gone"/></svg>
+        <svg class="picto" viewBox="0 0 84 98" role="img" aria-label="17 learning support assistants, 7 fewer"><use href="#kid" width="12" height="20" x="0" y="0" class="lsa"/><use href="#kid" width="12" height="20" x="18" y="0" class="lsa"/><use href="#kid" width="12" height="20" x="36" y="0" class="lsa"/><use href="#kid" width="12" height="20" x="54" y="0" class="lsa"/><use href="#kid" width="12" height="20" x="72" y="0" class="lsa"/><use href="#kid" width="12" height="20" x="0" y="26" class="lsa"/><use href="#kid" width="12" height="20" x="18" y="26" class="lsa"/><use href="#kid" width="12" height="20" x="36" y="26" class="lsa"/><use href="#kid" width="12" height="20" x="54" y="26" class="lsa"/><use href="#kid" width="12" height="20" x="72" y="26" class="lsa"/><use href="#kid" width="12" height="20" x="0" y="52" class="gone"/><use href="#kid" width="12" height="20" x="18" y="52" class="gone"/><use href="#kid" width="12" height="20" x="36" y="52" class="gone"/><use href="#kid" width="12" height="20" x="54" y="52" class="gone"/><use href="#kid" width="12" height="20" x="72" y="52" class="gone"/><use href="#kid" width="12" height="20" x="0" y="78" class="gone"/><use href="#kid" width="12" height="20" x="18" y="78" class="gone"/></svg>
         <figcaption><b class="pic-n">17 → 10</b><span>learning support assistants at Majura Primary in 2027, its P&amp;C reports.<sup class="src"><a href="#S39">S39</a></sup></span></figcaption>
       </figure>
     </div>
-    <p class="stu-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M12 8v5M12 16h.01"/></svg><span>The Education Directorate's own risk assessment warns that behaviour may escalate where support is cut.<sup class="src"><a href="#S17">S17</a></sup></span></p>
+    <p class="stu-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M12 8v5M12 16h.01"/></svg><span>The Education Directorate's own risk assessment warns that behaviour may escalate where support is reduced.<sup class="src"><a href="#S17">S17</a></sup></span></p>
     <details class="stu-more" id="ask">
       <summary>The evidence, the government's view and what to ask</summary>
       <div class="stu-cols">
@@ -195,7 +245,7 @@
         <div><h3>The government's view</h3><p>From 2027, disability funding follows the adjustments students need, not a diagnosis,<sup class="src"><a href="#S38">S38</a></sup> with $25 million extra to start.<sup class="src"><a href="#S1">S1</a></sup> Budgets will be reviewed after February enrolments. The Minister hasn't said whether LSAs will lose their jobs.<sup class="src"><a href="#S14">S14</a></sup></p></div>
         <div><h3>Ask your school</h3><ul><li>How much LSA time will my child's class have?</li><li>What adjustments will my child get, and from whom?</li><li>Will small group programs continue?</li></ul></div>
       </div>
-      <p class="small stu-fine">The teachers' union says principals and teachers rated 43 schools as under extreme pressure. After a Directorate review, 13 were.<sup class="src"><a href="#S11">S11</a></sup><sup class="src"><a href="#S19">S19</a></sup> Majura's figures come from its P&amp;C, because the government doesn't publish staffing by school.<sup class="src"><a href="#S39">S39</a></sup> The P&amp;C's 18.7% cut compares 2027 with the 2026 budget, where this site compares it with 2026 spending.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#S2">S2</a></sup><sup class="src"><a href="#M">calc</a></sup></p>
+      <p class="small stu-fine">The teachers' union says principals and teachers rated 43 schools as under extreme pressure. After a Directorate review, 13 were.<sup class="src"><a href="#S11">S11</a></sup><sup class="src"><a href="#S19">S19</a></sup> Majura's figures come from its P&amp;C, because the government doesn't publish staffing by school.<sup class="src"><a href="#S39">S39</a></sup> The P&amp;C's 18.7% figure compares 2027 with the 2026 budget, where this site compares it with 2026 spending.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#S2">S2</a></sup><sup class="src"><a href="#M">calc</a></sup></p>
     </details>
   </div>
 </section>
@@ -208,8 +258,27 @@
   <div class="wrap">
     <div class="section-head">
       <h2 id="act-h">What you can do</h2>
-      <p class="lead">Three things that take a few minutes. Please keep it respectful: principals and teachers don't set these budgets.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#S13">S13</a></sup></p>
+      <p class="lead"><span data-petition-open>Start with the petition, then pick any of three more.</span> Please keep it respectful: principals and teachers don't set these budgets.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#S13">S13</a></sup></p>
     </div>
+    <article class="petition">
+      <div class="pet-main">
+        <p class="pet-k">Legislative Assembly e-petition, for ACT residents<sup class="src"><a href="#S43">S43</a></sup></p>
+        <h3>Fair Funding for Every School. Support for Every Child: No Cuts Before Adequate Support Is in Place</h3>
+        <p data-petition-open>Open until 28 January 2027. Sponsored by Elizabeth Lee MLA.<sup class="src"><a href="#S43">S43</a></sup> Every e-petition needs a member of the Assembly to sponsor it.<sup class="src"><a href="#S28">S28</a></sup></p>
+        <p data-petition-closed hidden>This petition closed to signatures on 28 January 2027.<sup class="src"><a href="#S43">S43</a></sup></p>
+        <div class="pet-btns"><a class="btn" href="https://epetitions.parliament.act.gov.au/details/e-pet-112-26" rel="noopener" data-petition-open>Read and sign</a><button class="link-btn" type="button" id="sharePet" data-petition-open>Share the petition</button></div>
+      </div>
+      <div class="pet-asks">
+        <h4>It asks the ACT Government to</h4>
+        <ul>
+          <li>keep every public school at no less than its 2026 spending in 2027 and 2028, with more where need requires<sup class="src"><a href="#S43">S43</a></sup></li>
+          <li>have the funding modelling independently reviewed, and publish the result<sup class="src"><a href="#S43">S43</a></sup></li>
+          <li>publish each school's teacher and learning support staffing for 2025 to 2027, and the central support it gets<sup class="src"><a href="#S43">S43</a></sup></li>
+          <li>publish an independent review of the risk assessments<sup class="src"><a href="#S43">S43</a></sup></li>
+        </ul>
+        <p class="small">The minister has to reply in writing within three months. With 500 or more signatures it also goes to an Assembly committee, which can choose to hold an inquiry.<sup class="src"><a href="#S28">S28</a></sup></p>
+      </div>
+    </article>
     <div class="act-grid">
       <article class="action">
         <div class="action-top"><span class="action-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6 8.5-6"/></svg></span><span class="time">2 min</span></div>
@@ -242,14 +311,14 @@
 <!-- 7. TIMELINE -->
 <section class="band" aria-labelledby="tl-h">
   <div class="wrap">
-    <div class="section-head"><h2 id="tl-h">How we got here, and what's next</h2><p class="lead">The window to be heard is now, before the February census sets final numbers.<sup class="src"><a href="#S1">S1</a></sup></p></div>
+    <div class="section-head"><h2 id="tl-h">How we got here, and what's next</h2><p class="lead">Now is a good time to be heard, before the February census sets final numbers.<sup class="src"><a href="#S1">S1</a></sup></p></div>
     <ol class="timeline">
       <li><time>May 2026</time>Independent review of school funding is released.<sup class="src"><a href="#S3">S3</a></sup><sup class="src"><a href="#S32">S32</a></sup></li>
-      <li><time>23 Sep 2026</time>Early data shows at least 58 schools facing cuts.<sup class="src"><a href="#S15">S15</a></sup></li>
-      <li><time>17 Nov 2026</time>Government confirms 18 schools face cuts of more than 5%.<sup class="src"><a href="#S11">S11</a></sup></li>
+      <li><time>23 Sep 2026</time>Early data shows at least 58 schools with reductions ahead.<sup class="src"><a href="#S15">S15</a></sup></li>
+      <li><time>17 Nov 2026</time>Government confirms 18 school budgets will fall by more than 5%.<sup class="src"><a href="#S11">S11</a></sup></li>
       <li><time>26 Nov 2026</time>School-by-school budgets published.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#S12">S12</a></sup></li>
       <li><time>3 Dec 2026</time>Assembly orders the government to release its modelling by 15 Jan 2027.<sup class="src"><a href="#S19">S19</a></sup></li>
-      <li class="now"><time>Now to Feb 2027</time>Have your say before the census.<sup class="src"><a href="#S1">S1</a></sup></li>
+      <li class="now"><time>Now to Feb 2027</time>Have your say before the census.<sup class="src"><a href="#S1">S1</a></sup> <span data-petition-open>The Assembly petition closes on 28 January.<sup class="src"><a href="#S43">S43</a></sup></span></li>
       <li class="future"><time>Term 1 2027</time>Schools get their final 2027 budgets, updated for February census enrolments.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#S38">S38</a></sup></li>
     </ol>
   </div>
@@ -270,7 +339,7 @@
 <!-- 9. SOURCES -->
 <section class="band" id="sources" aria-labelledby="src-h">
   <div class="wrap">
-    <div class="section-head"><h2 id="src-h">Sources and method</h2><p class="lead">Figures were taken from official ACT Government pages and last checked against them on 8 December 2026. Those pages can change without notice, so we re-check them regularly.</p></div>
+    <div class="section-head"><h2 id="src-h">Sources and method</h2><p class="lead">Figures were taken from official ACT Government pages and last checked against them on 14 December 2026, as were the petition and funding standard details. These pages can change without notice, so we re-check them regularly.</p></div>
     <ol class="sources">
       <li id="S1">ACT Government, <a href="https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets">ACT public school budgets</a> (projected 2027 budgets). Accessed 8 Dec 2026.</li>
       <li id="S2">ACT Government, <a href="https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets/past-school-budgets">Past school budgets</a> (2023 to 2026). Accessed 8 Dec 2026.</li>
@@ -281,11 +350,12 @@
       <li id="S14">Region Canberra, <a href="https://region.com.au/all-about-equity-18-schools-big-losers-in-2027-budgets-but-government-refuses-to-name-them/1016537/">All about equity: 18 schools big losers in 2027 budgets but government refuses to name them</a>, 17 Nov 2026.</li>
       <li id="S15">The Canberra Times, <a href="https://www.canberratimes.com.au/story/9354528/act-public-schools-face-budget-cuts-58-schools-hit/">Data reveals 58 ACT public schools facing funding cuts</a>, 23 Sep 2026.</li>
       <li id="S17">The Canberra Times, <a href="https://www.canberratimes.com.au/story/9355310/act-public-schools-face-violence-risk-after-2027-budget-cuts/">report on the Education Directorate's risk assessment of the 2027 budget cuts</a>. Accessed 8 Dec 2026.</li>
-      <li id="S19">Wisevoter, <a href="https://wisevoter.com/world/au/act/2026/12/03/act-assembly-orders-school-funding-documents">ACT Assembly orders school funding documents</a>, 3 Dec 2026.</li>
+      <li id="S19">Wisevoter, <a href="https://wisevoter.com/world/au/act/2026/12/03/act-assembly-orders-school-funding-documents">ACT Assembly Demands School Funding Documents</a>, 4 Dec 2026.</li>
       <li id="S23">The Canberra Times (editorial), <a href="https://www.canberratimes.com.au/story/9355080/canberra-times-our-say-transparency-needed-as-act-public-schools-face-budget-cuts/">Transparency needed as ACT public schools face budget cuts</a>. Accessed 8 Dec 2026.</li>
       <li id="S25">Wikipedia, <a href="https://en.wikipedia.org/wiki/Kurrajong_electorate">Kurrajong electorate</a>. Accessed 7 Dec 2026.</li>
       <li id="S26">Elections ACT, <a href="https://www.elections.act.gov.au/elections/casual-vacancies/casual-vacancies-in-the-11th-legislative-assembly-2024-2028">Casual vacancies in the 11th Legislative Assembly</a>.</li>
       <li id="S27">ACT Government, <a href="https://www.act.gov.au/education-and-training/find-a-school-and-enrol/find-a-school-in-your-priority-enrolment-area">Find a school in your Priority Enrolment Area</a>. Accessed 7 Dec 2026.</li>
+      <li id="S28">ACT Legislative Assembly, <a href="https://www.parliament.act.gov.au/visit-and-learn/learn/resources/tx/petitions">Petitions</a> (explainer). Accessed 14 Dec 2026.</li>
       <li id="S30">ACT Legislative Assembly, <a href="https://www.parliament.act.gov.au/members/find">Find a member</a>.</li>
       <li id="S31">School crests are shown from each school's official website (www.&lt;school&gt;.act.edu.au) and belong to the schools. Accessed 7 Dec 2026.</li>
       <li id="S32">Region Canberra, <a href="https://region.com.au/vive-la-revolution-school-resourcing-review-cements-the-long-overdue-act-schools-shake-up/970142/">Vive la révolution: School resourcing review cements the long overdue ACT schools shake-up</a>, 29 May 2026.</li>
@@ -294,10 +364,13 @@
       <li id="S38">ACT Government, <a href="https://www.act.gov.au/__data/assets/pdf_file/0010/3118969/Understanding-the-Student-Resource-Allocation-for-ACT-public-schools-factsheet.pdf">Understanding the Student Resource Allocation for ACT public schools</a> (fact sheet, PDF). Accessed 8 Dec 2026.</li>
       <li id="S39">Majura Primary School P&amp;C, <a href="https://docs.google.com/document/d/e/2PACX-1vShbjLBnlTp7BdVTZW-hS9kSZnLv-_rIsszumCftjRZ6gu_3anhqVyaLaOsEIEcQg/pub">2027 budget guide for Majura parents and carers</a>, Dec 2026. Figures reported by the school community, not published by the ACT Government. Accessed 8 Dec 2026.</li>
       <li id="S40">Education Endowment Foundation (UK), <a href="https://educationendowmentfoundation.org.uk/education-evidence/teaching-learning-toolkit/teaching-assistant-interventions">Teaching assistant interventions</a>, Teaching and Learning Toolkit. Accessed 8 Dec 2026.</li>
+      <li id="S41">Australian Government Department of Education, <a href="https://www.education.gov.au/recurrent-funding-schools/schooling-resource-standard">Schooling Resource Standard</a>. 2027 amounts use an estimated indexation rate. Accessed 14 Dec 2026.</li>
+      <li id="S42">ACT Government, <a href="https://www.act.gov.au/__data/assets/pdf_file/0003/3090261/2026-ACT-schools-census-February.pdf">ACT schools census, February 2026</a> (PDF): students by year level. Accessed 14 Dec 2026.</li>
+      <li id="S43">ACT Legislative Assembly, <a href="https://epetitions.parliament.act.gov.au/details/e-pet-112-26">E-petition e-PET-112-26</a>, posted 14 Dec 2026, closes 28 Jan 2027. Accessed 14 Dec 2026.</li>
       <li id="S20">Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), tiles by <a href="https://openfreemap.org">OpenFreeMap</a>.</li>
     </ol>
     <p class="small licence-note">ACT budget figures (S1, S2) are © Australian Capital Territory, used under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. We selected the schools and calculated the changes, per-student figures and ranks. The ACT Government does not endorse this site. Our own text and data are CC BY 4.0, and the code is MIT. School crests belong to the schools.</p>
-    <div class="method" id="M"><strong>Our method (calc):</strong> change = 2027 projected total budget (S1) minus 2026 projected spending (S2). Each school card also shows the change against the 2026 total budget (S2), the comparison some P&amp;Cs and earlier news reports use. The two differ because a school's 2026 spending isn't the same as its 2026 budget. Per student = budget ÷ enrolments in the same table (2026 uses projected spending). The per-student rank sorts all 92 schools in the 2027 table (S1) by 2027 budget per student, where 1 is the most. Majura's LSA drop: (10 − 17) ÷ 17 = −41%, from the P&amp;C's figures (S39). LSA growth: (1,127 − 795) ÷ 795 = +42% (S3). The cut rank sorts all 92 schools with figures for both years by percentage change, where 1 is the biggest cut. Our result for Majura Primary (−13.4%) matches the figure reported by ABC News and Region Canberra (S12, S13). Gungahlin feeder schools are those in Dickson College's shared enrolment area, plus Shirley Smith High (S27). Full method and data are in the <a id="repoLink" href="https://github.com/tamdrinhq/back-our-schools-cbr" rel="noopener">GitHub repository</a>.</div>
+    <div class="method" id="M"><strong>Our method (calc):</strong> change = 2027 projected total budget (S1) minus 2026 projected spending (S2). Each school card also shows the change against the 2026 total budget (S2), the comparison some P&amp;Cs and earlier news reports use. The two differ because a school's 2026 spending isn't the same as its 2026 budget. Per student = budget ÷ enrolments in the same table (2026 uses projected spending). The per-student rank sorts all 92 schools in the 2027 table (S1) by 2027 budget per student, where 1 is the most. Majura's LSA drop: (10 − 17) ÷ 17 = −41%, from the P&amp;C's figures (S39). LSA growth: (1,127 − 795) ÷ 795 = +42% (S3). The cut rank sorts all 92 schools with figures for both years by percentage change, where 1 is the biggest cut. The funding standard comparison divides each school's 2027 projected budget (S1) by its students from Kindergarten to Year 12 at the February 2026 census (S42), and sets that beside the estimated 2027 base amounts (S41), weighted by how many are primary and secondary students. Preschool children aren't counted, though preschool funding stays in the budget. The $700 million is the sum of all 92 school budgets in S1. Our result for Majura Primary (−13.4%) matches the figure reported by ABC News and Region Canberra (S12, S13). Gungahlin feeder schools are those in Dickson College's shared enrolment area, plus Shirley Smith High (S27). Full method and data are in the <a id="repoLink" href="https://github.com/tamdrinhq/back-our-schools-cbr" rel="noopener">GitHub repository</a>.</div>
   </div>
 </section>
 </main>
@@ -309,10 +382,10 @@
         <a class="wordmark" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#1F2A30"/><path d="M7 13.5 14 8l7 5.5V21H7z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 21v-4h4v4" fill="none" stroke="#F4A492" stroke-width="1.8"/></svg>Back Our Schools CBR</a>
         <p>Independent and non-partisan. Open data, open source. Every figure links to its source.</p>
       </div>
-      <nav class="foot-nav" aria-label="Footer"><a href="#changing">What's changing</a><a href="#every-school">Every school</a><a href="#students">For students</a><a href="#act">What you can do</a><a href="#numbers">All the numbers</a><a href="#sources">Sources</a></nav>
+      <nav class="foot-nav" aria-label="Footer"><a href="#changing">What's changing</a><a href="#srs">Funding standard (SRS)</a><a href="#every-school">Every school</a><a href="#students">For students</a><a href="#act">What you can do</a><a href="news.html">In the news</a><a href="#numbers">All the numbers</a><a href="#sources">Sources</a></nav>
     </div>
     <div class="foot-bottom">
-      <p class="small">Figures checked 8 December 2026.</p>
+      <p class="small">Budget figures, petition and funding standard checked 14 December 2026.</p>
       <p class="made">Made with <span class="heart" role="img" aria-label="love">❤️</span> by <a href="https://tamdrin.com.au" rel="noopener"><img src="brand/tamdrin-logo.svg" alt="Tamdrin" width="94" height="19" onerror="this.replaceWith('Tamdrin')"></a></p>
     </div>
   </div>
@@ -337,6 +410,7 @@
 <script src="data.js"></script>
 <script src="logos.js"></script>
 <script src="impacts.js"></script>
+<script src="srs.js"></script>
 <script src="vendor/maplibre/maplibre-gl.js" onerror="window.__noMapLib=true"></script>
 <script src="app.js"></script>
 </body>

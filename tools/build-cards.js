@@ -41,7 +41,7 @@ function facts(s) {
     less, p: pct(p), col: less ? '#C0392B' : '#0F6F68', bar: less ? '#E0533D' : '#13827A',
     line: `${mill(d)} ${less ? 'less' : 'more'} than it expects to spend in 2026`,
     per: `About ${money(per)} ${less ? 'less' : 'more'} per student`,
-    rank: less ? `${c.actRankOf92_byPctCut === 1 ? 'The biggest cut' : 'The ' + ord(c.actRankOf92_byPctCut) + ' biggest cut'} of 92 ACT public schools` : `One of the ACT public schools getting more`,
+    rank: less ? `${c.actRankOf92_byPctCut === 1 ? 'The largest reduction' : 'The ' + ord(c.actRankOf92_byPctCut) + ' largest reduction'} of 92 ACT public schools` : `One of the ACT public schools getting more`,
     a: s.budgets['2026'].projActual, b: s.budgets['2027'].total,
   };
 }
@@ -143,11 +143,11 @@ updateIndex();
   const IN = S.filter(s => s.group === 'inner-north'), cuts = IN.filter(s => s.change['vs2026ProjectedActual_$'] < 0);
   const total = cuts.reduce((t, s) => t + s.change['vs2026ProjectedActual_$'], 0);
   await p.setViewport({ width: 1200, height: 630 });
-  await p.setContent(html({ name: `${cuts.length} of ${IN.length} inner north public schools get less money in 2027`, overview: true,
+  await p.setContent(html({ name: `${cuts.length} of ${IN.length} inner north public schools have fewer funds in 2027`, overview: true,
     change: { 'vs2026ProjectedActual_$': total, vs2026ProjectedActual_pct: 0, perStudent2027: 0, perStudent2026ProjActual: 0, actRankOf92_byPctCut: 0 },
     budgets: { 2026: { projActual: 0 }, 2027: { total: 0 } } }, 1200, 630), { waitUntil: 'load' });
   await p.evaluate(async t => { await document.fonts.ready; document.querySelector('.big').textContent = t;
-    document.querySelector('.line').textContent = 'Combined cut at those schools, 2027 budget vs 2026 spending';
+    document.querySelector('.line').textContent = 'Less in total at those schools, 2027 budget vs 2026 spending';
     document.querySelector('.per').textContent = 'See every school on the map, with sources, and what you can do.'; document.querySelector('.bars').remove(); }, '−' + mill(total));
   await p.screenshot({ path: path.join(SITE, 'cards', 'overview-wide.png') });
   await b.close(); console.log('built', S.length, 'schools + overview');

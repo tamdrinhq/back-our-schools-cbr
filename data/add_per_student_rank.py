@@ -35,17 +35,18 @@ js = 'site/data.js'
 head = open(js, encoding='utf-8').read().split('window.SCHOOLS=', 1)[0]
 open(js, 'w', encoding='utf-8').write(head + 'window.SCHOOLS=' + json.dumps(d['schools'], ensure_ascii=False) + ';\n')
 
-# CSV export: add the column if it isn't there yet.
+# CSV export: add the column if it isn't there yet, then write the same file for the site's download link.
 cp = 'data/inner-north-school-budgets.csv'
 c = list(csv.reader(open(cp, encoding='utf-8')))
 col = 'act_rank_of_92_per_student_2027'
 if col not in c[0]:
     c[0].append(col)
-    i = c[0].index('name') if 'name' in c[0] else 1
     byname = {s['name']: s['change']['actRankOf92_byPerStudent2027'] for s in d['schools']}
     for line in c[1:]:
-        line.append(next((str(v) for n, v in byname.items() if n in line), ''))
-    csv.writer(open(cp, 'w', newline='', encoding='utf-8')).writerows(c)
+        line.append(str(byname[line[1]]))
+for out in (cp, 'site/data/inner-north-school-budgets.csv'):
+    with open(out, 'w', newline='', encoding='utf-8') as f:
+        csv.writer(f).writerows(c)
 
 for s in sorted(d['schools'], key=lambda s: s['change']['actRankOf92_byPerStudent2027']):
     print(s['change']['actRankOf92_byPerStudent2027'], s['name'])

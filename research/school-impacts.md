@@ -14,7 +14,7 @@ Only items that a public source attributes to a named school go into `site/impac
 - Preschool LSAs moved to the main campus; casual LSAs no longer given shifts. Source: The Canberra Times, 23 Sep 2026 (S15).
 
 ## Nothing public found (8 Dec 2026)
-Ainslie Primary, Turner School, Campbell High, Palmerston District Primary, Throsby, Harrison, Neville Bonner, Margaret Hendry, Ngunnawal, Shirley Smith High, and the schools getting more money.
+Ainslie Primary, Turner School, Campbell High, Palmerston District Primary, Throsby, Harrison, Neville Bonner, Margaret Hendry, Ngunnawal, Shirley Smith High, and the schools getting more funds.
 
 Most discussion seems to happen in closed P&C channels (Facebook groups, emails to families). Cards for cut schools without public reports say so, and point parents to the questions to ask their principal.
 

@@ -1,4 +1,4 @@
-/* Back Our Schools CBR — styles (v1.1). Tokens and rules are documented in DESIGN.md. One rule set per component. */
+/* Back Our Schools CBR — styles (v1.3). Tokens and rules are documented in DESIGN.md. One rule set per component. */
 
 /* ---------- Fonts: self-hosted variable fonts (SIL Open Font License, see fonts/). Latin subset, from Fontsource. ---------- */
 @font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:200 800;font-display:swap;
@@ -9,14 +9,14 @@
 /* ---------- Tokens ---------- */
 :root{
   /* Neutrals: warm paper and sand, deep slate ink */
-  --paper:#FBFAF8; --mist:#F1EEEA; --card:#fff;
+  --paper:#FBFAF8; --mist:#F1EEEA;
   --ink:#1F2A30; --ink-2:#44525A; --muted:#5C676C; --line:#E7E2DC; --line-2:#D6CFC7;
   /* Coral and teal */
   --coral:#E0533D; --coral-text:#C0392B; --coral-soft:#FCEBE6; --coral-light:#F4A492;
   --teal:#13827A; --teal-text:#0F6F68; --teal-soft:#E3F2EF; --teal-light:#7FCBC3;
-  /* Data: less money is coral, more money is teal. Always paired with a − or + sign. */
+  /* Data: fewer funds is coral, more funds is teal. Always paired with a − or + sign. */
   --cut:var(--coral); --cut-text:var(--coral-text); --cut-soft:var(--coral-soft);
-  --up:var(--teal); --up-text:var(--teal-text); --up-soft:var(--teal-soft);
+  --up:var(--teal); --up-text:var(--teal-text);
   /* Accent for links, labels and focus */
   --accent:var(--teal-text);
   /* Type */
@@ -72,14 +72,19 @@ sup.src a:hover,sup.src a:focus-visible{color:var(--accent);text-decoration:unde
 .link-btn:hover{text-decoration-color:var(--ink)}
 
 /* ---------- Header ---------- */
-.site-head{position:sticky;top:0;z-index:20;background:rgba(251,250,248,.86);backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
-.site-head{border-bottom-color:var(--line)}
+.site-head{position:sticky;top:0;z-index:20;background:rgba(251,250,248,.86);backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line)}
 .site-head .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;height:68px}
 .wordmark{display:flex;align-items:center;gap:10px;font:600 16.5px var(--sans);color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
 .wordmark svg{width:26px;height:26px}
-.site-head nav{display:flex;gap:28px}
-.site-head nav a{font:450 14.5px var(--sans);color:var(--ink-2);text-decoration:none;white-space:nowrap}
-.site-head nav a:hover{color:var(--ink)}
+.main-nav{display:flex;gap:24px}
+.main-nav a{font:450 14.5px var(--sans);color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.main-nav a:hover{color:var(--ink)}
+.main-nav a[aria-current=page]{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:2px;text-underline-offset:8px}
+/* The two pages as tabs, only where the section links don't fit (see the 1040px rule). */
+.page-tabs{display:none;border-top:1px solid var(--line)}
+.site-head .page-tabs .wrap{justify-content:flex-start;gap:24px;height:44px}
+.page-tabs a{display:flex;align-items:center;height:44px;font:500 15px var(--sans);color:var(--muted);text-decoration:none;border-bottom:2px solid transparent}
+.page-tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
 .site-head .btn{min-height:40px;padding:0 18px;font-size:14.5px}
 .draft{font:500 12px var(--sans);color:var(--teal-text);background:var(--teal-soft);border-radius:999px;padding:3px 10px;white-space:nowrap}
 
@@ -138,7 +143,7 @@ sup.src a:hover,sup.src a:focus-visible{color:var(--accent);text-decoration:unde
 .switch input:checked{background:var(--teal)}.switch input:checked::after{left:16px}
 .maplibregl-ctrl-attrib{font-size:11px}
 
-/* Map crest markers: ring colour shows less (coral) or more (teal) money; size shows budget */
+/* Map crest markers: ring colour shows fewer (coral) or more (teal) funds; size shows budget */
 .mk{--d:36px;width:var(--d);height:var(--d);padding:0;border-radius:50%;border:3px solid var(--cut);background:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(31,42,48,.22);transition:transform .15s}
 .mk.up{border-color:var(--up)}
 .mk.feeder{border-style:dashed;opacity:.9}
@@ -158,6 +163,10 @@ sup.src a:hover,sup.src a:focus-visible{color:var(--accent);text-decoration:unde
 .school-card .delta{font:300 56px/1 var(--display);letter-spacing:-.04em}
 .school-card .sub{margin:0;font-size:15px;line-height:1.55;color:var(--ink-2)}
 .school-card .sub strong{color:var(--ink);font-weight:600}
+.school-card .srs-line{margin:0;padding:12px 14px;background:var(--mist);border-radius:var(--r-sm);font-size:14px;line-height:1.5;color:var(--ink-2)}
+.school-card .srs-line strong{color:var(--ink);font-weight:600}
+.school-card .srs-line strong.cut{color:var(--cut-text)} .school-card .srs-line strong.up{color:var(--up-text)}
+.school-card .srs-line a{white-space:nowrap}
 .school-card .vs-budget{margin:-4px 0 0;font-size:13.5px;color:var(--muted)}
 .school-card .vs-budget .nw{white-space:nowrap}
 .school-card .vs-budget strong{font-weight:600}
@@ -235,6 +244,25 @@ section.alt{background:var(--mist)}
 .bd-key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--ink-2)}
 .bd-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:0}
 .c-base{background:#33434B}.c-eq{background:#97A6AC}.c-one{background:repeating-linear-gradient(135deg,var(--coral) 0 5px,var(--coral-light) 5px 10px)}.c-exc{background:var(--teal-light)}
+
+/* ---------- Funding standard (SRS) ---------- */
+.srs-panel{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:48px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:36px;align-items:center}
+.srs-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:14px 0 12px;color:var(--ink)}
+.srs-big b{font:300 64px/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.srs-big span{font:500 17px var(--sans)}
+.srs-answer p:last-child{margin:0}
+.srs-answer strong{color:var(--ink);font-weight:600}
+.srs-chart{display:flex;flex-direction:column;gap:14px}
+.srs-chart #srsBars{display:flex;flex-direction:column;gap:18px}
+.srs-chart p{margin:0}
+.c-below{background:var(--coral)}.c-above{background:var(--teal)}
+.srs-about{margin-top:56px;padding-bottom:32px}
+.srs-read{background:var(--mist);border-radius:var(--r-lg);padding:28px 32px 8px}
+.srs-read .stu-cols{padding-top:0}
+.srs-read blockquote{margin:0 0 14px;padding-left:16px;border-left:2px solid var(--coral);font:300 20px/1.45 var(--display);color:var(--ink)}
+.srs-all>.small{margin:0 0 12px}
+.srs-all .tablewrap{margin-bottom:24px;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.srs-all .pc{min-width:96px}
 
 /* ---------- Every school: diverging bars ---------- */
 .bars{display:grid;gap:2px}
@@ -315,6 +343,19 @@ section.alt{background:var(--mist)}
 .act .lead{color:#C9D2D6}
 .act a{color:#fff}
 .act-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+/* The petition: a light panel so it is the first thing seen on the dark band. */
+.petition{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:40px;background:#fff;color:var(--ink-2);border-radius:var(--r-lg);padding:36px;margin-bottom:20px}
+.petition h3{font:300 32px/1.18 var(--display);letter-spacing:-.02em;color:var(--ink);margin:0 0 14px}
+.petition h4{font:600 16px var(--sans);color:var(--ink);margin:0 0 10px}
+.petition ul{margin:0 0 14px;padding-left:18px}.petition li{margin-bottom:6px;font-size:15.5px;line-height:1.5}
+.petition .small{margin:0;color:var(--muted)}
+.pet-k{font:500 14.5px var(--sans);color:var(--coral-text);margin:0 0 12px}
+.pet-btns{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin-top:20px}
+.act .petition h3,.act .petition h4{color:var(--ink)}
+.act .petition a.btn{background:var(--ink);border-color:var(--ink);color:#fff}
+.act .petition a.btn:hover{background:#0E1418}
+.act .petition .link-btn{color:var(--ink);text-decoration-color:var(--line-2)}
+.act .petition sup.src a{color:var(--muted)}
 .action{display:flex;flex-direction:column;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:var(--r-lg);padding:32px;margin:0}
 .action-top{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:22px}
 .time{font:500 12.5px var(--sans);color:var(--coral-light);border:1px solid rgba(244,164,146,.35);border-radius:999px;padding:3px 10px}
@@ -323,9 +364,6 @@ section.alt{background:var(--mist)}
 .action h3{font:300 28px/1.15 var(--display);letter-spacing:-.02em;color:#fff;margin:0 0 12px}
 .action p{font-size:16px;color:#C9D2D6;margin:0 0 14px}
 .action .action-note{font-size:14.5px;color:#9AA8AE}
-.mlas{list-style:none;padding:0;margin:0 0 14px;width:100%;border-top:1px solid rgba(255,255,255,.12)}
-.mlas li{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:15px;color:#fff}
-.mlas li span{color:#9AA8AE;font-size:14px}
 /* Kurrajong MLAs as compact chips */
 .mla-chips{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .mla-chips li{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(255,255,255,.07);font-size:13.5px;color:#fff}
@@ -336,7 +374,6 @@ section.alt{background:var(--mist)}
 .action .action-note a{color:#fff}
 .motion{margin:0 0 20px;padding:4px 0 4px 18px;border-left:2px solid var(--coral-light)}
 .motion blockquote{margin:0;font:300 20px/1.45 var(--display);color:#fff}
-.motion figcaption{margin-top:10px;font-size:13.5px;color:#9AA8AE}
 .action>.btn{margin-top:auto}
 .action-btns{margin-top:auto;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 .act .link-btn{color:#fff;text-decoration-color:rgba(255,255,255,.35)}.act .link-btn:hover{text-decoration-color:#fff}
@@ -421,15 +458,20 @@ ol.sources li:target{background:var(--teal-soft);border-radius:6px}
 .img-acts .btn{flex:1}
 
 /* ================= Responsive ================= */
-@media (max-width:1180px){.draft{display:none}.site-head nav{gap:22px}}
+@media (max-width:1180px){.draft{display:none}.main-nav{gap:22px}}
 @media (max-width:1080px){
   .act-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .timeline{grid-template-columns:minmax(0,1fr);gap:0}.timeline::before{left:5px;right:auto;top:0;bottom:0;width:1px;height:auto}
   .timeline li{padding:0 0 22px 30px}
   .pics{gap:36px}
 }
-/* Between 901 and 1040px there isn't room for the header links, so they hide as on phones (the footer has them all). */
-@media (max-width:1040px){.site-head nav{display:none}}
+/* At 1040px and below there isn't room for the header links, so they hide (the footer has them all) and the page tabs show. */
+@media (max-width:1040px){
+  .main-nav{display:none}
+  .page-tabs{display:block}
+  html{scroll-padding-top:128px}
+  .story-panel{top:148px}
+}
 
 /* Phones and narrow screens (900px and below). Desktop is unaffected. */
 @media (max-width:900px){
@@ -443,6 +485,8 @@ ol.sources li:target{background:var(--teal-soft);border-radius:6px}
   .card-slot .school-card{border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--lift)}
   ol.sources{columns:1}
   .act-grid{grid-template-columns:minmax(0,1fr)}
+  .srs-panel,.petition{grid-template-columns:minmax(0,1fr);gap:24px;padding:28px}
+  .srs-about{margin-top:32px}
   .countdown .wrap{grid-template-columns:auto minmax(0,1fr);gap:16px 24px}.cd-acts{grid-column:1/-1}.cd-num{min-width:0}.cd-num b{font-size:60px}
 
   /* What's changing: the picture on top, then the four steps as cards you swipe or step through */
@@ -486,7 +530,7 @@ ol.sources li:target{background:var(--teal-soft);border-radius:6px}
   .section-head{margin-bottom:32px}
   .site-head .wrap{height:60px}
   .wordmark{font-size:15.5px}
-  html{scroll-padding-top:72px}
+  html{scroll-padding-top:116px}
   .draft{display:none}
 
   .kpis{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:16px}
@@ -520,6 +564,10 @@ ol.sources li:target{background:var(--teal-soft);border-radius:6px}
   .bar .nm{grid-area:nm}.bar .track{grid-area:tr}.bar .v{grid-area:v}.bar .rk{display:none}
   .bars-axis{grid-template-columns:minmax(0,1fr) 58px}.bars-axis>span:first-child,.bars-axis .rk{display:none}
 
+  .srs-panel,.petition{padding:22px 18px}
+  .srs-big b{font-size:52px}
+  .srs-read{padding:22px 18px 4px}
+  .petition h3{font-size:25px}
   .picto{height:96px}
   .pic-n{font-size:40px}
   .stu-note{margin-top:40px;padding:16px 18px;font-size:15.5px}
@@ -534,4 +582,22 @@ ol.sources li:target{background:var(--teal-soft);border-radius:6px}
   .past{display:none}.m-only{display:inline}
   sup.src a{padding:2px}
 }
+/* ---------- In the news (news.html) ---------- */
+.news-page{padding:56px 0 96px}
+.news-page h1{font-size:clamp(38px,4.5vw,56px);margin-bottom:16px}
+.news-note{margin:0 0 8px;max-width:46em}
+.news-month{margin:48px 0 0}
+.news-month h2{font-size:28px;margin-bottom:8px}
+.news-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.news-list li{display:grid;grid-template-columns:96px minmax(0,1fr) 150px;gap:4px 24px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--line)}
+.news-list time{font:500 14px var(--sans);color:var(--muted);font-variant-numeric:tabular-nums}
+.news-list a{font:500 17px/1.45 var(--sans);color:var(--ink)}
+.news-list .outlet{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.news-list .kind{justify-self:end;font:500 12.5px var(--sans);color:var(--teal-text);background:var(--teal-soft);border-radius:999px;padding:2px 10px;white-space:nowrap}
+@media (max-width:600px){
+  .news-page{padding:32px 0 64px}
+  .news-list li{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"date kind" "story story";row-gap:6px}
+  .news-list time{grid-area:date}.news-list .kind{grid-area:kind}.news-list .story-link{grid-area:story}
+}
+
 @media print{.site-head,.mapwrap,.act,.picker,.stu-more summary{display:none}}

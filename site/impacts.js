@@ -12,7 +12,7 @@ window.IMPACTS = {
       { icon: 'lsa', label: 'Learning support assistants', detail: '17 → 10 full-time in 2027, 7 in 2028', src: ['S39'] },
       { icon: 'lsa', label: 'Casual LSA shifts', detail: 'stopped; preschool LSAs moved to the main campus', src: ['S15'] },
       { icon: 'staff', label: 'Executive and relief teachers', detail: 'fewer positions', src: ['S39'] },
-      { icon: 'language', label: 'English language support', detail: 'cut to the minimum', src: ['S39'] },
+      { icon: 'language', label: 'English language support', detail: 'reduced to the minimum', src: ['S39'] },
       { icon: 'office', label: 'Front office', detail: 'one fewer position', src: ['S39'] },
       { icon: 'program', label: 'Kitchen Garden program', detail: 'no 2027 funding', src: ['S39'] }
     ]

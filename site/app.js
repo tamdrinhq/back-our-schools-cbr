@@ -119,7 +119,7 @@
   const pad = () => ({ top: 90, bottom: 50, left: 60, right: 70 });
   const mkSize = s => Math.round(30 + Math.sqrt(s.budgets['2027'].total / 1e6) * 2.4);
   const markers = {};
-  // One crest marker per school: ring colour shows less (coral) or more (teal) money; size shows budget.
+  // One crest marker per school: ring colour shows fewer (coral) or more (teal) funds; size shows budget.
   function addMarkers() {
     S.forEach(s => {
       const el = document.createElement('button');
@@ -152,7 +152,7 @@
     } catch (e) { return drawFallback(); }
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     const timer = setTimeout(() => { if (!map.isStyleLoaded()) drawFallback(); }, 8000);
-    map.on('error', e => { if (!map.isStyleLoaded()) { clearTimeout(timer); drawFallback(); } });
+    map.on('error', () => { if (!map.isStyleLoaded()) { clearTimeout(timer); drawFallback(); } });
     map.on('load', () => {
       clearTimeout(timer);
       map.addSource('schools', { type: 'geojson', data: geojson() });
@@ -209,6 +209,18 @@
   placeCard();
   narrow.addEventListener('change', () => { placeCard(); if (fallback) drawFallback(); });
 
+  // ---------- Schooling Resource Standard: school budget per student beside the SRS base amount (srs.js) ----------
+  // Base only, before loadings; preschool children aren't counted because the SRS doesn't cover preschool.
+  // Never describe this as a school's students being funded below the SRS: see the #srs section in index.html.
+  const SRS = window.SRS;
+  function srs(s) {
+    const [pre, k6, sec] = SRS.levels[s.id], n = k6 + sec, budget = s.budgets['2027'].total;
+    const base = k6 * SRS.primary + sec * SRS.secondary;
+    const who = k6 && sec ? 'K–10 student' : k6 ? 'K–6 student' : /11–12/.test(s.type) ? 'Year 11–12 student' : 'Year 7–10 student';
+    return { pre, k6, sec, n, budget, base, who, per: budget / n, perBase: base / n, pct: (budget / base - 1) * 100 };
+  }
+  const gapPct = p => Math.abs(p).toFixed(1) + '%';
+
   // ---------- School card ----------
   const ICON_SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg>';
   const ICON_IMG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.8"/><path d="m21 15-5-5L5 21"/></svg>';
@@ -221,12 +233,13 @@
       <div class="c-main"><div class="delta ${less ? 'cut' : 'up'}">${pct(chg(s))}</div>
         <p class="sub">${less ? `<strong>${mill(d$(s))} less</strong> in 2027 than it expects to spend in 2026, about ${money(per)} less per student.` :
         `<strong>${mill(d$(s))} more</strong> in 2027 than it expects to spend in 2026, about ${money(per)} more per student.`}${src('S1', 'S2', 'M')}</p></div>
+      ${specialist(s) ? '' : (r => `<p class="srs-line">Beside the national funding standard: <strong>${money(r.per)}</strong> in school budget per ${r.who}, <strong class="${r.pct < 0 ? 'cut' : 'up'}">${gapPct(r.pct)} ${r.pct < 0 ? 'below' : 'above'}</strong> the SRS base amount.${src('S1', 'S41', 'S42', 'M')} <a href="#srs">What this means</a></p>`)(srs(s))}
       <p class="vs-budget">Compared with its 2026 budget instead: <span class="nw"><strong class="${c.vs2026Budget_pct < 0 ? 'cut' : 'up'}">${pct(c.vs2026Budget_pct)}</strong> (${sgnMill(c['vs2026Budget_$'])})${src('S1', 'S2', 'M')}</span></p>
       <div class="c-foot"><dl class="facts">
         <div><dt>2027 budget</dt><dd>${mill(b27.total)}${src('S1')}</dd></div>
         <div><dt>2026 spending</dt><dd>${mill(s.budgets['2026'].projActual)}${src('S2')}</dd></div>
-        <div><dt>Per student, 2027</dt><dd>${money(ps27(s))}<span class="dd-note">${ord(perRank(s))} of 92 schools${src('S1', 'M')}</span></dd></div>
-        <div><dt>Across the ACT</dt><dd>${less ? (cutRank(s) === 1 ? 'Biggest cut' : `${ord(cutRank(s))} biggest cut`) : 'Gets more'}<span class="dd-note">${less ? 'of 92 schools' : 'than it spends in 2026'}${src('M')}</span></dd></div></dl></div>
+        <div><dt>Per student, 2027</dt><dd>${money(ps27(s))}<span class="dd-note">${ord(perRank(s))} of 92${src('S1', 'M')}</span></dd></div>
+        <div><dt>${less ? 'Reduction rank' : 'Across the ACT'}</dt><dd>${less ? ord(cutRank(s)) : 'Gets more'}<span class="dd-note">${less ? (cutRank(s) === 1 ? 'largest of 92' : 'of 92 schools') : 'than it spends in 2026'}${src('M')}</span></dd></div></dl></div>
       ${impacts(s)}<a class="more" href="#breakdown">Why it changes</a>`;
   }
 
@@ -268,6 +281,39 @@
       src('S1', 'S2');
   }
 
+  // ---------- The #srs section for the chosen school ----------
+  const srsQuestion = s => `What is ${s.name}'s Schooling Resource Standard figure for 2027, and how much of it reaches the school's budget?`;
+  function srsPanel(s) {
+    const r = srs(s), below = r.pct < 0, spec = specialist(s);
+    $('srsName').textContent = `${s.name} in 2027`;
+    $('srsBig').innerHTML = spec ? '<span>Specialist school</span>' : `<b class="${below ? 'cut' : 'up'}">${gapPct(r.pct)}</b> <span>${below ? 'below' : 'above'} the base amount${src('M')}</span>`;
+    const size = !spec && ((r.k6 && !r.sec && r.k6 <= 300) || (!r.k6 && r.sec <= 700))
+      ? ' As a smaller school it also attracts a size loading, so its full SRS is higher than the base alone.' : '';
+    const mix = r.k6 && r.sec ? `, a mix of the primary and secondary amounts for its ${r.k6} students in K–6 and ${r.sec} in Years 7–10` : '';
+    $('srsText').innerHTML = spec
+      ? `${esc(s.name)}'s students have high support needs, which the standard funds mainly through the disability loading. Comparing its budget with the base amount would say very little, so we don't.${src('S41')}`
+      : `Its school budget works out to <strong>${money(r.per)}</strong> for each ${r.who}. The SRS base amount is <strong>${money(r.perBase)}</strong>${mix}, before any extras.${src('S1', 'S41', 'S42', 'M')}` +
+        (below ? ` Across ${r.n.toLocaleString('en-AU')} students that is ${mill(r.base)} of base, against a whole-school budget of ${mill(r.budget)}: <strong>${mill(r.base - r.budget)} less</strong>.${src('S1', 'S41', 'S42', 'M')}`
+          : ` Being above the base doesn't show it has its full SRS, because the extras for student need come on top.${src('S41')}`) +
+        (size ? size + src('S41') : '');
+    const max = Math.max(r.per, r.perBase);
+    const row = (label, v, cls) => `<div class="bd-row"><div class="lbl"><span>${label}</span><span>${money(v)}</span></div><div class="bd-bar"><span class="${cls}" style="width:${(v / max) * 100}%"></span></div></div>`;
+    $('srsBars').innerHTML = spec ? '' : row('School budget per student, 2027', r.per, below ? 'c-below' : 'c-above') + row('SRS base amount per student, 2027', r.perBase, 'c-base');
+    $('srsNote').innerHTML = spec ? '' : `${r.pre ? `The ${r.pre} preschool children aren't counted, though preschool funding is in the budget.` : 'Base amounts are estimates for 2027.'}${src('S41', 'S42')}`;
+    $('srsAsk').textContent = srsQuestion(s);
+  }
+  if ($('copySrs')) $('copySrs').onclick = () => copyText($('srsAsk').textContent).then(() => toast('Question copied'), () => showLink($('srsAsk').textContent));
+  function srsTable() {
+    const line = s => {
+      const r = srs(s);
+      return `<tr><th scope="row"><span class="tn">${logo(s, 22)}<span>${esc(shortName(s.name))}</span></span></th><td>${r.n.toLocaleString('en-AU')}</td><td>${money(r.per)}</td><td>${money(r.perBase)}</td>` +
+        (specialist(s) ? '<td>Not compared</td></tr>' : `<td><span class="pc ${r.pct < 0 ? 'cut' : 'up'}">${gapPct(r.pct)} ${r.pct < 0 ? 'below' : 'above'}</span></td></tr>`);
+    };
+    const order = list => [...list].sort((a, b) => specialist(a) - specialist(b) || srs(a).pct - srs(b).pct).map(line).join('');
+    $('srsTbl').insertAdjacentHTML('beforeend', `<thead><tr><th scope="col">School</th><th scope="col">Students K–12</th><th scope="col">Budget per student</th><th scope="col">SRS base per student</th><th scope="col">Difference</th></tr></thead>
+      <tbody><tr class="grp"><td colspan="5">Inner north</td></tr>${order(IN)}<tr class="grp"><td colspan="5">Gungahlin feeder schools</td></tr>${order(FEED)}</tbody>`);
+  }
+
   // ---------- Story scroll: a sticky picture that changes as you read the four steps ----------
   const reduce = reduceMotion;
   let stage = 1, smap = null, smapReady = false;
@@ -292,7 +338,7 @@
     if (stage === 1) {
       $('storyK').textContent = 'All ACT public schools';
       $('storyV').innerHTML = `$1.2 billion in the 2026-27 ACT Budget${src('S1')}`;
-      bar.innerHTML = ''; $('storyNote').innerHTML = `That money is shared between the ACT's public schools.${src('S1')}`;
+      bar.innerHTML = ''; $('storyNote').innerHTML = `Those funds are shared between the ACT's public schools.${src('S1')}`;
     } else if (stage === 2) {
       $('storyK').textContent = `${s.name}, 2026`;
       $('storyV').innerHTML = `${mill(a.base + a.equity)} from the formula${src('S2')}`;
@@ -378,6 +424,7 @@
     $('shareSchool').onclick = () => share(s);
     $('cardImg').onclick = () => openImage(s);
     breakdown(s);
+    srsPanel(s);
     if (storyEl) { storyText(); storyCamera(); }
     document.querySelectorAll('.bar,.prow').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
     actions(s);
@@ -455,6 +502,16 @@
     } catch (err) { if (!err || err.name !== 'AbortError') toast('Sharing isn\'t available here. Use Download image instead.'); }
   };
   if ($('shareSite')) $('shareSite').onclick = () => share(null);
+  const PETITION_URL = 'https://epetitions.parliament.act.gov.au/details/e-pet-112-26';
+  if ($('sharePet')) $('sharePet').onclick = async () => {
+    const data = { title: 'ACT e-petition on 2027 school budgets', text: 'ACT residents can sign this Assembly petition about 2027 public school budgets (closes 28 January 2027):', url: PETITION_URL };
+    if (navigator.share && isWeb && (!navigator.canShare || navigator.canShare(data))) {
+      try { await navigator.share(data); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const full = data.text + ' ' + PETITION_URL;
+    try { await copyText(full); toast('Petition link copied'); } catch (e) { showLink(full); }
+  };
   if ($('copyMotion')) $('copyMotion').onclick = () => copyText($('motionText').textContent).then(() => toast('Motion copied'), () => showLink($('motionText').textContent));
 
   // ---------- What you can do: email the five Members for Kurrajong, share the card ----------
@@ -463,9 +520,13 @@
   function emailHref(s) {
     const less = d$(s) < 0, I = IMP[s.id];
     const fig = less ? `Under the projected 2027 budgets, ${s.name} will have ${mill(d$(s))} (${Math.abs(chg(s)).toFixed(1)}%) less than it expects to spend in 2026.`
-      : `I'm concerned about nearby schools facing cuts, including Majura Primary, which faces the largest percentage cut in the ACT.`;
-    const rep = I ? `\n\nOur school community reports: ${I.items.map(it => `${it.label.toLowerCase()} (${it.detail})`).join('; ')}.` : '';
-    const body = `Dear Members for Kurrajong,\n\nI'm a parent at ${s.name}. ${fig}${rep}\n\nPlease ask the Education Minister to:\n1. tell each school community, in plain English, what the 2027 budget means for class sizes, learning support and programs;\n2. protect learning support for students who need it while the new model settles in.\n\n(Add a sentence about your child or school.)\n\nYours sincerely,\n(Your name, your suburb)`;
+      : `I'm concerned about nearby schools with smaller budgets, including Majura Primary, which has the largest percentage reduction in the ACT.`;
+    // One line per item, labels as written: lowercasing them turned "LSA" and "English" into "lsa" and "english".
+    const rep = I ? `\n\nOur school community reports:\n${I.items.map(it => `- ${it.label}: ${it.detail}`).join('\n')}` : '';
+    const r = srs(s);
+    // Name the budget: at a school getting more funds, the sentence before this one is about Majura.
+    const std = !specialist(s) && r.pct < 0 ? `\n\nPer ${r.who}, our school's 2027 budget is ${money(r.per)}, below the national funding standard's base amount of ${money(r.perBase)}.` : '';
+    const body = `Dear Members for Kurrajong,\n\nI'm a parent at ${s.name}. ${fig}${std}${rep}\n\nPlease ask the Education Minister to:\n1. tell each school community, in plain English, what the 2027 budget means for class sizes, learning support and programs;\n2. keep learning support in place for students who need it while the new model settles in;\n3. publish our school's 2027 Schooling Resource Standard figure and how much of it reaches the school.\n\n(Add a sentence about your child or school.)\n\nYours sincerely,\n(Your name, your suburb)`;
     return `mailto:${MLAS.join(',')}?subject=${encodeURIComponent('2027 budget for ' + s.name)}&body=${encodeURIComponent(body)}`;
   }
   function actions(s) {
@@ -481,7 +542,7 @@
     const p = chg(s), w = (Math.abs(p) / maxAbs) * 50;
     return `<button class="bar${s.group === 'feeder' ? ' feeder' : ''}" type="button" data-id="${esc(s.id)}" aria-pressed="false">
       <span class="nm">${logo(s, 24)}<span>${esc(shortName(s.name))}</span></span><span class="track"><span class="fill" style="background:${col(s)};width:${w}%;${p < 0 ? 'right:50%' : 'left:50%'}"></span></span>
-      <span class="v ${p < 0 ? 'cut' : 'up'}">${pct(p)}</span><span class="rk">${p < 0 ? `<span class="vh">Biggest cut in the ACT: </span>${ord(cutRank(s))}` : '<span class="vh">Gets more</span>'}</span></button>`;
+      <span class="v ${p < 0 ? 'cut' : 'up'}">${pct(p)}</span><span class="rk">${p < 0 ? `<span class="vh">Reduction rank in the ACT: </span>${ord(cutRank(s))}` : '<span class="vh">Gets more</span>'}</span></button>`;
   };
   document.getElementById('bars').innerHTML = `<h3>Inner north</h3>${IN.map(bar).join('')}
     <div class="feeder-row" hidden><h3>Gungahlin feeder schools</h3>${FEED.map(bar).join('')}</div>`;
@@ -524,7 +585,7 @@
   // on every page load, at Canberra midnight if the page stays open, and when a phone brings the tab back.
   (function countdown() {
     const el = $('countdown'); if (!el) return;
-    const FEB = Date.UTC(2027, 1, 1), MAR = Date.UTC(2027, 2, 1);
+    const FEB = Date.UTC(2027, 1, 1), MAR = Date.UTC(2027, 2, 1), PETITION_CLOSES = Date.UTC(2027, 0, 28);
     const canberraToday = () => {
       try {
         const p = Object.fromEntries(new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', year: 'numeric', month: 'numeric', day: 'numeric' })
@@ -537,6 +598,10 @@
       const today = canberraToday();
       if (today === shown) return;
       shown = today;
+      // The petition takes signatures up to and including its closing date.
+      const closed = today > PETITION_CLOSES;
+      document.querySelectorAll('[data-petition-open]').forEach(e => (e.hidden = closed));
+      document.querySelectorAll('[data-petition-closed]').forEach(e => (e.hidden = !closed));
       if (today >= MAR) { el.hidden = true; return; } // after February the band stays hidden
       const days = Math.round((FEB - today) / 864e5);
       if (days > 0) {
@@ -552,6 +617,7 @@
   })();
 
   // ---------- Start ----------
+  srsTable();
   initMap();
   const start = location.hash.slice(1);
   select(byId[start] ? start : 'majura-primary', false);
