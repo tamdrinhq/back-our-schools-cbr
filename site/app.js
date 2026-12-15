@@ -4,7 +4,7 @@
   const IN = S.filter(s => s.group === 'inner-north');
   const FEED = S.filter(s => s.group === 'feeder');
   const byId = Object.fromEntries(S.map(s => [s.id, s]));
-  const CUT = '#E0533D', UP = '#13827A'; // keep in step with --cut and --up in styles.css
+  const CUT = '#B24A2B', UP = '#2D6A63'; // keep in step with --cut and --up in styles.css
 
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const money = n => '$' + Math.round(Math.abs(n)).toLocaleString('en-AU');
@@ -46,8 +46,12 @@
   // Phones and narrow screens (the same 900px breakpoint as styles.css).
   const narrow = matchMedia('(max-width:900px)');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // On narrow screens a school picked on the map or in the bars is shown in the card under the picker, so bring it into view.
-  const showCard = () => { if (narrow.matches) $('card').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); };
+  // For a school picked further down the page (or on the map on a phone), bring it into view: on narrow screens the
+  // picker, note and card together; on desktop the card under the cover. The picker at the top never scrolls.
+  const showCard = () => {
+    const el = narrow.matches ? document.querySelector('.picker') : $('card');
+    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: narrow.matches || el.offsetHeight > innerHeight * 0.8 ? 'start' : 'nearest' });
+  };
 
   let current = 'majura-primary';
   let feederOn = false;
@@ -101,113 +105,153 @@
     opts.forEach(o => o.setAttribute('aria-selected', String(o.dataset.id === s.id)));
   };
 
-  // ---------- Map: MapLibre + OpenFreeMap, with an SVG fallback ----------
-  const mapEl = document.getElementById('map');
-  let map = null, fallback = false;
+  // ---------- The drawn map: schools placed by their distance from the City Centre ----------
+  // Drawn as SVG from each school's latitude and longitude, so it needs no map library, tiles or network.
+  // It is drawn at the element's real size (so text stays readable) and redrawn when that size changes.
+  const CITY = { lat: -35.2809, lon: 149.1300 };
+  const KM_E = 111.32 * Math.cos(35.28 * Math.PI / 180), KM_N = 110.95;
+  const km = s => [(s.lon - CITY.lon) * KM_E, (s.lat - CITY.lat) * KM_N]; // [east, north] of the City Centre
+  const RINGS = ['#D4D9C9', '#DDE1D4', '#E4E7DC']; // innermost first; further out is the page colour
+  const measure = document.createElement('canvas').getContext('2d');
+  const textW = (t, size, weight) => { measure.font = `${weight} ${size}px Jost, sans-serif`; return measure.measureText(t).width; };
+  const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
 
-  const geojson = () => ({
-    type: 'FeatureCollection',
-    features: S.filter(s => s.group === 'inner-north' || feederOn).map(s => ({
-      type: 'Feature', geometry: { type: 'Point', coordinates: [s.lon, s.lat] },
-      properties: { id: s.id, label: shortName(s.name), off: (mkSize(s) / 2 + 5) / 12.5 }
-    }))
+  // schools: who to plot. selected: the school to ring and name. Each dot is a button.
+  function drawPlan(el, { schools, selected }) {
+    const W = el.clientWidth, H = el.clientHeight;
+    if (!W || !H) return;
+    const narrowPlan = W < 460, font = narrowPlan ? 13 : 14.5;
+    const xs = [0, ...schools.map(s => km(s)[0])], ys = [0, ...schools.map(s => km(s)[1])];
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const padX = narrowPlan ? 58 : 84, padT = 34, padB = 34;
+    const sc = Math.min((W - 2 * padX) / (x1 - x0), (H - padT - padB) / (y1 - y0));
+    const cx = W / 2 - ((x0 + x1) / 2) * sc, cy = padT + (H - padT - padB) / 2 + ((y0 + y1) / 2) * sc;
+    const size = Math.max(0.55, Math.min(1, sc / 62));
+    const pts = schools.map(s => {
+      const [e, n] = km(s), x = cx + e * sc, y = cy - n * sc;
+      return { s, x, y, ox: x, oy: y, r: (5 + Math.sqrt(s.budgets['2027'].total / 1e6) * 2.1) * size };
+    });
+    // Schools a few hundred metres apart would sit on top of each other: nudge them apart, never by more than 14px.
+    for (let i = 0; i < 40; i++) {
+      for (let a = 0; a < pts.length; a++) for (let b = a + 1; b < pts.length; b++) {
+        const p = pts[a], q = pts[b], dx = q.x - p.x || 0.5, dy = q.y - p.y, d = Math.hypot(dx, dy), push = (p.r + q.r + 4 - d) / 2;
+        if (push > 0) { p.x -= (dx / d) * push; p.y -= (dy / d) * push; q.x += (dx / d) * push; q.y += (dy / d) * push; }
+      }
+      pts.forEach(p => { const d = Math.hypot(p.x - p.ox, p.y - p.oy); if (d > 14) { p.x = p.ox + ((p.x - p.ox) * 14) / d; p.y = p.oy + ((p.y - p.oy) * 14) / d; } });
+    }
+
+    // Labels: each tries the spots around its dot and takes the first that is clear.
+    const taken = pts.map(p => [p.x - p.r, p.y - p.r, p.x + p.r, p.y + p.r]).concat([[cx - 7, cy - 7, cx + 7, cy + 7]]);
+    const place = (x, y, r, w, force) => {
+      const h = font * 1.2, g = r + 6, d = r * 0.72 + 3;
+      const spots = [
+        ['start', x + g, y], ['end', x - g, y], ['middle', x, y + r + h / 2 + 3], ['middle', x, y - r - h / 2 - 3],
+        ['start', x + d, y - d - 3], ['start', x + d, y + d + 3], ['end', x - d, y - d - 3], ['end', x - d, y + d + 3],
+        ['middle', x, y + r + h + 8], ['middle', x, y - r - h - 8]
+      ];
+      if (x < cx) spots.splice(0, 2, spots[1], spots[0]);
+      let best = null, least = Infinity;
+      for (const [anchor, tx, ty] of spots) {
+        const left = anchor === 'start' ? tx : anchor === 'end' ? tx - w : tx - w / 2;
+        const box = [left, ty - h / 2, left + w, ty + h / 2];
+        if (box[0] < 4 || box[2] > W - 4 || box[1] < 4 || box[3] > H - 4) continue;
+        const hit = taken.reduce((sum, t) => sum + overlap(box, t), 0);
+        if (hit < least) { least = hit; best = { anchor, tx, ty, box }; }
+        if (!hit) break;
+      }
+      if (!best || (least > 1 && !force)) return null;
+      taken.push(best.box);
+      return best;
+    };
+    const text = (cls, l, inner, id) => `<text class="${cls}" x="${l.tx.toFixed(1)}" y="${(l.ty + font * 0.34).toFixed(1)}" text-anchor="${l.anchor}"${id ? ` data-id="${esc(id)}"` : ''}>${inner}</text>`;
+    const words = [];
+    // The chosen school is named first (with its change), then the City Centre, then the rest.
+    const chosen = pts.find(p => p.s.id === selected);
+    if (chosen) {
+      const s = chosen.s, name = shortName(s.name), l = place(chosen.x, chosen.y, chosen.r + 4, textW(`${name} ${pct(chg(s))}`, font, 600) + 2, true);
+      if (l) words.push(text('lbl sel', l, `${esc(name)} <tspan class="${chg(s) < 0 ? 'cut' : 'up'}">${pct(chg(s))}</tspan>`, s.id));
+    }
+    const cityL = place(cx, cy, 8, textW('City Centre', font, 500) + 2, true);
+    if (cityL) words.push(text('city-l', cityL, 'City Centre'));
+    [...pts].filter(p => p !== chosen).sort((a, b) => (a.s.group === 'feeder') - (b.s.group === 'feeder')).forEach(p => {
+      // Where the full name won't fit, drop the school type, unless another school shares what's left (Lyneham, Campbell).
+      const name = shortName(p.s.name), bare = name.replace(/ (Primary|High|College|Cooperative)$/, '');
+      const unique = bare !== name && !schools.some(o => o !== p.s && o.name.startsWith(bare));
+      let shown = name, l = place(p.x, p.y, p.r, textW(name, font, 400) + 2, false);
+      if (!l && unique) { shown = bare; l = place(p.x, p.y, p.r, textW(bare, font, 400) + 2, false); }
+      if (l) words.push(text('lbl', l, esc(shown), p.s.id));
+    });
+
+    // Distance rings, and a label on each wherever there is room on the circle.
+    const step = schools.some(s => s.group === 'feeder') ? 4 : 2;
+    // Enough rings to reach the corners, but none beyond the one that takes in the farthest school.
+    const far = Math.max(...schools.map(s => Math.hypot(...km(s))));
+    const reach = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) / sc, n = Math.min(Math.ceil(reach / step), Math.ceil(far / step));
+    let rings = '', ringL = '';
+    for (let i = n; i >= 1; i--) rings += `<circle class="ring" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(i * step * sc).toFixed(1)}" fill="${RINGS[i - 1] || '#EBECE4'}"/>`;
+    const every = step * sc < 45 ? 2 : 1; // rings drawn close together: label every second one
+    for (let i = every; i <= n; i += every) {
+      const r = i * step * sc, t = `${i * step} km`, w = textW(t, 13, 400) + 6;
+      for (const deg of [250, 225, 270, 110, 135, 290, 200, 315, 60, 160]) {
+        const x = cx + r * Math.sin((deg * Math.PI) / 180), y = cy - r * Math.cos((deg * Math.PI) / 180);
+        const box = [x - w / 2, y - 9, x + w / 2, y + 9];
+        if (box[0] < 6 || box[2] > W - 6 || box[1] < 6 || box[3] > H - 6 || taken.some(o => overlap(box, o))) continue;
+        taken.push(box);
+        ringL += `<text class="ring-l" x="${x.toFixed(1)}" y="${(y + 4.5).toFixed(1)}" text-anchor="middle" style="paint-order:stroke;stroke:${RINGS[i - 1] || '#EBECE4'};stroke-width:5">${t}</text>`;
+        break;
+      }
+    }
+
+    const dots = pts.map(p => {
+      const s = p.s, on = s.id === selected, name = `${s.name}, ${pct(chg(s))} in 2027`;
+      const cls = `pt ${chg(s) < 0 ? 'cut' : 'up'}${s.group === 'feeder' ? ' feeder' : ''}${on ? ' sel' : ''}`;
+      const at = `cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}"`;
+      return `<g class="${cls}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${esc(name)}" data-id="${esc(s.id)}">
+        <title>${esc(name)}</title><circle class="hit" ${at} r="${Math.max(p.r + 6, 18).toFixed(1)}"/><circle class="halo" ${at} r="${(p.r + 5).toFixed(1)}"/><circle class="dot" ${at} r="${p.r.toFixed(1)}"/></g>`;
+    }).join('');
+
+    // Redrawing replaces the dots, so put keyboard focus back where it was.
+    const had = el.contains(document.activeElement) ? document.activeElement.getAttribute('data-id') : null;
+    el.innerHTML = `<svg class="plan" viewBox="0 0 ${W} ${H}">${rings}<g aria-hidden="true">${ringL}<rect class="city" x="${(cx - 5.5).toFixed(1)}" y="${(cy - 5.5).toFixed(1)}" width="11" height="11"/></g>${dots}<g aria-hidden="true">${words.join('')}</g></svg>`;
+    if (had) { const g = el.querySelector(`.pt[data-id="${had}"]`); if (g) g.focus({ preventScroll: true }); }
+  }
+
+  const mapEl = $('map');
+  const drawMap = () => drawPlan(mapEl, { schools: feederOn ? S : IN, selected: current });
+  mapEl.addEventListener('click', e => { const t = e.target.closest('[data-id]'); if (t) { select(t.getAttribute('data-id')); if (narrow.matches) showCard(); } });
+  mapEl.addEventListener('keydown', e => {
+    const t = e.target.closest('.pt');
+    if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(t.getAttribute('data-id')); if (narrow.matches) showCard(); }
   });
-  const boundsOf = list => {
-    const xs = list.map(s => s.lon), ys = list.map(s => s.lat);
-    return [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]];
-  };
-  const pad = () => ({ top: 90, bottom: 50, left: 60, right: 70 });
-  const mkSize = s => Math.round(30 + Math.sqrt(s.budgets['2027'].total / 1e6) * 2.4);
-  const markers = {};
-  // One crest marker per school: ring colour shows fewer (coral) or more (teal) funds; size shows budget.
-  function addMarkers() {
-    S.forEach(s => {
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.className = 'mk' + (chg(s) < 0 ? ' cut' : ' up') + (s.group === 'feeder' ? ' feeder' : '');
-      el.style.setProperty('--d', mkSize(s) + 'px');
-      el.setAttribute('aria-label', `${s.name}, ${pct(chg(s))} in 2027`);
-      el.innerHTML = logo(s, mkSize(s) - 6);
-      el.addEventListener('click', ev => { ev.stopPropagation(); select(s.id); showCard(); });
-      markers[s.id] = new maplibregl.Marker({ element: el }).setLngLat([s.lon, s.lat]).addTo(map);
-    });
-    syncMarkers();
-  }
-  function syncMarkers() {
-    Object.entries(markers).forEach(([id, m]) => {
-      const el = m.getElement(), s = byId[id];
-      el.hidden = s.group === 'feeder' && !feederOn;
-      el.classList.toggle('sel', id === current);
-      el.setAttribute('aria-pressed', String(id === current));
-    });
-  }
 
-  function initMap() {
-    if (window.__noMapLib || !window.maplibregl) return drawFallback();
-    try {
-      map = new maplibregl.Map({
-        container: mapEl, style: 'https://tiles.openfreemap.org/styles/positron',
-        bounds: boundsOf(IN), fitBoundsOptions: { padding: pad() }, cooperativeGestures: true, attributionControl: { compact: true }
-      });
-    } catch (e) { return drawFallback(); }
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-    const timer = setTimeout(() => { if (!map.isStyleLoaded()) drawFallback(); }, 8000);
-    map.on('error', () => { if (!map.isStyleLoaded()) { clearTimeout(timer); drawFallback(); } });
-    map.on('load', () => {
-      clearTimeout(timer);
-      map.addSource('schools', { type: 'geojson', data: geojson() });
-      map.addLayer({ id: 'labels', type: 'symbol', source: 'schools',
-        layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 12.5,
-          'text-variable-anchor': ['top', 'bottom', 'right', 'left'], 'text-radial-offset': ['get', 'off'], 'text-justify': 'auto' },
-        paint: { 'text-color': '#1F2A30', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } });
-      addMarkers();
-    });
-  }
-  function refreshMap(fit) {
-    if (fallback) return drawFallback();
-    if (!map || !map.getSource('schools')) return;
-    map.getSource('schools').setData(geojson());
-    syncMarkers();
-    if (fit) map.fitBounds(boundsOf(feederOn ? S : IN), { padding: pad(), duration: 600 });
-  }
-  // Simple projected dot map, used when tiles or WebGL are unavailable.
-  function drawFallback() {
-    fallback = true;
-    if (map) { try { map.remove(); } catch (e) {} map = null; }
-    const list = feederOn ? S : IN;
-    const W = mapEl.clientWidth || 600, H = mapEl.clientHeight || 500;
-    const [[x0, y0], [x1, y1]] = boundsOf(list), k = Math.cos(-35.25 * Math.PI / 180);
-    const L = 60, T = 90, B = 50, sx = (W - 2 * L) / ((x1 - x0) * k || 1), sy = (H - T - B) / ((y1 - y0) || 1), sc = Math.min(sx, sy);
-    const ox = (W - (x1 - x0) * k * sc) / 2, oy = T + (H - T - B - (y1 - y0) * sc) / 2;
-    const px = s => [ox + (s.lon - x0) * k * sc, oy + (y1 - s.lat) * sc];
-    mapEl.innerHTML = `<svg class="fallback" viewBox="0 0 ${W} ${H}" role="img" aria-label="Simplified map of schools">
-      <rect width="${W}" height="${H}" fill="#EFEDEA"/>
-      ${list.map(s => { const [x, y] = px(s), r = 7 + Math.sqrt(s.budgets['2027'].total / 1e6) * 3, on = s.id === current;
-        return `<g data-id="${esc(s.id)}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r}" fill="${col(s)}" fill-opacity="${s.group === 'feeder' ? .55 : .92}" stroke="${on ? '#1F2A30' : '#fff'}" stroke-width="${on ? 3 : 1.5}"/>
-          <text x="${x}" y="${y + r + 14}" text-anchor="middle" font-size="12" font-family="Atkinson Hyperlegible Next,sans-serif" fill="#1F2A30" stroke="#fff" stroke-width="3" paint-order="stroke">${esc(shortName(s.name))}</text></g>`; }).join('')}
-      <text x="${W - 12}" y="${H - 10}" text-anchor="end" font-size="11" fill="#5C676C">Simplified map (map tiles unavailable)</text></svg>`;
-    mapEl.querySelectorAll('g[data-id]').forEach(g => g.addEventListener('click', () => { select(g.dataset.id); showCard(); }));
-  }
+  // ---------- The row of school buildings under the headline: one per inner north school, filled if it has fewer funds ----------
+  // The site's mark (a school with a flag): solid with window holes, or in outline. tools/build-cards.js draws the same.
+  const SOLID = '<svg viewBox="0 0 30 30"><path fill-rule="evenodd" d="M14.2 2h1.6v8.2L23 14.5V16h5.5v12h-27V16H7v-1.5l7.2-4.3zM3.8 19h3v3.5h-3zM8 19h2.7v3.5H8zM19.3 19H22v3.5h-2.7zM23.2 19h3v3.5h-3zM15.8 2.5H23v5h-7.2z"/></svg>';
+  const OUTLINE = '<svg viewBox="0 0 30 30"><path d="M15 3v8M15 3.5h7V8h-7M7.5 16v-1l7.5-4.5 7.5 4.5v1M2.5 17h25v10h-25zM13 27v-5.5h4V27"/></svg>';
+  const houses = () => {
+    $('houses').innerHTML = [...IN].sort((a, b) => chg(a) - chg(b)).map(s =>
+      `<span class="house${chg(s) < 0 ? ' cut' : ''}${s.id === current ? ' sel' : ''}" title="${esc(s.name)}, ${pct(chg(s))}">${chg(s) < 0 ? SOLID : OUTLINE}</span>`).join('');
+  };
 
   // ---------- Feeder toggle ----------
-  const toggle = document.getElementById('feederToggle');
+  const toggle = $('feederToggle');
   function setFeeder(on) {
     feederOn = on; toggle.checked = on;
-    document.querySelectorAll('.feeder-row').forEach(el => (el.hidden = !on));
-    refreshMap(true);
+    document.querySelectorAll('.feeder-row, .map-key .fk').forEach(el => (el.hidden = !on));
+    mapEl.classList.toggle('wide-view', on); // taller, because Gungahlin is well to the north
+    drawMap();
   }
   toggle.addEventListener('change', () => setFeeder(toggle.checked));
 
   // ---------- School card placement ----------
-  // Desktop: under the map, beside the picker. Narrow screens: straight under the picker, so the answer sits with the question.
-  const cardEl = $('card'), mapwrapEl = document.querySelector('.mapwrap');
+  // Desktop: a full-width spread under the cover. Narrow screens: straight under the picker, so the answer sits with the question.
+  const cardEl = $('card'), bandEl = document.querySelector('.card-band .wrap');
   function placeCard() {
-    const target = narrow.matches ? $('cardSlot') : mapwrapEl;
+    const target = narrow.matches ? $('cardSlot') : bandEl;
     if (cardEl.parentNode !== target) target.appendChild(cardEl);
-    if (map) map.resize();
   }
   placeCard();
-  narrow.addEventListener('change', () => { placeCard(); if (fallback) drawFallback(); });
+  narrow.addEventListener('change', placeCard);
 
   // ---------- Schooling Resource Standard: school budget per student beside the SRS base amount (srs.js) ----------
   // Base only, before loadings; preschool children aren't counted because the SRS doesn't cover preschool.
@@ -230,17 +274,16 @@
         <div class="meta">${esc(s.type)}, ${esc(s.suburb)}, ${b27.enrol.toLocaleString('en-AU')} students${src('S1')}</div></div>
         <div class="c-tools"><button class="icon-btn" type="button" id="cardImg" aria-label="Image card for ${esc(s.name)}" title="Image card">${ICON_IMG}</button>
         <button class="icon-btn" type="button" id="shareSchool" aria-label="Share ${esc(s.name)}" title="Share">${ICON_SHARE}</button></div></div>
-      <div class="c-main"><div class="delta ${less ? 'cut' : 'up'}">${pct(chg(s))}</div>
+      <div class="c-lead"><div><div class="delta ${less ? 'cut' : 'up'}">${pct(chg(s))}</div>
         <p class="sub">${less ? `<strong>${mill(d$(s))} less</strong> in 2027 than it expects to spend in 2026, about ${money(per)} less per student.` :
         `<strong>${mill(d$(s))} more</strong> in 2027 than it expects to spend in 2026, about ${money(per)} more per student.`}${src('S1', 'S2', 'M')}</p></div>
-      ${specialist(s) ? '' : (r => `<p class="srs-line">Beside the national funding standard: <strong>${money(r.per)}</strong> in school budget per ${r.who}, <strong class="${r.pct < 0 ? 'cut' : 'up'}">${gapPct(r.pct)} ${r.pct < 0 ? 'below' : 'above'}</strong> the SRS base amount.${src('S1', 'S41', 'S42', 'M')} <a href="#srs">What this means</a></p>`)(srs(s))}
       <p class="vs-budget">Compared with its 2026 budget instead: <span class="nw"><strong class="${c.vs2026Budget_pct < 0 ? 'cut' : 'up'}">${pct(c.vs2026Budget_pct)}</strong> (${sgnMill(c['vs2026Budget_$'])})${src('S1', 'S2', 'M')}</span></p>
-      <div class="c-foot"><dl class="facts">
+      </div><div class="c-num"><dl class="facts">
         <div><dt>2027 budget</dt><dd>${mill(b27.total)}${src('S1')}</dd></div>
         <div><dt>2026 spending</dt><dd>${mill(s.budgets['2026'].projActual)}${src('S2')}</dd></div>
         <div><dt>Per student, 2027</dt><dd>${money(ps27(s))}<span class="dd-note">${ord(perRank(s))} of 92${src('S1', 'M')}</span></dd></div>
         <div><dt>${less ? 'Reduction rank' : 'Across the ACT'}</dt><dd>${less ? ord(cutRank(s)) : 'Gets more'}<span class="dd-note">${less ? (cutRank(s) === 1 ? 'largest of 92' : 'of 92 schools') : 'than it spends in 2026'}${src('M')}</span></dd></div></dl></div>
-      ${impacts(s)}<a class="more" href="#breakdown">Why it changes</a>`;
+      <div class="c-rep">${impacts(s)}<a class="more" href="#breakdown">Why it changes</a></div>`;
   }
 
   // ---------- What the school community has said (impacts.js) ----------
@@ -289,18 +332,33 @@
     $('srsBig').innerHTML = spec ? '<span>Specialist school</span>' : `<b class="${below ? 'cut' : 'up'}">${gapPct(r.pct)}</b> <span>${below ? 'below' : 'above'} the base amount${src('M')}</span>`;
     const size = !spec && ((r.k6 && !r.sec && r.k6 <= 300) || (!r.k6 && r.sec <= 700))
       ? ' As a smaller school it also attracts a size loading, so its full SRS is higher than the base alone.' : '';
-    const mix = r.k6 && r.sec ? `, a mix of the primary and secondary amounts for its ${r.k6} students in K–6 and ${r.sec} in Years 7–10` : '';
     $('srsText').innerHTML = spec
       ? `${esc(s.name)}'s students have high support needs, which the standard funds mainly through the disability loading. Comparing its budget with the base amount would say very little, so we don't.${src('S41')}`
-      : `Its school budget works out to <strong>${money(r.per)}</strong> for each ${r.who}. The SRS base amount is <strong>${money(r.perBase)}</strong>${mix}, before any extras.${src('S1', 'S41', 'S42', 'M')}` +
-        (below ? ` Across ${r.n.toLocaleString('en-AU')} students that is ${mill(r.base)} of base, against a whole-school budget of ${mill(r.budget)}: <strong>${mill(r.base - r.budget)} less</strong>.${src('S1', 'S41', 'S42', 'M')}`
-          : ` Being above the base doesn't show it has its full SRS, because the extras for student need come on top.${src('S41')}`) +
+      : (below ? `Across ${r.n.toLocaleString('en-AU')} students the base amount alone comes to ${mill(r.base)}. The whole-school budget is ${mill(r.budget)}: <strong>${mill(r.base - r.budget)} less</strong>.${src('S1', 'S41', 'S42', 'M')}`
+          : `Being above the base doesn't show it has its full SRS, because the extras for student need come on top.${src('S41')}`) +
         (size ? size + src('S41') : '');
     const max = Math.max(r.per, r.perBase);
     const row = (label, v, cls) => `<div class="bd-row"><div class="lbl"><span>${label}</span><span>${money(v)}</span></div><div class="bd-bar"><span class="${cls}" style="width:${(v / max) * 100}%"></span></div></div>`;
-    $('srsBars').innerHTML = spec ? '' : row('School budget per student, 2027', r.per, below ? 'c-below' : 'c-above') + row('SRS base amount per student, 2027', r.perBase, 'c-base');
+    $('srsBars').innerHTML = spec ? '' : row('School budget per student, 2027', r.per, below ? 'c-below' : 'c-above') + row(r.k6 && r.sec ? 'SRS base amount per student (primary and secondary mix)' : 'SRS base amount per student, 2027', r.perBase, 'c-base');
     $('srsNote').innerHTML = spec ? '' : `${r.pre ? `The ${r.pre} preschool children aren't counted, though preschool funding is in the budget.` : 'Base amounts are estimates for 2027.'}${src('S41', 'S42')}`;
     $('srsAsk').textContent = srsQuestion(s);
+  }
+  // The short version under the school picker. The last line sets the inner north's two counts side by side:
+  // fewer funds (2027 against 2026 spending) is not the same measure as a budget below the SRS base amount.
+  const compared = IN.filter(s => !specialist(s)), under = compared.filter(s => srs(s).pct < 0), fewer = IN.filter(s => d$(s) < 0);
+  const tally = `Inner north: ${under.length} of ${compared.length} schools compared are below it, including ${under.filter(s => d$(s) < 0).length} of the ${fewer.length} with fewer funds.`;
+  const more = `<p class="sm-links"><a href="#srs">What this means</a><a class="to-card" href="#card">See the full budget</a></p>`;
+  function srsMini(s) {
+    const el = $('srsMini');
+    if (specialist(s)) {
+      el.innerHTML = `<p class="sm-v">A specialist school, so the funding standard's base amount isn't a useful comparison.${src('S41')}</p><p class="sm-all">${tally}${src('M')}</p>${more}`;
+      return;
+    }
+    const r = srs(s), below = r.pct < 0, max = Math.max(r.per, r.perBase);
+    el.innerHTML = `<p class="sm-v"><b class="${below ? 'cut' : 'up'}">${gapPct(r.pct)}</b> ${below ? 'below' : 'above'} the funding standard's base amount${src('M')}</p>
+      <div class="sm-bar" aria-hidden="true"><span class="${below ? 'below' : 'above'}" style="width:${(r.per / max) * 100}%"></span><i style="left:${(r.perBase / max) * 100}%"></i></div>
+      <p>School budget ${money(r.per)} per ${r.who}. SRS base amount ${money(r.perBase)}.${src('S1', 'S41', 'S42', 'M')}</p>
+      <p class="sm-all">${tally}${src('M')}</p>${more}`;
   }
   if ($('copySrs')) $('copySrs').onclick = () => copyText($('srsAsk').textContent).then(() => toast('Question copied'), () => showLink($('srsAsk').textContent));
   function srsTable() {
@@ -314,105 +372,14 @@
       <tbody><tr class="grp"><td colspan="5">Inner north</td></tr>${order(IN)}<tr class="grp"><td colspan="5">Gungahlin feeder schools</td></tr>${order(FEED)}</tbody>`);
   }
 
-  // ---------- Story scroll: a sticky picture that changes as you read the four steps ----------
-  const reduce = reduceMotion;
-  let stage = 1, smap = null, smapReady = false;
-  const storyEl = document.querySelector('.story');
-  const CANBERRA = { center: [149.115, -35.30], zoom: 9.3 };
-  function storyCamera() {
-    if (!smapReady) return;
-    const s = byId[current], d = reduce ? 0 : 1400;
-    if (stage === 1) smap.easeTo({ ...CANBERRA, duration: d });
-    else if (stage === 2) smap.fitBounds(boundsOf(s.group === 'feeder' ? S : IN), { padding: 40, duration: d });
-    else smap.easeTo({ center: [s.lon, s.lat], zoom: 14.2, duration: d });
-    smap.getSource('st').setData({ type: 'FeatureCollection', features: S.filter(x => x.group === 'inner-north' || x.id === current || stage === 1 || (stage === 2 && s.group === 'feeder'))
-      .map(x => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: { c: col(x), sel: x.id === current ? 1 : 0, label: shortName(x.name) } })) });
-  }
-  function storyText() {
-    const s = byId[current], a = s.budgets['2026'], b = s.budgets['2027'];
-    const max = Math.max(a.total, b.total, a.projActual);
-    const seg = (v, cls) => v > 0 ? `<span class="${cls}" style="width:${(v / max) * 100}%"></span>` : '';
-    const ghost = $('storyGhost'), bar = $('storyBar');
-    ghost.style.width = (a.projActual / max) * 100 + '%'; ghost.hidden = stage !== 4;
-    bar.parentNode.hidden = stage === 1;
-    if (stage === 1) {
-      $('storyK').textContent = 'All ACT public schools';
-      $('storyV').innerHTML = `$1.2 billion in the 2026-27 ACT Budget${src('S1')}`;
-      bar.innerHTML = ''; $('storyNote').innerHTML = `Those funds are shared between the ACT's public schools.${src('S1')}`;
-    } else if (stage === 2) {
-      $('storyK').textContent = `${s.name}, 2026`;
-      $('storyV').innerHTML = `${mill(a.base + a.equity)} from the formula${src('S2')}`;
-      bar.innerHTML = seg(a.base, 'c-base') + seg(a.equity, 'c-eq');
-      $('storyNote').textContent = 'Dark grey: base amount per student. Light grey: extra for student need.';
-    } else if (stage === 3) {
-      $('storyK').textContent = `${s.name}, 2026`;
-      $('storyV').innerHTML = a.oneOff > 0 ? `plus a ${mill(a.oneOff)} one-off top-up that ends${src('S2')}` : `no one-off top-up in 2026${src('S2')}`;
-      bar.innerHTML = seg(a.base, 'c-base') + seg(a.equity, 'c-eq') + seg(a.oneOff, 'c-one');
-      $('storyNote').textContent = 'Striped: the 2026 one-off top-up.';
-    } else {
-      const d = d$(s);
-      $('storyK').textContent = `${s.name}, 2027`;
-      $('storyV').innerHTML = `<span class="${d < 0 ? 'cut' : 'up'}">${pct(chg(s))}</span>: ${mill(d)} ${d < 0 ? 'less' : 'more'} than 2026 spending${src('S1', 'S2', 'M')}`;
-      bar.innerHTML = seg(b.base, 'c-base') + seg(b.equity, 'c-eq') + seg(b.exceptions, 'c-exc');
-      $('storyNote').textContent = 'The outline shows what the school expects to spend in 2026.';
-    }
-  }
-  function setStage(n) {
-    if (n === stage && document.querySelector('.story-steps li.on')) return;
-    stage = n;
-    document.querySelectorAll('.story-steps li').forEach(li => li.classList.toggle('on', +li.dataset.stage === n));
-    if ($('stCount')) {
-      $('stCount').textContent = `Step ${n} of 4`;
-      document.querySelectorAll('.st-dots button').forEach(b => b.setAttribute('aria-current', String(+b.dataset.go === n)));
-      $('stPrev').disabled = n === 1; $('stNext').disabled = n === 4;
-    }
-    storyText(); storyCamera();
-  }
-  function initStoryMap() {
-    if (smap) return;
-    if (fallback || window.__noMapLib || !window.maplibregl) return document.querySelector('.story-map').classList.add('off');
-    try {
-      smap = new maplibregl.Map({ container: 'storyMap', style: 'https://tiles.openfreemap.org/styles/positron', ...CANBERRA, interactive: false, attributionControl: { compact: true } });
-    } catch (e) { smap = null; return; }
-    smap.on('error', () => { if (!smap.isStyleLoaded()) document.querySelector('.story-map').classList.add('off'); });
-    // As for the main map: if the tiles haven't loaded after 8 seconds, hide the empty map and keep the caption and bar.
-    setTimeout(() => { if (!smapReady) document.querySelector('.story-map').classList.add('off'); }, 8000);
-    smap.on('load', () => {
-      smap.addSource('st', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-      smap.addLayer({ id: 'st-dot', type: 'circle', source: 'st', paint: { 'circle-radius': ['case', ['==', ['get', 'sel'], 1], 9, 5], 'circle-color': ['get', 'c'], 'circle-stroke-color': ['case', ['==', ['get', 'sel'], 1], '#1F2A30', '#fff'], 'circle-stroke-width': ['case', ['==', ['get', 'sel'], 1], 3, 1.2] } });
-      smap.addLayer({ id: 'st-lbl', type: 'symbol', source: 'st', filter: ['==', ['get', 'sel'], 1], layout: { 'text-field': ['get', 'label'], 'text-font': ['Noto Sans Regular'], 'text-size': 13, 'text-offset': [0, 1.3], 'text-anchor': 'top' }, paint: { 'text-color': '#1F2A30', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } });
-      smapReady = true; storyCamera();
-    });
-  }
-  // Narrow screens: the four steps are cards you swipe sideways (or step through with the buttons), with the picture above them.
-  const stepsEl = document.querySelector('.story-steps'), stepLis = [...document.querySelectorAll('.story-steps li')];
-  if (stepsEl) {
-    let raf = 0;
-    stepsEl.addEventListener('scroll', () => {
-      if (!narrow.matches || raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        let best = 0, bd = Infinity;
-        stepLis.forEach((li, i) => { const d = Math.abs(li.offsetLeft - stepsEl.scrollLeft); if (d < bd) { bd = d; best = i; } });
-        // At the very end of the scroller the last card may not reach the left edge, so treat "scrolled to the end" as the last step.
-        if (stepsEl.scrollLeft + stepsEl.clientWidth >= stepsEl.scrollWidth - 4) best = stepLis.length - 1;
-        setStage(best + 1);
-      });
-    }, { passive: true });
-    const goStep = n => { n = Math.max(1, Math.min(4, n)); stepsEl.scrollTo({ left: stepLis[n - 1].offsetLeft, behavior: reduce ? 'auto' : 'smooth' }); setStage(n); };
-    $('stPrev').onclick = () => goStep(stage - 1);
-    $('stNext').onclick = () => goStep(stage + 1);
-    document.querySelectorAll('.st-dots button').forEach(b => b.addEventListener('click', () => goStep(+b.dataset.go)));
-    narrow.addEventListener('change', () => { if (smap) smap.resize(); if (narrow.matches) stepsEl.scrollLeft = stepLis[stage - 1].offsetLeft; });
-  }
-  if (storyEl && 'IntersectionObserver' in window) {
-    // Desktop: the step in the middle of the screen sets the picture.
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !narrow.matches) setStage(+e.target.dataset.stage); }), { rootMargin: '-45% 0px -45% 0px' });
-    document.querySelectorAll('.story-steps li').forEach(li => io.observe(li));
-    new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { initStoryMap(); o.disconnect(); } }, { rootMargin: '400px' }).observe(storyEl);
-  }
-
-  if (storyEl) { stage = 0; setStage(1); }
+  // ---------- Sources are folded away: open them when a citation, "calc" or a link to the section is followed ----------
+  const srcBox = $('srcBox');
+  const openSources = id => { const t = id && $(id); if (t && (id === 'sources' || srcBox.contains(t))) { srcBox.open = true; return t; } };
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) openSources(a.getAttribute('href').slice(1)); });
+  addEventListener('hashchange', () => { const t = openSources(location.hash.slice(1)); if (t) t.scrollIntoView(); });
+  addEventListener('beforeprint', () => { srcBox.open = true; });
+  const linked = openSources(location.hash.slice(1)); // arriving from another page, such as the news page
+  if (linked) requestAnimationFrame(() => linked.scrollIntoView());
 
   // ---------- Select ----------
   function select(id, updateUrl = true) {
@@ -425,11 +392,11 @@
     $('cardImg').onclick = () => openImage(s);
     breakdown(s);
     srsPanel(s);
-    if (storyEl) { storyText(); storyCamera(); }
+    srsMini(s);
     document.querySelectorAll('.bar,.prow').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
     actions(s);
-    refreshMap(false);
-    if (map && map.loaded()) map.easeTo({ center: [s.lon, s.lat], duration: 500 });
+    houses();
+    drawMap();
     if (updateUrl) history.replaceState(null, '', '#' + id);
   }
 
@@ -546,7 +513,7 @@
   };
   document.getElementById('bars').innerHTML = `<h3>Inner north</h3>${IN.map(bar).join('')}
     <div class="feeder-row" hidden><h3>Gungahlin feeder schools</h3>${FEED.map(bar).join('')}</div>`;
-  document.querySelectorAll('.bar').forEach(b => b.addEventListener('click', () => { select(b.dataset.id); if (narrow.matches) showCard(); else $('top').scrollIntoView(); }));
+  document.querySelectorAll('.bar').forEach(b => b.addEventListener('click', () => { select(b.dataset.id); showCard(); }));
 
   // ---------- Funding per student (dumbbell: 2026 spending per student → 2027 budget per student) ----------
   // The scale is set by the mainstream schools; a specialist school's much higher figure runs off the end, marked with a break.
@@ -564,7 +531,7 @@
   };
   $('perList').innerHTML = `<div class="per-axis" aria-hidden="true"><span>Of 92</span><span>School</span><span class="ax"><span>$0</span><span>${money(perMax / 2)}</span><span>${money(perMax)}</span></span><span>2027</span><span>Change</span></div>` +
     [...S].sort((a, b) => perRank(a) - perRank(b)).map(prow).join('');
-  document.querySelectorAll('.prow').forEach(b => b.addEventListener('click', () => { select(b.dataset.id); if (narrow.matches) showCard(); else $('top').scrollIntoView(); }));
+  document.querySelectorAll('.prow').forEach(b => b.addEventListener('click', () => { select(b.dataset.id); showCard(); }));
   document.querySelectorAll('.view-switch button').forEach(b => b.addEventListener('click', () => {
     const per = b.dataset.view === 'per';
     $('viewPer').hidden = !per; $('viewChange').hidden = per;
@@ -618,11 +585,19 @@
 
   // ---------- Start ----------
   srsTable();
-  initMap();
   const start = location.hash.slice(1);
   select(byId[start] ? start : 'majura-primary', false);
   // A school link opened while the page is already open (e.g. pasted into the address bar) changes only the hash.
   addEventListener('hashchange', () => { const id = location.hash.slice(1); if (byId[id] && id !== current) select(id, false); });
-  // The simplified map is drawn to the map's size, so redraw it when that changes.
-  let rz; addEventListener('resize', () => { if (fallback) { clearTimeout(rz); rz = setTimeout(drawFallback, 150); } });
+  // The map is drawn to its size, so redraw when that changes, and once the fonts have loaded (labels are measured).
+  if ('ResizeObserver' in window) {
+    let size = '';
+    new ResizeObserver(() => {
+      const now = mapEl.clientWidth + 'x' + mapEl.clientHeight;
+      if (now === size) return;
+      size = now;
+      drawMap();
+    }).observe(mapEl);
+  }
+  if (document.fonts) document.fonts.ready.then(drawMap);
 }

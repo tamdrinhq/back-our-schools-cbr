@@ -2,8 +2,8 @@
 // Run from the repository root:
 //   npm install        (once)
 //   npm run qa         (finds Chrome or Edge; or: npm run qa -- "path\\to\\chrome.exe")
-// It opens site/index.html from disk, so map tiles and school crests (hotlinked) may not load: that is expected,
-// and the page must still work (simplified map, initials instead of crests).
+// It opens site/index.html from disk, so school crests (hotlinked) may not load: that is expected,
+// and the page must still work (initials instead of crests).
 const fs = require('fs'), path = require('path');
 const csv = require('./csv');
 let puppeteer;
@@ -36,7 +36,7 @@ async function open(b, w, h) {
   const p = await b.newPage(); await p.setViewport({ width: w, height: h });
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
-  p.on('console', m => { if (m.type() === 'error' && !/net::|Failed to load resource|openfreemap|CORS|preload/i.test(m.text())) errs.push(m.text()); });
+  p.on('console', m => { if (m.type() === 'error' && !/net::|Failed to load resource|CORS|preload/i.test(m.text())) errs.push(m.text()); });
   await p.goto(URL, { waitUntil: 'load' }); await wait(2000);
   return { p, errs };
 }
@@ -55,26 +55,20 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     check(`${w}px: no script errors`, !errs.length, errs.join(' | '));
     check(`${w}px: no sideways scrolling`, r.overflow <= 0, r.overflow + 'px');
     check(`${w}px: headline and school picker visible without scrolling`, r.fold);
-    // v0.8 layout: on phones and narrow screens the school card sits straight under the picker and the four steps are a
-    // swipeable row with step buttons; on desktop the card sits under the map and the steps scroll with a sticky picture.
+    // On phones and narrow screens the school card sits straight under the picker; on desktop it sits under the cover.
     const narrow = w <= 900;
     const l = await p.evaluate(() => ({
-      cardUnderPicker: !!document.querySelector('#cardSlot #card'), cardUnderMap: !!document.querySelector('.mapwrap #card'),
-      nav: getComputedStyle(document.getElementById('storyNav')).display !== 'none',
+      cardUnderPicker: !!document.querySelector('#cardSlot #card'), cardUnderCover: !!document.querySelector('.card-band #card'),
+      note: document.getElementById('srsMini').getBoundingClientRect().top < innerHeight,
       days: document.getElementById('cdDays').textContent,
     }));
-    check(`${w}px: school card is ${narrow ? 'under the picker' : 'under the map'}`, narrow ? l.cardUnderPicker : l.cardUnderMap, JSON.stringify(l));
-    check(`${w}px: step buttons ${narrow ? 'shown' : 'hidden'}`, l.nav === narrow);
-    if (narrow) {
-      await p.click('#stNext'); await wait(700);
-      const st = await p.evaluate(() => [document.getElementById('stCount').textContent, document.querySelector('.story-steps li.on').dataset.stage]);
-      check(`${w}px: Next step button moves to step 2`, st[0] === 'Step 2 of 4' && st[1] === '2', st.join(' / '));
-    }
+    check(`${w}px: school card is ${narrow ? 'under the picker' : 'under the cover'}`, narrow ? l.cardUnderPicker : l.cardUnderCover, JSON.stringify(l));
+    check(`${w}px: funding standard note starts above the fold`, l.note);
     check(`${w}px: census countdown shows a number of days (or "Now")`, /^(\d+|Now)$/.test(l.days) || new Date() >= new Date(2027, 2, 1), l.days);
     await p.close();
   }
 
-  // 1b. Accessibility (axe-core) on the phone layout too: it has its own controls (swipeable steps, the card under the picker).
+  // 1b. Accessibility (axe-core) on the phone layout too: it has its own layout (the card under the picker).
   for (const [w, h] of [[390, 844], [768, 1024]]) {
     const { p } = await open(b, w, h);
     await p.evaluate(() => { const d = document.querySelector('.stu-more'); if (d) d.open = true; });
@@ -87,8 +81,60 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   // 2. Accessibility (axe-core, WCAG 2 A/AA rules) on the page.
   const v = await axe(p); check('accessibility scan of the page: 0 violations', !v.length, v.join(', '));
 
-  // 2b. The map holds clickable school markers once tiles load, so it must not be labelled as one picture (axe nested-interactive).
+  // 2b. The map holds clickable schools, so it must not be labelled as one picture (axe nested-interactive).
   check('map container is not role="img"', await p.evaluate(() => document.getElementById('map').getAttribute('role') !== 'img'));
+
+  // 2c. The drawn map and the row of school buildings agree with the data: one dot and one building per inner north school,
+  //     filled for exactly the schools with fewer funds, which is also the number in the headline.
+  const d = await p.evaluate(() => {
+    const IN = window.SCHOOLS.filter(s => s.group === 'inner-north'), cuts = IN.filter(s => s.change['vs2026ProjectedActual_$'] < 0).length;
+    const n = q => document.querySelectorAll(q).length;
+    return { all: IN.length, cuts, dots: n('#map .pt'), cutDots: n('#map .pt.cut'), houses: n('#houses .house'), cutHouses: n('#houses .house.cut'),
+      headline: document.querySelector('h1').textContent, km: [...document.querySelectorAll('#map .ring-l')].map(t => t.textContent) };
+  });
+  check('map plots every inner north school, filled where funds fall', d.dots === d.all && d.cutDots === d.cuts, JSON.stringify(d));
+  check('school buildings match the headline', d.houses === d.all && d.cutHouses === d.cuts && d.headline.startsWith(`${d.cuts} of ${d.all} `), JSON.stringify(d));
+  check('map shows distance rings', d.km.includes('2 km'), JSON.stringify(d.km));
+
+  // 2d. No labels on the drawn map sit on top of each other.
+  const clash = await p.evaluate(() => {
+    const t = [...document.querySelectorAll('#map text')].map(e => [e.textContent, e.getBoundingClientRect()]);
+    return t.flatMap(([a, r], i) => t.slice(i + 1).filter(([, q]) => Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2).map(([b]) => `${a} / ${b}`));
+  });
+  check('map labels do not overlap', !clash.length, clash.join(', '));
+
+  // 2e. A school can be picked on the map, by mouse and by keyboard, and keeps the keyboard focus.
+  await p.click('#map .pt[data-id="campbell-high"] .dot'); await wait(600);
+  check('clicking a school on the map shows its card', await p.evaluate(() => document.querySelector('#card h2').textContent.startsWith('Campbell High')));
+  await p.evaluate(() => document.querySelector('#map .pt[data-id="ainslie-primary"]').focus()); await p.keyboard.press('Enter'); await wait(600);
+  const k = await p.evaluate(() => ({ card: document.querySelector('#card h2').textContent, focus: document.activeElement.getAttribute('data-id') }));
+  check('keyboard: Enter on a map school shows its card and keeps focus there', k.card === 'Ainslie Primary School' && k.focus === 'ainslie-primary', JSON.stringify(k));
+  await p.evaluate(() => { history.replaceState(null, '', '#'); scrollTo(0, 0); });
+
+  // 2f. The note under the picker follows the chosen school, without scrolling the page away from it.
+  // Opening the list may scroll a little to show it; choosing from it must not move the page.
+  const pick = async id => { await p.click('#schoolBtn'); await wait(600); const y = await p.evaluate(() => scrollY); await p.click(`#opt-${id}`); await wait(900); return y; };
+  await p.evaluate(() => { history.replaceState(null, '', '#'); scrollTo(0, 0); });
+  const notes = {};
+  for (const id of ['lyneham-high', 'turner-school', 'black-mountain', 'majura-primary']) {
+    const before = await pick(id);
+    notes[id] = await p.evaluate(() => { const n = document.getElementById('srsMini'), r = n.getBoundingClientRect();
+      return { text: n.textContent, seen: r.top > 0 && r.bottom < innerHeight, y: scrollY }; });
+    notes[id].moved = Math.abs(notes[id].y - before);
+  }
+  check('picking a school keeps the page still, with its note in view', Object.values(notes).every(n => n.seen && n.moved < 2), JSON.stringify(Object.values(notes).map(n => [n.seen, n.moved, n.y])));
+  check('note: below, above and specialist schools each read correctly',
+    notes['lyneham-high'].text.includes('32.1% below') && notes['turner-school'].text.includes('13.4% above') && notes['black-mountain'].text.includes('specialist school') && notes['majura-primary'].text.includes('$12,036'),
+    JSON.stringify(Object.fromEntries(Object.entries(notes).map(([k, n]) => [k, n.text.slice(0, 80)]))));
+  check('note: inner north count of schools below the base amount', notes['majura-primary'].text.includes('7 of 10 schools compared are below it, including 3 of the 4 with fewer funds'), notes['majura-primary'].text);
+  check('note never says students are funded below the standard', !Object.values(notes).some(n => /students (are|is) funded below/i.test(n.text)));
+
+  // 2g. Sources are folded away, and following a citation opens them on that source.
+  check('sources start folded', await p.evaluate(() => !document.getElementById('srcBox').open));
+  await p.click('#srsMini sup.src a[href="#S41"]'); await wait(1500);
+  const sr = await p.evaluate(() => { const r = document.getElementById('S41').getBoundingClientRect(); return { open: document.getElementById('srcBox').open, seen: r.top > 0 && r.top < innerHeight }; });
+  check('following a citation opens the sources at that entry', sr.open && sr.seen, JSON.stringify(sr));
+  await p.evaluate(() => { history.replaceState(null, '', '#'); document.getElementById('srcBox').open = false; scrollTo(0, 0); });
 
   // 3. Citations: every citation link points at a source that exists, and every figure in the text has a citation.
   const c = await p.evaluate(() => {
@@ -115,6 +161,19 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   await p.focus('#schoolBtn'); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Home'); await p.keyboard.press('Enter'); await wait(300);
   s = await p.evaluate(() => ({ card: document.querySelector('#card h2').textContent, focus: document.activeElement.id }));
   check('keyboard: Home then Enter picks the first school and returns focus to the button', s.card === 'Ainslie Primary School' && s.focus === 'schoolBtn', JSON.stringify(s));
+
+  // 4b. The open school list sits on top of everything it overlaps, on desktop and on a phone.
+  for (const [w, h] of [[1280, 720], [390, 844]]) {
+    const { p: q } = await open(b, w, h);
+    await q.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
+    await q.click('#schoolBtn'); await wait(300);
+    const clipped = await q.evaluate(() => {
+      const l = document.getElementById('schoolList'), r = l.getBoundingClientRect(), y = Math.min(r.bottom, innerHeight) - 8;
+      return [r.top + 8, (r.top + y) / 2, y].filter(py => !document.elementFromPoint(r.left + r.width / 2, py)?.closest('.combo-list')).length;
+    });
+    check(`${w}px: the open school list is not cut off or covered`, clipped === 0, `${clipped} of 3 points hidden`);
+    await q.close();
+  }
 
   // 5. A school link pasted while the page is open (hash change) selects that school.
   await p.evaluate(() => { location.hash = 'turner-school'; }); await wait(300);
@@ -204,9 +263,9 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
 
   // 8f. Funding standard (SRS): Majura is shown below the base amount, on its card and in the section; wording stays careful.
   await p.evaluate(() => { location.hash = 'majura-primary'; }); await wait(300);
-  s = await p.evaluate(() => ({ line: (document.querySelector('#card .srs-line') || {}).textContent || '', big: document.getElementById('srsBig').textContent,
-    text: document.getElementById('srsText').textContent, rows: document.querySelectorAll('#srsTbl tbody tr:not(.grp)').length, section: document.getElementById('srs').textContent }));
-  check('Majura card shows $12,036 per K–6 student, 19.6% below the SRS base amount', s.line.includes('$12,036') && s.line.includes('19.6% below'), s.line);
+  s = await p.evaluate(() => ({ line: document.getElementById('srsMini').textContent, big: document.getElementById('srsBig').textContent,
+    text: document.getElementById('srsText').textContent + document.getElementById('srsBars').textContent, rows: document.querySelectorAll('#srsTbl tbody tr:not(.grp)').length, section: document.getElementById('srs').textContent }));
+  check('Majura note shows $12,036 per K–6 student, 19.6% below the SRS base amount', s.line.includes('$12,036') && s.line.includes('19.6% below'), s.line);
   check('SRS section shows the chosen school ($14,973 base, $1.94m less)', s.big.includes('19.6%') && s.text.includes('$14,973') && s.text.includes('$1.94m'), s.big + ' | ' + s.text);
   check('SRS table lists all 23 schools', s.rows === 23, String(s.rows));
   check('SRS section says what the comparison does not show', s.section.includes("What it doesn't show") && s.section.includes('funds above the standard'));
@@ -214,7 +273,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   s = await p.evaluate(() => document.getElementById('srsBig').textContent);
   check('a school above the base amount says "above"', s.includes('above'), s);
   await p.evaluate(() => { location.hash = 'black-mountain'; }); await wait(300);
-  s = await p.evaluate(() => ({ big: document.getElementById('srsBig').textContent, line: !!document.querySelector('#card .srs-line') }));
+  s = await p.evaluate(() => ({ big: document.getElementById('srsBig').textContent, line: !!document.querySelector('#srsMini .sm-bar') }));
   check('the specialist school is not compared with the base amount', s.big.includes('Specialist') && !s.line, JSON.stringify(s));
 
   // 8g. Petition: linked from the countdown and the actions, and it hides itself after it closes (28 January 2027).
@@ -286,7 +345,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   }
 
   // 9. Footer: Tamdrin logo links to tamdrin.com.au.
-  s = await p.evaluate(() => { const a = document.querySelector('footer .made a'); return { href: a.href, alt: a.querySelector('img').alt }; });
+  s = await p.evaluate(() => { const a = document.querySelector('footer a.maker'); return { href: a.href, alt: a.querySelector('img').alt }; });
   check('footer Tamdrin logo links to tamdrin.com.au', /^https:\/\/tamdrin\.com\.au\/?$/.test(s.href) && s.alt === 'Tamdrin', JSON.stringify(s));
 
   check('no script errors during the interaction checks', !errs.length, errs.join(' | '));

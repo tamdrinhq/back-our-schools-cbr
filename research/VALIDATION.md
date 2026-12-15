@@ -2,6 +2,21 @@
 
 The latest full check. Earlier reports are in the change history.
 
+## 15 December 2026 (school note, shorter page, new footer, school icon)
+
+No figure or source changed, and no claim was re-checked against its source. New wording is derived from data already on the site: the note under the school picker (percentage, two per-student figures, and "7 of 10 compared inner north schools are below, including 3 of the 4 with fewer funds"). One sentence about how the $700 million is summed was removed. The house mark was replaced with a school with a flag, and the caption under the row now reads "Each building is an inner north school". The share images were rebuilt; only the icons on them changed.
+
+- `npm run qa` passed (103 checks), including new checks: the note matches the data and starts above the fold, picking a school doesn't move the page, the note never says students are funded below the standard, and a citation opens the folded source list.
+- No sideways scrolling at 390, 768 and 1280px. The whole note is above the fold at 1280×720; at 901×700 and 360×640 its last lines are just below.
+
+## 15 December 2026 (v1.4, new design)
+
+The design changed; the figures, wording and sources did not, so no claim was re-checked against its source. The only new wording is the map and schoolhouse captions and the OpenStreetMap credit.
+
+- `npm run qa` passed, including new checks: the map and the row of schoolhouses agree with the data and the headline, map labels don't overlap, a school can be picked on the map by mouse and keyboard, and the open school list isn't cut off.
+- Looked over in screenshots at 390, 768 and 1280px, with the hero and map also at widths from 320 to 1920px. No sideways scrolling.
+- Not covered: real phones, Safari and Firefox, the live school crests, and printing on paper.
+
 ## 14 December 2026 (v1.3, after the petition, funding standard and news work)
 
 ### Checked against live pages

@@ -24,5 +24,5 @@ SOFTWARE.
 This MIT licence covers the code: the HTML, CSS and JavaScript in site/, and the
 scripts in tools/ and data/. Written content, data and images are licensed
 separately. See LICENSE-CONTENT.md, which also lists the material that is not
-ours to license (school crests, the Tamdrin logo, fonts, MapLibre, map data and
-ACT Government data).
+ours to license (school crests, the Tamdrin logo, fonts, school locations from
+OpenStreetMap and ACT Government data).

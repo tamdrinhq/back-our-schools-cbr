@@ -36,15 +36,12 @@ The code is MIT-licensed. See [`LICENSE`](LICENSE).
 - They're **not** covered by either licence. Remove them, or replace them with your own, if you reuse this project.
 
 **Fonts** (`site/fonts/`).
-- Newsreader and Atkinson Hyperlegible Next are under the SIL Open Font License 1.1.
-- The licence texts are in `site/fonts/OFL-Newsreader.txt` and `site/fonts/OFL-AtkinsonHyperlegibleNext.txt`.
+- Jost and Atkinson Hyperlegible Next are under the SIL Open Font License 1.1.
+- The licence texts are in `site/fonts/OFL-Jost.txt` and `site/fonts/OFL-AtkinsonHyperlegibleNext.txt`.
 
-**MapLibre GL JS** (`site/vendor/maplibre/`).
-- 3-Clause BSD licence. See `site/vendor/maplibre/LICENSE.txt`.
-
-**Map data and tiles.**
-- Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the Open Database Licence (ODbL).
-- Tiles are served by [OpenFreeMap](https://openfreemap.org). School locations in `data/inner-north-schools.geojson` come from OpenStreetMap and stay under the ODbL.
+**School locations.**
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the Open Database Licence (ODbL).
+- The locations in `data/inner-north-schools.geojson`, also used for the maps on the site, come from OpenStreetMap and stay under the ODbL.
 
 **News reports and headlines** (those in the sources list, on the news page and in `data/news.csv`).
 - These are quoted briefly and linked, and they remain the publishers' copyright.

@@ -33,7 +33,7 @@ const head = cut('<header class="site-head">', '</header>')
     '<a href="index.html">School budgets</a><a href="news.html" aria-current="page">In the news</a>');
 const foot = cut('<footer class="site-foot">', '</footer>')
   .replace(/href="#(?!top)/g, 'href="index.html#').replace('href="#top"', 'href="index.html"')
-  .replace(/<p class="small">Budget figures checked[^<]*<\/p>/, '<p class="small">Links checked 14 December 2026.</p>');
+  .replace(/<p class="checked">[^<]*<\/p>/, '<p class="checked">Links checked 14 December 2026.</p>');
 
 const months = [];
 for (const r of rows) {
@@ -58,7 +58,7 @@ const page = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>In the news | Back Our Schools CBR</title>
 <meta name="description" content="News and opinion about the 2027 ACT public school budgets, newest first, with links to each publisher.">
-<meta name="theme-color" content="#1F2A30">
+<meta name="theme-color" content="#15304B">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">

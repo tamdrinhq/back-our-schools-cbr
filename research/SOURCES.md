@@ -43,11 +43,11 @@ Tier: **P** = primary/official data, **N** = news reporting, **A** = advocacy/op
 | S29 | ACT Legislative Assembly e-petitions. https://epetitions.parliament.act.gov.au | Where to sign/start |
 | S30 | ACT Legislative Assembly, Find a member. https://www.parliament.act.gov.au/members/find | MLA contact details |
 
-## Map data
+## School locations
 
 | ID | Source | Use |
 |----|--------|-----|
-| S20 | OpenStreetMap contributors, via Nominatim geocoder (ODbL). https://www.openstreetmap.org/copyright | School point locations (OSM ids in data file). Attribution "© OpenStreetMap contributors" required on the map. |
+| S20 | OpenStreetMap contributors, via Nominatim geocoder (ODbL). https://www.openstreetmap.org/copyright | School point locations (OSM ids in data file). Attribution "© OpenStreetMap contributors" is shown under the map and in Sources. |
 
 ## Not used (and why)
 - World Socialist Web Site articles (wsws.org): partisan; only use to find primary sources, never cite.
