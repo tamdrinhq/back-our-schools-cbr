@@ -107,7 +107,7 @@ npm run qa        # run the checks
 
 If your browser is somewhere unusual, pass its path, for example `npm run qa -- "C:\Program Files\Google\Chrome\Application\chrome.exe"`.
 
-The checks cover 4 screen sizes, accessibility (axe-core, at desktop, tablet and phone widths), citations, the school picker, sharing, the emails, the image pop-up, the funding standard figures, the petition's closing date, the news page, icons, link previews, and that generated files match their sources. Each check prints `PASS` or `FAIL`, and the run exits with 1 if anything fails.
+The checks cover 4 screen sizes, accessibility (axe-core, at desktop, tablet and phone widths), citations, the school picker, sharing, the emails, the image pop-up, the funding standard figures, the petition's closing date and signature count, the news page, icons, link previews, and that generated files match their sources. Each check prints `PASS` or `FAIL`, and the run exits with 1 if anything fails.
 
 **Update the figures.**
 1. The ACT budget pages ([S1](https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets), [S2](https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets/past-school-budgets)) block automated downloads, so copy their tables from a browser.

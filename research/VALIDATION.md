@@ -19,6 +19,13 @@ The latest full check. Earlier reports are in the change history.
 ### Not covered
 Not re-checked: S11 to S17, S23, S32, S38 to S40 (last checked 8 December). Real phones, Safari and Firefox, and the live school crests.
 
+### Second pass, same day (after the commit)
+- **Committed files match the tested files:** the 65 non-image files tracked in the repository have the same combined checksum on the computer's committed copy and in the tested copy. Images differ only by the metadata the file bridge adds, and no image changed.
+- **Live pages re-read:** the petition (still 882, closing 28 January 2027) and all five new story pages (headline and date as listed). The ACT Government media release was read the first time only.
+- **Layout:** the signature count and its caption don't overlap or leave the panel at 320, 360, 390, 601, 768, 900, 1040, 1280 and 1920px, with no sideways scrolling.
+- **Docs fixed:** S44 moved into the news table of `research/SOURCES.md`; the to-do note on the minister's reply no longer says when the three months start (the explainer doesn't say); the README check list and `data/site-config.json` now mention the signature count and `newsChecked`.
+- **Not possible from here:** an automatic link check of all 38 news links. The computer's shell and the cloud shell can't reach those sites, so links were checked by reading pages: all 32 older stories on 14 December, the six new ones on 17 December.
+
 ## 17 December 2026 (wording)
 
 No figure or source changed. The noun "funds" became "funding" on the page, the share images and the tests ("less funding in 2027", "more funding in 2027", "where funding comes from"). "Funds" as a verb stays. A new check in `npm run qa` fails if the page, its emails or the news page's own words use the noun "funds" again.

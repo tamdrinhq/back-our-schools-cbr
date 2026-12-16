@@ -5,7 +5,7 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 ## Dates to act on
 - After 15 January 2027: read the funding modelling the Assembly ordered. Check it for staffing figures by school.
 - Each time the petition page is re-read: update the count and its date in the petition panel (`.pet-count`), S43, and the footer date. `npm run qa` fails if "passed N signatures" wording claims more than the count.
-- After 28 January 2027: put the final signature count in the panel and add the minister's reply (due within three months of the petition being delivered).
+- After 28 January 2027: put the final signature count in the panel and add the minister's reply (the explainer, S28, says the minister must reply in writing within three months).
 - February 2027 census: check the exact date and, if it is published, count down to it instead of 1 February.
 - Term 1 2027: re-check all figures against the final school budgets (S1, S38).
 - Update the two SRS base amounts when the final 2027 indexation rate is published.
