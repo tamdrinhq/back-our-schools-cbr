@@ -4,7 +4,8 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 
 ## Dates to act on
 - After 15 January 2027: read the funding modelling the Assembly ordered. Check it for staffing figures by school.
-- After 28 January 2027: note the petition's signature count and the minister's reply.
+- Each time the petition page is re-read: update the count and its date in the petition panel (`.pet-count`), S43, and the footer date. `npm run qa` fails if "passed N signatures" wording claims more than the count.
+- After 28 January 2027: put the final signature count in the panel and add the minister's reply (due within three months of the petition being delivered).
 - February 2027 census: check the exact date and, if it is published, count down to it instead of 1 February.
 - Term 1 2027: re-check all figures against the final school budgets (S1, S38).
 - Update the two SRS base amounts when the final 2027 indexation rate is published.
@@ -16,6 +17,7 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 - Schools or the Directorate: are they happy for their crests to be shown? (They are hotlinked from school websites.)
 
 ## Check by hand
+- Canberra Times and ABC News: no story dated after 14 December was found by search. Look on their sites for anything about the petition or the 15 January documents, and add it to `data/news.csv`.
 - The Canberra Times article on Majura's learning support assistants is paywalled and hasn't been read: https://www.canberratimes.com.au/story/9398660/majura-primary-school-budget-cuts-hit-learning-support-staff/
 - Majura's figure on My School (ACARA), which counts funding differently, before quoting the SRS comparison to media.
 - Minister quotes "over-resourced" and budgets "aren't set in stone" appear in the Majura P&C guide. Use them only if found in Hansard or a news report.
@@ -27,4 +29,4 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 - Real-terms change: adjust for Canberra CPI and the teacher pay rise (see `data/METHODOLOGY.md`).
 
 ## Adding a news story
-Add a row to `data/news.csv`, then run `npm run news`.
+Add a row to `data/news.csv`, set `newsChecked` in `data/site-config.json` to today's date, then run `npm run news`.

@@ -279,6 +279,15 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   // 8g. Petition: linked from the countdown and the actions, and it hides itself after it closes (28 January 2027).
   s = await p.evaluate(() => [...document.querySelectorAll('a[href="https://epetitions.parliament.act.gov.au/details/e-pet-112-26"]')].length);
   check('the petition is linked from the countdown, the actions and the sources', s >= 3, String(s));
+  // The signature count is a snapshot, so it must carry its date and source. The wording that depends on it ("passed 500",
+  // "passed 800") must never claim more than the count shows.
+  s = await p.evaluate(() => { const n = document.querySelector('.pet-count'), small = document.querySelector('.petition .small');
+    const count = n ? Number(n.querySelector('b').textContent.replace(/,/g, '')) : 0;
+    const claims = [...document.body.textContent.matchAll(/passed ([\d,]+) signatures/g)].map(m => Number(m[1].replace(/,/g, '')));
+    return { count, dated: !!n && /\b\d{1,2} \w+ 2026/.test(n.textContent), cited: !!n && !!n.querySelector('a[href="#S43"]'),
+      says500: !!small && /passed 500 signatures/.test(small.textContent), claims }; });
+  check('the petition count has a date and a source, and no "passed N signatures" claim exceeds it',
+    s.count > 0 && s.dated && s.cited && (s.count >= 500) === s.says500 && s.claims.length >= 2 && s.claims.every(c => c <= s.count), JSON.stringify(s));
   for (const [day, open_] of [['2027-01-28T10:00:00+11:00', true], ['2027-01-29T10:00:00+11:00', false]]) {
     const q = await b.newPage();
     await q.evaluateOnNewDocument(t => { const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return new R(t).getTime(); } }; }, day);

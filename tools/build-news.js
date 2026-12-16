@@ -8,6 +8,7 @@ const fs = require('fs'), path = require('path');
 const csv = require('./csv');
 const ROOT = path.resolve(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
+const config = JSON.parse(read('data/site-config.json')); // newsChecked: the date shown in the news page footer
 const KINDS = new Set(['News', 'Opinion', 'Editorial', 'Letters', 'Government statement']);
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,7 +34,7 @@ const head = cut('<header class="site-head">', '</header>')
     '<a href="index.html">School budgets</a><a href="news.html" aria-current="page">In the news</a>');
 const foot = cut('<footer class="site-foot">', '</footer>')
   .replace(/href="#(?!top)/g, 'href="index.html#').replace('href="#top"', 'href="index.html"')
-  .replace(/<p class="checked">[^<]*<\/p>/, '<p class="checked">Links checked 14 December 2026.</p>');
+  .replace(/<p class="checked">[^<]*<\/p>/, `<p class="checked">Links checked ${config.newsChecked}.</p>`);
 
 const months = [];
 for (const r of rows) {

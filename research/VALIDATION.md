@@ -2,6 +2,23 @@
 
 The latest full check. Earlier reports are in the change history.
 
+## 17 December 2026 (petition count and news)
+
+### Checked against live pages
+- **S43 (petition):** read in the built-in browser. 882 signatures, posted 14/12/2026, closes 28/1/2027, sponsor Elizabeth Lee, ACT residents; the four requests match the site. The 500-signature wording follows S28 (terms go to the committee at 500 or more; the minister replies within three months).
+- **S44 and the news rows:** headline, outlet and date read from each page: Canberra Daily and 2CC (15 Dec), CityNews (15 Dec Canberra time; its metadata says 14 Dec 23:02 UTC), Region Canberra (12 Dec and 10 Dec), ACT Government media release (26 Nov). 38 stories now. No Canberra Times or ABC story after 14 Dec turned up.
+- **S1 and S2:** S1's page says "Last updated: 7 December 2026", so it predates the 14 December check. S2 (last updated 26 November): Majura, Lyneham Primary, Turner and Ainslie Primary match `data/inner-north-school-budgets.csv` for 2023 to 2026 in every column. This was a spot check, not a full re-check, so the footer still says budget figures were checked on 14 December.
+
+### Changed
+- A signature count with its date and source in the petition panel; "passed 800 signatures" in the countdown; the committee sentence now says it "has passed 500 signatures"; the petition is "backed by" two more MLAs (S44).
+- The news page footer date is read from `data/site-config.json` instead of being typed into `tools/build-news.js`.
+
+### Automated checks
+`npm run qa` passed, with one new check: the count has a date and a source, and no "passed N signatures" wording claims more than the count shows. A fault found by looking at the phone layout: the count's number overlapped its caption at 390px. Fixed (the number no longer shrinks). No sideways scrolling at 390, 768 and 1280px on the main page or the news page.
+
+### Not covered
+Not re-checked: S11 to S17, S23, S32, S38 to S40 (last checked 8 December). Real phones, Safari and Firefox, and the live school crests.
+
 ## 17 December 2026 (wording)
 
 No figure or source changed. The noun "funds" became "funding" on the page, the share images and the tests ("less funding in 2027", "more funding in 2027", "where funding comes from"). "Funds" as a verb stays. A new check in `npm run qa` fails if the page, its emails or the news page's own words use the noun "funds" again.

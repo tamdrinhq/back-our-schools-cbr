@@ -31,7 +31,7 @@
 | 📖 **How the funding works** | Four short steps explain where funding comes from and what changes. A bar shows where the chosen school's change comes from. |
 | 📏 **The national funding standard** | For each school, its budget per student beside the Schooling Resource Standard (SRS) base amount, with what that does and doesn't show and a question to ask. A short note under the school picker gives the answer for the chosen school. |
 | 📰 **In the news** | A separate page listing news and opinion about the 2027 budgets, newest first, with a link to each publisher. |
-| 🖊️ **Petition** | Links to the Assembly e-petition (ACT residents, closes 28 January 2027). The buttons hide themselves after it closes. |
+| 🖊️ **Petition** | Links to the Assembly e-petition (ACT residents, closes 28 January 2027) and shows its signature count with the date it was read. The buttons hide themselves after it closes. |
 | 🔗 **Every figure sourced** | Every number has a small link (S1, S12…) to the official page or news report it comes from. |
 | 🖼️ **Shareable image cards** | Each school has a square and a wide image, ready for Facebook, Instagram or a P&C group. The wide image is also the preview when someone shares a link. |
 | 🎒 **What it means for students** | Shows what the cuts can mean in class: fewer learning support assistants, bigger classes, support that moves. Includes Majura's reported LSA numbers, what the evidence says, the government's view and questions to ask your school. |
@@ -123,7 +123,9 @@ The checks cover 4 screen sizes, accessibility (axe-core, at desktop, tablet and
    ```
 4. Record the check in [`research/VALIDATION.md`](research/VALIDATION.md).
 
-**Add a news story.** Add a row to [`data/news.csv`](data/news.csv), then run `npm run news`. It needs no other tools.
+**Add a news story.** Add a row to [`data/news.csv`](data/news.csv), set `newsChecked` in [`data/site-config.json`](data/site-config.json) to the date you checked the links, then run `npm run news`. It needs no other tools.
+
+**Update the petition count.** Change the number and date in the petition panel of `site/index.html` (`class="pet-count"`) and the S43 entry in the sources list, then run `npm run qa`.
 
 **Update the funding standard figures.** Change the two base amounts in `data/build_srs.py` (or the year levels in `data/act-2026-census-by-level.csv`), then run `python3 data/build_srs.py`.
 

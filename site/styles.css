@@ -384,6 +384,9 @@ section.alt{background:var(--stone)}
 .petition h4{font:500 18px var(--display);margin:0 0 10px}
 .petition ul{margin:0 0 14px;padding-left:18px}.petition li{margin-bottom:6px;font-size:15.5px;line-height:1.55}
 .petition .small{margin:0;color:var(--muted)}
+.pet-count{display:flex;align-items:baseline;gap:14px;max-width:440px;margin:20px 0 0;padding-top:14px;border-top:2px solid var(--ochre)}
+.pet-count b{flex:none;font:300 56px/1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.pet-count span{font-size:15px;line-height:1.45;color:var(--muted)}
 .pet-k{font:500 15.5px var(--display);color:var(--cut-text);margin:0 0 12px}
 .pet-btns{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin-top:20px}
 .act .petition h3,.act .petition h4{color:var(--ink)}
@@ -609,6 +612,7 @@ ol.sources li:target{background:#F6E7C4}
   .flow li{padding-left:56px}.flow .ico{position:absolute;left:0;top:0}
   .sum-extra ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   .petition h3{font-size:24px}
+  .pet-count b{font-size:46px}
   .picto{height:96px}
   .pic-n{font-size:48px}
   .stu-note{margin-top:40px;padding:16px;font-size:15.5px}
