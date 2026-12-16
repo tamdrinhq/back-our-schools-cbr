@@ -85,14 +85,14 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   check('map container is not role="img"', await p.evaluate(() => document.getElementById('map').getAttribute('role') !== 'img'));
 
   // 2c. The drawn map and the row of school buildings agree with the data: one dot and one building per inner north school,
-  //     filled for exactly the schools with fewer funds, which is also the number in the headline.
+  //     filled for exactly the schools with less funding, which is also the number in the headline.
   const d = await p.evaluate(() => {
     const IN = window.SCHOOLS.filter(s => s.group === 'inner-north'), cuts = IN.filter(s => s.change['vs2026ProjectedActual_$'] < 0).length;
     const n = q => document.querySelectorAll(q).length;
     return { all: IN.length, cuts, dots: n('#map .pt'), cutDots: n('#map .pt.cut'), houses: n('#houses .house'), cutHouses: n('#houses .house.cut'),
       headline: document.querySelector('h1').textContent, km: [...document.querySelectorAll('#map .ring-l')].map(t => t.textContent) };
   });
-  check('map plots every inner north school, filled where funds fall', d.dots === d.all && d.cutDots === d.cuts, JSON.stringify(d));
+  check('map plots every inner north school, filled where funding falls', d.dots === d.all && d.cutDots === d.cuts, JSON.stringify(d));
   check('school buildings match the headline', d.houses === d.all && d.cutHouses === d.cuts && d.headline.startsWith(`${d.cuts} of ${d.all} `), JSON.stringify(d));
   check('map shows distance rings', d.km.includes('2 km'), JSON.stringify(d.km));
 
@@ -126,7 +126,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   check('note: below, above and specialist schools each read correctly',
     notes['lyneham-high'].text.includes('32.1% below') && notes['turner-school'].text.includes('13.4% above') && notes['black-mountain'].text.includes('specialist school') && notes['majura-primary'].text.includes('$12,036'),
     JSON.stringify(Object.fromEntries(Object.entries(notes).map(([k, n]) => [k, n.text.slice(0, 80)]))));
-  check('note: inner north count of schools below the base amount', notes['majura-primary'].text.includes('7 of 10 schools compared are below it, including 3 of the 4 with fewer funds'), notes['majura-primary'].text);
+  check('note: inner north count of schools below the base amount', notes['majura-primary'].text.includes('7 of 10 schools compared are below it, including 3 of the 4 with less funding'), notes['majura-primary'].text);
   check('note never says students are funded below the standard', !Object.values(notes).some(n => /students (are|is) funded below/i.test(n.text)));
 
   // 2g. Sources are folded away, and following a citation opens them on that source.
@@ -257,7 +257,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   });
   const majura = emails['majura-primary'].body, gaining = emails['north-ainslie-primary'].body; // gets more, yet below the base amount
   check('email keeps the capitals in school-reported changes', majura.includes('- English language support: ') && majura.includes('LSA') && !/\blsa\b|\benglish\b/.test(majura), majura);
-  check("email for a school getting more funds says the figure is its own school's", gaining.includes("our school's 2027 budget is $") && !gaining.includes('that budget'), gaining);
+  check("email for a school getting more funding says the figure is its own school's", gaining.includes("our school's 2027 budget is $") && !gaining.includes('that budget'), gaining);
   const long = Object.entries(emails).filter(([, e]) => e.len > 2000).map(([id, e]) => `${id} ${e.len}`);
   check('every email link is short enough to open (2000 characters)', !long.length, long.join(', '));
 
@@ -292,7 +292,8 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     await q.close();
   }
 
-  // 8h. Wording: "funds", not "money", in the page's own words (news headlines are the publishers' own).
+  // 8h. Wording: "funding", not "money" or the noun "funds", in the page's own words (news headlines are the publishers' own).
+  // "funds" as a verb is fine ("the ACT funds its system"), so only the noun uses are matched.
   // textContent, not innerText, so closed panels and pop-ups are read too.
   const ownWords = () => { const c = document.body.cloneNode(true); c.querySelectorAll('script, style, .news-list a').forEach(e => e.remove()); return c.textContent; };
   const moneyIn = t => t.match(/[^.\n]*\bmoney\b[^.\n]*/gi) || [];
@@ -301,6 +302,9 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   const np = await b.newPage(); await np.goto(URL.replace('index.html', 'news.html'), { waitUntil: 'load' });
   s = moneyIn(await np.evaluate(ownWords));
   check('the news page\'s own words do not use "money"', !s.length, s.join(' | '));
+  const fundsNoun = t => t.match(/[^.\n]*\b(fewer|more|less|the|extra|new|any|no|its|their|our|share|shares|get|gets|getting|have|has|with) funds\b[^.\n]*/gi) || [];
+  s = [...fundsNoun(await p.evaluate(ownWords)), ...fundsNoun(await np.evaluate(ownWords)), ...Object.values(emails).flatMap(e => fundsNoun(e.body))];
+  check('the page, its emails and the news page say "funding", not the noun "funds"', !s.length, s.join(' | '));
 
   // 8h-2. Generated and copied files are in step with their sources.
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');

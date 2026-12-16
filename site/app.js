@@ -224,7 +224,7 @@
     if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(t.getAttribute('data-id')); if (narrow.matches) showCard(); }
   });
 
-  // ---------- The row of school buildings under the headline: one per inner north school, filled if it has fewer funds ----------
+  // ---------- The row of school buildings under the headline: one per inner north school, filled if it has less funding ----------
   // The site's mark (a school with a flag): solid with window holes, or in outline. tools/build-cards.js draws the same.
   const SOLID = '<svg viewBox="0 0 30 30"><path fill-rule="evenodd" d="M14.2 2h1.6v8.2L23 14.5V16h5.5v12h-27V16H7v-1.5l7.2-4.3zM3.8 19h3v3.5h-3zM8 19h2.7v3.5H8zM19.3 19H22v3.5h-2.7zM23.2 19h3v3.5h-3zM15.8 2.5H23v5h-7.2z"/></svg>';
   const OUTLINE = '<svg viewBox="0 0 30 30"><path d="M15 3v8M15 3.5h7V8h-7M7.5 16v-1l7.5-4.5 7.5 4.5v1M2.5 17h25v10h-25zM13 27v-5.5h4V27"/></svg>';
@@ -344,9 +344,9 @@
     $('srsAsk').textContent = srsQuestion(s);
   }
   // The short version under the school picker. The last line sets the inner north's two counts side by side:
-  // fewer funds (2027 against 2026 spending) is not the same measure as a budget below the SRS base amount.
+  // less funding (2027 against 2026 spending) is not the same measure as a budget below the SRS base amount.
   const compared = IN.filter(s => !specialist(s)), under = compared.filter(s => srs(s).pct < 0), fewer = IN.filter(s => d$(s) < 0);
-  const tally = `Inner north: ${under.length} of ${compared.length} schools compared are below it, including ${under.filter(s => d$(s) < 0).length} of the ${fewer.length} with fewer funds.`;
+  const tally = `Inner north: ${under.length} of ${compared.length} schools compared are below it, including ${under.filter(s => d$(s) < 0).length} of the ${fewer.length} with less funding.`;
   const more = `<p class="sm-links"><a href="#srs">What this means</a><a class="to-card" href="#card">See the full budget</a></p>`;
   function srsMini(s) {
     const el = $('srsMini');
@@ -491,7 +491,7 @@
     // One line per item, labels as written: lowercasing them turned "LSA" and "English" into "lsa" and "english".
     const rep = I ? `\n\nOur school community reports:\n${I.items.map(it => `- ${it.label}: ${it.detail}`).join('\n')}` : '';
     const r = srs(s);
-    // Name the budget: at a school getting more funds, the sentence before this one is about Majura.
+    // Name the budget: at a school getting more funding, the sentence before this one is about Majura.
     const std = !specialist(s) && r.pct < 0 ? `\n\nPer ${r.who}, our school's 2027 budget is ${money(r.per)}, below the national funding standard's base amount of ${money(r.perBase)}.` : '';
     const body = `Dear Members for Kurrajong,\n\nI'm a parent at ${s.name}. ${fig}${std}${rep}\n\nPlease ask the Education Minister to:\n1. tell each school community, in plain English, what the 2027 budget means for class sizes, learning support and programs;\n2. keep learning support in place for students who need it while the new model settles in;\n3. publish our school's 2027 Schooling Resource Standard figure and how much of it reaches the school.\n\n(Add a sentence about your child or school.)\n\nYours sincerely,\n(Your name, your suburb)`;
     return `mailto:${MLAS.join(',')}?subject=${encodeURIComponent('2027 budget for ' + s.name)}&body=${encodeURIComponent(body)}`;

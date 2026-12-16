@@ -28,7 +28,7 @@
 |---|---|
 | 🗺️ **Map of every school** | Shows the 11 inner north public schools by distance from the City Centre. The Gungahlin schools that feed them are a layer you can switch on. |
 | 🏫 **Your school, explained** | Pick a school to see its 2027 budget against what it expects to spend in 2026. It also shows the change per student and where the school ranks among all 92 ACT public schools. |
-| 📖 **How the funds work** | Four short steps explain where the funds come from and what changes. A bar shows where the chosen school's change comes from. |
+| 📖 **How the funding works** | Four short steps explain where funding comes from and what changes. A bar shows where the chosen school's change comes from. |
 | 📏 **The national funding standard** | For each school, its budget per student beside the Schooling Resource Standard (SRS) base amount, with what that does and doesn't show and a question to ask. A short note under the school picker gives the answer for the chosen school. |
 | 📰 **In the news** | A separate page listing news and opinion about the 2027 budgets, newest first, with a link to each publisher. |
 | 🖊️ **Petition** | Links to the Assembly e-petition (ACT residents, closes 28 January 2027). The buttons hide themselves after it closes. |

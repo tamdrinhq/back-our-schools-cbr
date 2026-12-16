@@ -11,7 +11,7 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 
 ## Ask someone
 - Government or Education Directorate: each school's 2027 SRS figure and how much of it reaches the school. If published, replace the base-amount comparison.
-- P&Cs at the other schools with fewer funds: will they publish what the change means? Add it to `site/impacts.js` (see `research/school-impacts.md`).
+- P&Cs at the other schools with less funding: will they publish what the change means? Add it to `site/impacts.js` (see `research/school-impacts.md`).
 - Majura P&C: confirm the LSA numbers (17 → 10 in 2027, 7 in 2028, S39). The Canberra Times (27 Nov) appears to report a different count. Its "two assistants for 29 classes, almost 650 students" also needs confirming, because the published enrolment is 748 (S1).
 - Schools or the Directorate: are they happy for their crests to be shown? (They are hotlinked from school websites.)
 

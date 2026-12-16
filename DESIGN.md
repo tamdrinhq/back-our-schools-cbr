@@ -35,31 +35,31 @@ Two families, clearly different jobs. Both are self-hosted from `site/fonts/` (S
 | `--line` / `--line-2` | #DADDD2 / #B7BDB0 | Hairlines and borders |
 | `--ochre` | #DDA32B | The countdown field, the current-page marker, the school-card edge. Never used for text on paper |
 | `--olive` | #465026 | The "What you can do" field |
-| `--cut` / `--cut-text` | #B24A2B / #9C3D20 | **Fewer funds**: marks and bars / figures as text |
-| `--cut-light` / `--cut-soft` | #EDA68C / #F3E3DA | Fewer funds on the ink cover / callouts and icon circles |
-| `--up` / `--up-text` | #2D6A63 / #23594F | **More funds**: bars / figures as text |
+| `--cut` / `--cut-text` | #B24A2B / #9C3D20 | **Less funding**: marks and bars / figures as text |
+| `--cut-light` / `--cut-soft` | #EDA68C / #F3E3DA | Less funding on the ink cover / callouts and icon circles |
+| `--up` / `--up-text` | #2D6A63 / #23594F | **More funding**: bars / figures as text |
 | `--up-light` | #93BDB4 | Exceptions funding in the breakdown chart |
 
-- Fewer funds is brick and more funds is eucalypt. Figures always carry a − or + sign, shapes are filled or open, and legends use words, so colour is never the only signal.
+- Less funding is brick and more funding is eucalypt. Figures always carry a − or + sign, shapes are filled or open, and legends use words, so colour is never the only signal.
 - Shape: 3px corners at most. Sections and panels open with a 3px ink rule instead of sitting in rounded boxes. No soft shadows; only pop-ups and the school list lift off the page.
 
 ## Wording (v1.3)
-- Say **funds** or **funding**, not "money".
-- Keep the tone calm: prefer "reduction", "fewer funds" and what it means for students over "cut". News headlines and the petition's own title are quoted as published.
+- Say **funding**, not "money". "Funds" as a noun is out ("less funding", not "fewer funds"); "funds" as a verb is fine ("the ACT funds its system"). `npm run qa` checks this.
+- Keep the tone calm: prefer "reduction", "less funding" and what it means for students over "cut". News headlines and the petition's own title are quoted as published.
 - Funding standard (SRS): compare a **school's budget** with the SRS **base amount**. Never write that a school's students are funded below the SRS. The ACT funds its system as a whole above it (S1, S3), and no school-by-school SRS figure has been found.
 
 ## 3. Imagery
 - **No photos of children.** No stock photos.
 - The picture types:
   1. the map, which is the hero picture (see below)
-  2. the row of school buildings on the hero cover: one for each inner north school, filled where funds fall, with a dot under the chosen school. It is the headline as a picture, so it must always agree with it
+  2. the row of school buildings on the hero cover: one for each inner north school, filled where funding falls, with a dot under the chosen school. It is the headline as a picture, so it must always agree with it
   3. custom SVG data graphics, such as the budget breakdown and the diverging bars
   4. pictograms in "What it means for students", built from one child symbol (`#kid`) on the same grid, so all three pictures share a scale. Ink highlights, brick shows what is added or lost, eucalypt shows LSAs, dashed outlines show positions that go
   5. a small set of line icons (inline SVG, 24px, 1.7px stroke, `currentColor`)
   6. school crests, shown small (22 to 36px) in a white circle in the school picker, bars and tables. They are loaded from each school's own website and cropped with CSS (`data/school-logos.json`). If a crest can't load, the school's initials show instead.
 - **Map:** drawn as SVG by `drawPlan()` in `app.js`, from each school's latitude and longitude. No library, tiles or network.
   - Distance rings every 2 km around the City Centre (every 4 km when the Gungahlin layer is on).
-  - Each school is a circle sized by its 2027 budget: filled brick for fewer funds, open with an ink edge for more, dashed for a Gungahlin feeder school.
+  - Each school is a circle sized by its 2027 budget: filled brick for less funding, open with an ink edge for more, dashed for a Gungahlin feeder school.
   - Schools very close together are nudged apart by up to 14px, so distances are near but not exact.
   - Labels are placed so they don't overlap; where there is no room, a school has no label (the picker and bars list them all).
   - On the hero each school is a button (mouse, touch and keyboard). The container is `role="region"`.
@@ -67,7 +67,7 @@ Two families, clearly different jobs. Both are self-hosted from `site/fonts/` (S
 
 **The mark** is a long school building with a flag, windows and a door. Three drawings of it, used by size:
 - **Full** (header, footer, share images, app icons): ink or paper building with an ochre flag and door. Source: the wordmark in `site/index.html`.
-- **Row** (under the headline and on the site-wide card): one solid colour with window holes for fewer funds, outline for more. Source: `SOLID` and `OUTLINE` in `site/app.js`, repeated in `tools/build-cards.js`.
+- **Row** (under the headline and on the site-wide card): one solid colour with window holes for less funding, outline for more. Source: `SOLID` and `OUTLINE` in `site/app.js`, repeated in `tools/build-cards.js`.
 - **Browser tab** (`site/icons/icon.svg`, `site/favicon.ico`): a simpler drawing on a 16px grid with two windows, on an ink tile, so it stays sharp when tiny.
 The maskable app icon is drawn smaller so a round crop doesn't cut the building.
 
@@ -116,3 +116,4 @@ Every figure is followed by a small source chip (`S1`, `S2`, `calc`). The chip l
 - **v1.2 (8 Dec):** funding per student (card fact, table column, ranked dumbbell chart); school-reported changes on the cards; one-tap email to the Kurrajong MLAs; shorter steps.
 - **v1.3 (14 Dec):** petition, funding standard section, news page, "funds" wording and a calmer tone.
 - **v1.4 (15 Dec):** planning report design: Jost, ink, stone, ochre and olive; hero cover with a row of school buildings; drawn distance map replaces the street map; school card as a spread under the hero; a funding standard note under the picker; four steps in a row instead of a scrolling story; sources folded; footer as a colophon; the mark is a school with a flag (was a house).
+- **v1.5 (17 Dec):** "funding" replaces the noun "funds" ("less funding", "more funding"); the verb stays.

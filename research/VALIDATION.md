@@ -2,6 +2,10 @@
 
 The latest full check. Earlier reports are in the change history.
 
+## 17 December 2026 (wording)
+
+No figure or source changed. The noun "funds" became "funding" on the page, the share images and the tests ("less funding in 2027", "more funding in 2027", "where funding comes from"). "Funds" as a verb stays. A new check in `npm run qa` fails if the page, its emails or the news page's own words use the noun "funds" again.
+
 ## 15 December 2026 (school note, shorter page, new footer, school icon)
 
 No figure or source changed, and no claim was re-checked against its source. New wording is derived from data already on the site: the note under the school picker (percentage, two per-student figures, and "7 of 10 compared inner north schools are below, including 3 of the 4 with fewer funds"). One sentence about how the $700 million is summed was removed. The house mark was replaced with a school with a flag, and the caption under the row now reads "Each building is an inner north school". The share images were rebuilt; only the icons on them changed.

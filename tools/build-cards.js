@@ -148,7 +148,7 @@ updateIndex();
   const IN = S.filter(s => s.group === 'inner-north'), cuts = IN.filter(s => s.change['vs2026ProjectedActual_$'] < 0);
   const total = cuts.reduce((t, s) => t + s.change['vs2026ProjectedActual_$'], 0);
   await p.setViewport({ width: 1200, height: 630 });
-  await p.setContent(html({ name: `${cuts.length} of ${IN.length} inner north public schools have fewer funds in 2027`, overview: true,
+  await p.setContent(html({ name: `${cuts.length} of ${IN.length} inner north public schools have less funding in 2027`, overview: true,
     change: { 'vs2026ProjectedActual_$': total, vs2026ProjectedActual_pct: 0, perStudent2027: 0, perStudent2026ProjActual: 0, actRankOf92_byPctCut: 0 },
     budgets: { 2026: { projActual: 0 }, 2027: { total: 0 } } }, 1200, 630), { waitUntil: 'load' });
   await p.evaluate(async t => { await document.fonts.ready; document.querySelector('.big').textContent = t;

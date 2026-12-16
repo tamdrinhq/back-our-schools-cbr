@@ -14,7 +14,7 @@
   --on-dark:#F8F8F4; --on-dark-2:#C9D3DE;
   /* Two flat accent fields */
   --ochre:#DDA32B; --olive:#465026;
-  /* Data: fewer funds is brick, more funds is eucalypt. Always paired with a − or + sign, or a filled/open shape. */
+  /* Data: less funding is brick, more funding is eucalypt. Always paired with a − or + sign, or a filled/open shape. */
   --cut:#B24A2B; --cut-text:#9C3D20; --cut-soft:#F3E3DA; --cut-light:#EDA68C;
   --up:#2D6A63; --up-text:#23594F; --up-soft:#E0EBE7; --up-light:#93BDB4;
   /* Type */
@@ -99,7 +99,7 @@ sup.src a:hover,sup.src a:focus-visible{color:var(--ink);text-decoration:underli
 .picker{display:flex;flex-direction:column;gap:8px}
 .picker-label{font:500 17px var(--display);color:var(--on-dark)}
 
-/* Eleven school buildings: the headline as a picture. Filled ones have fewer funds. */
+/* Eleven school buildings: the headline as a picture. Filled ones have less funding. */
 .houses{display:flex;gap:clamp(4px,.7vw,9px);margin:2px 0 -8px}
 .house{position:relative;flex:1;max-width:36px;padding-bottom:10px}
 .house svg{width:100%;height:auto;fill:none;stroke:var(--on-dark-2);stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
