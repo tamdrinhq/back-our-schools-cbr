@@ -40,7 +40,7 @@
     return `<span class="crest" style="--s:${size}px" aria-hidden="true"><span class="ini">${esc(initials(s.name))}</span>${img}</span>`;
   }
   // Mark crests as loaded (hides initials) or failed (removes the image). Works for crests added later too.
-  document.addEventListener('load', e => { if (e.target.matches && e.target.matches('.crest img')) e.target.parentNode.classList.add('ok'); }, true);
+  document.addEventListener('load', e => { if (e.target.matches && e.target.matches('.crest img') && e.target.parentNode) e.target.parentNode.classList.add('ok'); }, true);
   document.addEventListener('error', e => { if (e.target.matches && e.target.matches('.crest img')) e.target.remove(); }, true);
 
   // Phones and narrow screens (the same 900px breakpoint as styles.css).
@@ -260,7 +260,7 @@
   function srs(s) {
     const [pre, k6, sec] = SRS.levels[s.id], n = k6 + sec, budget = s.budgets['2027'].total;
     const base = k6 * SRS.primary + sec * SRS.secondary;
-    const who = k6 && sec ? 'K–10 student' : k6 ? 'K–6 student' : /11–12/.test(s.type) ? 'Year 11–12 student' : 'Year 7–10 student';
+    const who = k6 && sec ? 'K–10 student' : k6 ? (/P–2/.test(s.type) ? 'K–2 student' : 'K–6 student') : /11–12/.test(s.type) ? 'Year 11–12 student' : 'Year 7–10 student';
     return { pre, k6, sec, n, budget, base, who, per: budget / n, perBase: base / n, pct: (budget / base - 1) * 100 };
   }
   const gapPct = p => Math.abs(p).toFixed(1) + '%';
@@ -421,7 +421,7 @@
   }
   async function share(s) {
     // On the live site, school links go through a small share page so Facebook and others show the school's image card.
-    const base = location.href.split('#')[0].replace(/index\.html$/, '');
+    const base = location.href.split(/[?#]/)[0].replace(/index\.html$/, '');
     const url = s ? (isWeb ? base + 's/' + s.id + '.html' : base + '#' + s.id) : base;
     const text = s ? `${s.name}: ${pct(chg(s))} in its 2027 budget (${sgnMill(d$(s))}). What it means and what you can do:` :
       'See what the 2027 budgets mean for Canberra\'s inner north public schools:';
@@ -440,7 +440,7 @@
   function renderImage() {
     const s = byId[current], img = $('imgPrev'), dl = $('imgDl');
     img.src = imgPath(s); img.alt = `Image card: ${s.name}, ${pct(chg(s))} in its 2027 budget`;
-    img.width = 1080; img.height = imgShape === 'square' ? 1080 : 567;
+    img.width = imgShape === 'square' ? 1080 : 1200; img.height = imgShape === 'square' ? 1080 : 630;
     dl.href = imgPath(s); dl.setAttribute('download', `${s.id}-2027-budget-${imgShape}.png`);
     document.querySelectorAll('#imgDlg .seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.shape === imgShape)));
     $('imgDlg').classList.toggle('wide', imgShape === 'wide');
@@ -462,8 +462,10 @@
   if ($('imgShare')) $('imgShare').onclick = async () => {
     const s = byId[current];
     try {
-      const blob = await (await fetch(imgPath(s))).blob();
-      const file = new File([blob], `${s.id}-2027-budget.png`, { type: 'image/png' });
+      const res = await fetch(imgPath(s));
+      if (!res.ok) throw new Error('image fetch failed');
+      const blob = await res.blob();
+      const file = new File([blob], `${s.id}-2027-budget-${imgShape}.png`, { type: 'image/png' });
       if (!navigator.canShare({ files: [file] })) throw new Error('no file share');
       await navigator.share({ files: [file], title: 'Back Our Schools CBR', text: `${s.name}: ${pct(chg(s))} in its 2027 budget.` });
     } catch (err) { if (!err || err.name !== 'AbortError') toast('Sharing isn\'t available here. Use Download image instead.'); }

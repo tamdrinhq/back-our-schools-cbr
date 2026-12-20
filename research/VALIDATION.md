@@ -2,6 +2,59 @@
 
 The latest full check. Earlier reports are in the change history.
 
+## 21 December 2026 (code and documentation audit)
+
+### Bugs and defects found and fixed
+- **Mobile/tablet per-student axis misaligned (`site/styles.css`):** below `900px`, `.per-axis .ax` spanned three grid columns while `.prow .ptrack` sat in column 2, stretching the scale more than double the track width. Fixed grid areas to align exactly across `360px`, `390px`, `768px` and `1280px` (`0px` drift), and hid the middle tick label below `600px` so `$0` and `$24,000` never collide.
+- **Print layout hidden card & white-on-white text (`site/styles.css`):** `@media print` hid the picker wrapper (which holds `#card` on narrow screens) and left light text on stripped dark backgrounds (`.sum-base`, `.srs-mini`, buttons). Updated `@media print` to keep `#card` visible, hide UI-only controls, and switch `.sum-base` to dark ink text with a border. Verified `0` light-on-white visible elements at `1200px` and `700px`.
+- **O'Connor Cooperative School year range (`data/build_data.py`, `data/inner-north-schools.json`, `data/inner-north-schools.geojson`, `site/data.js`, `site/app.js`):** mislabelled `"Primary (K–6)"` instead of `"Early childhood (P–2)"`. Corrected across all data files and updated `site/app.js` to display `K–2 student` in the SRS comparison.
+- **Client-side edge cases (`site/app.js`):** guarded `e.target.parentNode` in the crest `load` listener, stripped `?query` strings (`?fbclid=`, `?utm_*`) when building share URLs, set exact intrinsic dimensions for wide cards (`1200×630` instead of `1080×567`), and checked `res.ok` plus included `-${imgShape}` in the shared PNG filename in `imgShare`.
+- **Node & Python build/QA scripts:**
+  - `tools/csv.js`: normalized UTF-8 BOM and CRLF/CR line endings.
+  - `tools/build-cards.js`: fixed error message (`npm run cards --`) and synced `#footRepoLink` alongside `#repoLink`.
+  - `tools/build-news.js`: guarded `cut()` against missing markers, escaped `config.newsChecked`, added canonical/OG/Twitter tags and font preloads, and sourced the GitHub Issues URL from `config.repoUrl`.
+  - `tools/qa.js`: expanded year regex to `20(2[3-8])`, fixed hardcoded `2026` in the petition date check (`202[67]`) so checks won't fail on 1 Jan 2027, and added regression checks for `#footRepoLink`, `rel="noopener"` on all external links, `news.html` repo links, and per-student axis alignment at `1440px` and `390px`.
+  - `data/build_data.py` & `data/add_per_student_rank.py`: switched to `with open(..., encoding='utf-8')` context managers (prevents Windows `cp1252` corruption of en-dashes) and fixed `add_per_student_rank.py` to refresh existing CSV rank values on re-runs instead of skipping when the column already exists.
+- **HTML & documentation:**
+  - `site/index.html`: updated `licence-note` to include census data (`S1, S2, S42`), added `rel="noopener"` to all 28 source links, and added `id="footRepoLink"` on the footer GitHub link.
+  - `data/site-config.json`, `README.md`, `DESIGN.md`, `data/METHODOLOGY.md`, `research/SOURCES.md`, `TODO.md`, and `research/school-impacts.md`: removed stale `NODE_PATH` instructions, documented `impacts.js` / `site/data/` / `S42` census credit / countdown `"passed N signatures"` update, added `v1.7` changelog entry, clarified O'Connor Cooperative (P–2) and Majura's ~650 K–6 mainstream cohort vs 748 total enrolment, added historical update notes on 8 Dec entries in `SOURCES.md`, and recorded Macquarie Primary (3 support assistants, CT 12 Dec) outside the site's area.
+
+### Verification
+- `node tools/build-news.js`: wrote `site/news.html` with `53` stories.
+- `node tools/qa.js`: **All checks passed** (exit code `0`), including all new regression checks.
+- Targeted Puppeteer check: `tools/csv.js` CRLF+BOM parsing passed; per-student axis aligned with `0px` drift at `360/390/768/1280px`; print mode at `1200px` and `700px` showed `#card` (`560px`/`696px` tall) with `0` light-on-white elements; `#oconnor-cooperative` displayed `Early childhood (P–2)` and `K–2 student`.
+
+## 20 December 2026 (deep citation audit, petition count and news)
+
+### Checked against live pages
+- **S43 (petition):** read in the built-in browser. **1,177 signatures** (up from 882 on 17 December), posted 14/12/2026, closes 28/1/2027, sponsor Elizabeth Lee, ACT residents; the four requests match the site.
+- **S1 (projected 2027 budgets):** `Last updated: 7 December 2026`. Still 93 rows (92 schools with figures totaling `$699,553,315`, plus Whitlam as N/A/TBC); `$8 million` exceptions fund with `$7,000,660` allocated across 13 schools. Spot-checked Majura Primary, Ainslie Primary, Turner School, Campbell High and Black Mountain School — every column matches. Confirmed that `$25m`/`$25.5m`, `$7m` ATSI, and `$11.2m` specialist school figures do **not** appear on S1 (they appear in S14).
+- **S2 (past school budgets):** `Last updated: 26 November 2026`. Unchanged; 92 schools' 2026 projected actual total is `$695,917,247` and 2026 total budget is `$721,667,267`.
+- **S41 (funding standard):** `Last modified 14 December 2026`. Base amounts `$14,973` (primary) and `$18,816` (secondary), disability loading range `$6,209`–`$46,716`, six loadings, size thresholds ≤300 primary / ≤700 secondary, and 3.5% indexation still an estimate (final expected August 2027).
+- **Other official and reference citations:** verified HTTP 200 for `S3`, `S42`, `S20`, `S25`–`S28`, `S30`, `S33`, `S34` (all five Kurrajong MLAs and email addresses match), `S40`, `S44`, `S11`–`S15`, `S17`, `S23`, `S32`, and `S45`. `S39` (Majura P&C 2027 budget guide) was located publicly via Majura P&C's linktree (`lnk.bio/MajuraPandC`) and matches all 6 Majura items; key staffing figures (17 → 10 → 7 LSAs, Kitchen Garden) are corroborated by Region Canberra's 12 December article.
+- **News links:** verified HTTP 200 for all 16 newly added stories, the replaced 17 November `cmtedd.act.gov.au` release, and 14 previously unchecked older stories across Canberra Daily, CityNews and Region Canberra. **53 stories** now in `data/news.csv` / `site/news.html`.
+
+### Faults found and fixed
+1. **Broken citation `S19` (Wisevoter):** returned HTTP 410 Gone ("Story removed"). Replaced with Region Canberra's 4 December 2026 report (*From 43 schools to 13: ACT Government ordered to reveal how school funding decisions were made*) in `site/index.html` and `research/SOURCES.md`, and removed Wisevoter from `data/news.csv`.
+2. **Broken citation `S38` (archived SRA factsheet PDF):** returned HTTP 404. Replaced with the ACT Government's live *Students with disability* (Adjustments-Based Resourcing Model) page (`last updated 11 Dec 2026`) for disability funding, and added `S45` (official 26 November 2026 media release, *ACT public schools budget update*) for the March/April 2027 final budget publication timeline.
+3. **Misattributed / rounded `$25 million` disability figure:** did not appear on `S1`. Updated in `site/index.html` to `$25.5 million` allocated for 2027 and cited to `S14` (Region Canberra, 17 Nov 2026), where it is reported verbatim; cleaned up `S1` and `S14` descriptions in `research/SOURCES.md`.
+4. **Mirage News aggregator reprint (17 Nov):** replaced in `data/news.csv` with the primary official ACT Government statement on `cmtedd.act.gov.au` (`ACT public schools statement`).
+5. **Headlines & dates for `S17` and `S23`:** updated in `site/index.html` and `research/SOURCES.md` with the verified visible H1 titles and `24 Sep 2026` dates.
+6. **Petition count & countdown:** updated from `882` (17 December) to **`1,177`** (20 December) and countdown floor from `800` to `1,100`.
+7. **Small documentation clarifications:** updated `#M` to show the teacher growth calculation `(4,009 − 3,968) ÷ 3,968 = +1% (S3)`, clarified `data/METHODOLOGY.md` (`17 of the 22 compared schools` / `7 of 10 compared in the inner north`, March/April 2027 final budgets citing `S45`), and updated `TODO.md`.
+
+### Mathematical verification
+Verified programmatically across `data/act-2027-all-schools.csv`, `data/inner-north-schools.json`, and `data/act-2026-census-by-level.csv`:
+- All 92 ACT schools in the 2027 table sum to **`$699,553,315`**; top 4 per student are specialist schools (Black Mountain #1 at `$97,781`); bottom 3 are Majura (#90, `$10,636`), Narrabundah College (#91, `$10,623`), Garran Primary (#92, `$10,510`).
+- All 23 schools on the site: 2023–2027 component sums match totals; all change dollars, percentages, per-student figures, and 2026 vs 2027 enrolment checks pass with **zero mismatches**.
+- Inner north KPIs: 4 of 11 cut totaling **`−$2,120,290`** (`−$2.12m`); Majura #1 cut (`−13.40%` / `−$1,230,524`); 3 of 15 largest ACT reductions (Majura #1, Ainslie #9, Turner #15).
+- SRS comparison: all 23 K–12 census rows match S1 enrolments; 7 of 10 compared inner north schools below base (including 3 of 4 with less funding); 17 of 22 compared overall below base (Black Mountain specialist school excluded).
+- `data/inner-north-school-budgets.csv` matches `site/data/inner-north-school-budgets.csv`.
+
+### Automated checks
+- `node tools/build-news.js`: wrote `site/news.html` with **53 stories** and footer `Links checked 20 December 2026.`
+- `node tools/qa.js`: **All checks passed** (exit code 0), including 118 citation links pointing to listed sources, every figure cited, every listed source cited, petition date/source/floor checks, zero `"money"` or noun `"funds"` violations, `news.html` matching `data/news.csv`, zero sideways scrolling at 360/390/768/1440px (including `1,177` in `.pet-count`), and zero axe-core accessibility violations across `index.html` and `news.html`.
+
 ## 17 December 2026 (petition count and news)
 
 ### Checked against live pages

@@ -25,7 +25,11 @@ if (new Set(rows.map(r => r.url)).size !== rows.length) fail('The same link is l
 rows.sort((a, b) => b.date.localeCompare(a.date)); // newest first; same day keeps the file's order
 
 const index = read('site/index.html');
-const cut = (a, b) => index.slice(index.indexOf(a), index.indexOf(b) + b.length);
+const cut = (a, b) => {
+  const i = index.indexOf(a), j = index.indexOf(b);
+  if (i < 0 || j < 0) fail(`Missing marker in site/index.html: ${i < 0 ? a : b}`);
+  return index.slice(i, j + b.length);
+};
 // Header: section links point back to the main page; "News" and its tab are marked as the current page.
 const head = cut('<header class="site-head">', '</header>')
   .replace(/href="#(?!top)/g, 'href="index.html#').replace('href="#top" aria-label', 'href="index.html" aria-label')
@@ -34,7 +38,7 @@ const head = cut('<header class="site-head">', '</header>')
     '<a href="index.html">School budgets</a><a href="news.html" aria-current="page">In the news</a>');
 const foot = cut('<footer class="site-foot">', '</footer>')
   .replace(/href="#(?!top)/g, 'href="index.html#').replace('href="#top"', 'href="index.html"')
-  .replace(/<p class="checked">[^<]*<\/p>/, `<p class="checked">Links checked ${config.newsChecked}.</p>`);
+  .replace(/<p class="checked">[^<]*<\/p>/, `<p class="checked">Links checked ${esc(config.newsChecked)}.</p>`);
 
 const months = [];
 for (const r of rows) {
@@ -59,11 +63,23 @@ const page = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>In the news | Back Our Schools CBR</title>
 <meta name="description" content="News and opinion about the 2027 ACT public school budgets, newest first, with links to each publisher.">
+<meta property="og:title" content="In the news | ${esc(config.siteName)}">
+<meta property="og:description" content="News and opinion about the 2027 ACT public school budgets, newest first, with links to each publisher.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(config.siteName)}">
+<meta property="og:url" content="${esc(config.siteUrl)}news.html">
+<meta property="og:image" content="${esc(config.siteUrl)}cards/overview-wide.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${esc(config.siteUrl)}cards/overview-wide.png">
+<link rel="canonical" href="${esc(config.siteUrl)}news.html">
 <meta name="theme-color" content="#15304B">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="fonts/jost-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/atkinson-hyperlegible-next-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body id="top">
@@ -76,7 +92,7 @@ ${head}
   <div class="wrap">
     <h1>In the news</h1>
     <p class="lead">Coverage of the 2027 ACT public school budgets, newest first.</p>
-    <p class="small news-note">Headlines are the publishers' own words. We include opinion from different sides, and a link isn't an endorsement. Figures in a story may differ from ours because they can compare different years; our figures and their sources are on the <a href="index.html#sources">main page</a>. Missed a story? <a href="https://github.com/tamdrinhq/back-our-schools-cbr/issues" rel="noopener">Tell us</a>.</p>
+    <p class="small news-note">Headlines are the publishers' own words. We include opinion from different sides, and a link isn't an endorsement. Figures in a story may differ from ours because they can compare different years; our figures and their sources are on the <a href="index.html#sources">main page</a>. Missed a story? <a href="${esc(config.repoUrl)}/issues" rel="noopener">Tell us</a>.</p>
 ${body}
   </div>
 </main>

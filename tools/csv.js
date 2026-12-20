@@ -1,6 +1,7 @@
 // Minimal CSV reader: commas, quoted fields, doubled quotes. Returns one object per row, keyed by the header.
 // Shared by build-news.js (which writes the news page) and qa.js (which checks the page against the same file).
 module.exports = function csv(text) {
+  text = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   const rows = [[]]; let cell = '', q = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];

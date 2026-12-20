@@ -13,7 +13,7 @@ function findBrowser(arg) {
     : process.platform === 'darwin' ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge']
     : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge'];
   const hit = cands.find(p => { try { return require('fs').existsSync(p); } catch (e) { return false; } });
-  if (!hit) { console.error('Could not find Chrome or Edge. Pass its path, for example: npm run qa -- "C:\\path\\to\\chrome.exe"'); process.exit(1); }
+  if (!hit) { console.error('Could not find Chrome or Edge. Pass its path, for example: npm run cards -- "C:\\path\\to\\chrome.exe"'); process.exit(1); }
   return hit;
 }
 
@@ -124,7 +124,9 @@ function updateIndex() {
 <!-- site-meta:end -->`;
   const re = /<!-- site-meta:start[\s\S]*?<!-- site-meta:end -->/;
   if (!re.test(h)) throw new Error('index.html is missing the site-meta markers');
-  h = h.replace(re, meta).replace(/(<a id="repoLink" href=")[^"]*/, '$1' + esc(cfg.repoUrl));
+  h = h.replace(re, meta)
+    .replace(/(<a id="repoLink" href=")[^"]*/, '$1' + esc(cfg.repoUrl))
+    .replace(/(<a id="footRepoLink" href=")[^"]*/, '$1' + esc(cfg.repoUrl));
   fs.writeFileSync(file, h);
 }
 if (!/^https:\/\/.+\/$/.test(cfg.siteUrl)) throw new Error('siteUrl in data/site-config.json must start with https:// and end with /');

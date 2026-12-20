@@ -17,7 +17,7 @@ meta = { # id, name, type, years, suburb, lat, lon, osm, act_rank (of 92 by % ch
  "lyneham":("lyneham-primary","Lyneham Primary School","Primary (P–6)","Lyneham",-35.2515840,149.1260377,"relation/13931980",56),
  "lyneham high":("lyneham-high","Lyneham High School","High (7–10)","Lyneham",-35.2521400,149.1295787,"way/20211272",43),
  "turner":("turner-school","Turner School","Primary (P–6)","Turner",-35.2646881,149.1259577,"way/19853797",15),
- "o'connor cooperative":("oconnor-cooperative","O'Connor Cooperative School","Primary (K–6)","O'Connor",-35.2610554,149.1201815,"way/695887698",47),
+ "o'connor cooperative":("oconnor-cooperative","O'Connor Cooperative School","Early childhood (P–2)","O'Connor",-35.2610554,149.1201815,"way/695887698",47),
  "dickson college":("dickson-college","Dickson College","College (11–12)","Dickson",-35.2488795,149.1532008,"way/57922282",45),
  "black mountain":("black-mountain","Black Mountain School","Specialist (7–12)","O'Connor",-35.2648595,149.1130609,"way/51372028",83)}
 
@@ -62,14 +62,16 @@ for k,m in list(meta.items())+list(fmeta.items()):
     schools.append(d)
 schools.sort(key=lambda s:s["change"]["vs2026ProjectedActual_pct"])
 src={"budgets2027":"S1","budgetsPast":"S2","locations":"S20"}
-json.dump({"generated":"2026-12-07","captured":"7 Dec 2026, 03:30 AEDT-ish (S1 page is updated without notice)","feederDefinition":"Gungahlin public schools whose suburbs are in the shared Dickson College / Gungahlin College priority enrolment area, plus Shirley Smith High (shared high-school PEA with Watson and Downer). Source S27.","sources":src,"notes":"See data/METHODOLOGY.md","schools":schools},open(f"{out}/data/inner-north-schools.json","w"),indent=1,ensure_ascii=False)
-with open(f"{out}/data/inner-north-school-budgets.csv","w",newline="") as f:
+with open(f"{out}/data/inner-north-schools.json","w",encoding="utf-8") as f:
+    json.dump({"generated":"2026-12-07","captured":"7 Dec 2026, 03:30 AEDT-ish (S1 page is updated without notice)","feederDefinition":"Gungahlin public schools whose suburbs are in the shared Dickson College / Gungahlin College priority enrolment area, plus Shirley Smith High (shared high-school PEA with Watson and Downer). Source S27.","sources":src,"notes":"See data/METHODOLOGY.md","schools":schools},f,indent=1,ensure_ascii=False)
+with open(f"{out}/data/inner-north-school-budgets.csv","w",newline="",encoding="utf-8") as f:
     w=csv.writer(f); w.writerow(["group","school","year","enrolments","total_budget","base_allocation","ses_equity","one_off_adjustment_2026","projected_actual_expenditure_2026","exceptions_2027","status","source"])
     for s in schools:
         for y,v in s["budgets"].items():
             w.writerow([s["group"],s["name"],y,v.get("enrol"),v.get("total"),v.get("base"),v.get("equity"),v.get("oneOff",""),v.get("projActual",""),v.get("exceptions",""),"projected" if y=="2027" else "published","S1" if y=="2027" else "S2"])
 gj={"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[s["lon"],s["lat"]]},"properties":{"id":s["id"],"group":s["group"],"name":s["name"],"type":s["type"],"suburb":s["suburb"],"osm":s["osm"],"pct_change_2027_vs_2026_projected_actual":s["change"]["vs2026ProjectedActual_pct"],"change_$":s["change"]["vs2026ProjectedActual_$"]}} for s in schools]}
-json.dump(gj,open(f"{out}/data/inner-north-schools.geojson","w"),indent=1,ensure_ascii=False)
+with open(f"{out}/data/inner-north-schools.geojson","w",encoding="utf-8") as f:
+    json.dump(gj,f,indent=1,ensure_ascii=False)
 for s in schools:
     if s["group"]!="inner-north": continue
     c=s["change"]; print(f'{s["name"]:30} {c["vs2026ProjectedActual_$"]:>11,} {c["vs2026ProjectedActual_pct"]:>7}%  vsBudget {c["vs2026Budget_pct"]:>7}%  vs2025 {c["vs2025Budget_pct"]:>6}%  oneOff {c["oneOff2026_$"]:>10,}  $/st {c["perStudent2026ProjActual"]}->{c["perStudent2027"]}')

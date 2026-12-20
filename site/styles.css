@@ -550,7 +550,7 @@ ol.sources li:target{background:#F6E7C4}
 
   .pics{grid-template-columns:minmax(0,1fr);gap:40px}
   .prow,.per-axis{grid-template-columns:24px minmax(0,1fr) 76px 66px;grid-template-areas:"rk nm nm nm" ". tr v d";row-gap:4px;column-gap:10px}
-  .per-axis{grid-template-areas:". nm v d" ". tr tr tr"}
+  .per-axis{grid-template-areas:". nm nm nm" ". tr v d"}
   .per-axis>span:first-child{display:none}
   .prow .prk,.per-axis>span:first-child{grid-area:rk}.prow .nm,.per-axis>span:nth-child(2){grid-area:nm}.ptrack,.per-axis .ax{grid-area:tr}.pv,.per-axis>span:nth-child(4){grid-area:v}.pd,.per-axis>span:nth-child(5){grid-area:d}
   .pic{gap:18px}
@@ -604,6 +604,7 @@ ol.sources li:target{background:#F6E7C4}
   .bar .nm{grid-area:nm}.bar .track{grid-area:tr;height:12px}.bar .v{grid-area:v}.bar .rk{display:none}
   .bar .track::before{top:-4px;bottom:-4px}
   .bars-axis{grid-template-columns:minmax(0,1fr) 58px}.bars-axis>span:first-child,.bars-axis .rk{display:none}
+  .per-axis .ax span:nth-child(2){display:none}
 
   .petition{padding:24px 18px;margin-bottom:36px}
   .srs-big b{font-size:64px}
@@ -649,8 +650,10 @@ ol.sources li:target{background:#F6E7C4}
 }
 
 @media print{
-  .site-head,.mapwrap,.act,.picker,.stu-more summary,.houses,.houses-key{display:none}
-  /* Browsers don't print background colours, so the cover's light text turns to ink. */
-  .hero-copy,.hero-copy::before{background:none}
-  .hero-copy>h1,.hero-copy>h1 sup.src a{color:var(--ink)}
+  .site-head,.mapwrap,.act,.picker-label,.combo,.srs-mini,.stu-more summary,.houses,.houses-key,.c-tools,.cd-acts,.view-switch,#copySrs,.table-bar .link-btn,.toast{display:none}
+  .card-band{display:block;padding-top:24px}
+  /* Browsers don't print background colours, so light text on dark fields turns to ink. */
+  .hero-copy,.hero-copy::before,.sum-base{background:none}
+  .sum-base{border:1px solid var(--ink);color:var(--ink)}
+  .hero-copy>h1,.hero-copy>h1 sup.src a,.sum-base b,.sum-base sup.src a{color:var(--ink)}
 }

@@ -142,7 +142,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     const missing = [...new Set(ids)].filter(i => !document.getElementById(i));
     const uncited = [...document.querySelectorAll('main p, main li, main .kpi, main h1, main dd')]
       .filter(el => !el.closest('#sources,.timeline time,#numbers,.combo-list,.motion'))
-      .filter(el => /\$\d|\d%|\d{2,}|\bbillion\b/.test(el.textContent.replace(/20(2[3-7])|\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*/g, '')))
+      .filter(el => /\$\d|\d%|\d{2,}|\bbillion\b/.test(el.textContent.replace(/20(2[3-8])|\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*/g, '')))
       .filter(el => !el.querySelector('sup.src'))
       .map(el => el.textContent.trim().slice(0, 70));
     const unused = [...document.querySelectorAll('#sources li[id]')].map(li => li.id)
@@ -205,10 +205,13 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   s = await p.evaluate(() => ({
     ogUrl: document.querySelector('meta[property="og:url"]').content, ogImg: document.querySelector('meta[property="og:image"]').content,
     tw: document.querySelector('meta[name="twitter:image"]').content, repo: document.getElementById('repoLink').href,
+    footRepo: document.getElementById('footRepoLink').href,
+    noNoopener: [...document.querySelectorAll('a[href^="https://"]')].filter(a => !/\bnoopener\b/.test(a.rel || '')).map(a => a.href),
     icons: [...document.querySelectorAll('link[rel~=icon],link[rel=apple-touch-icon],link[rel=manifest]')].map(l => l.getAttribute('href')),
   }));
   check('social-preview tags use the site address from data/site-config.json', s.ogUrl === cfg.siteUrl && s.ogImg === cfg.siteUrl + 'cards/overview-wide.png' && s.tw === s.ogImg, JSON.stringify(s));
-  check('repository link matches data/site-config.json', s.repo === cfg.repoUrl, s.repo);
+  check('repository links match data/site-config.json', s.repo === cfg.repoUrl && s.footRepo === cfg.repoUrl, JSON.stringify([s.repo, s.footRepo]));
+  check('all external links on the main page use rel="noopener"', !s.noNoopener.length, s.noNoopener.slice(0, 5).join(', '));
   const missingIcons = s.icons.filter(h => !fs.existsSync(path.join(ROOT, 'site', h)));
   check(`icon files exist (${s.icons.length})`, s.icons.length >= 4 && !missingIcons.length, missingIcons.join(', '));
   const share = fs.readFileSync(path.join(ROOT, 'site/s/majura-primary.html'), 'utf8');
@@ -229,9 +232,18 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
 
   // 8c. Funding per student: all 23 schools, in ACT-wide rank order (out of 92); Majura is 90th. The switch shows and hides the two views.
   await p.click('.view-switch button[data-view=per]'); await wait(200);
-  s = await p.evaluate(() => ({ shown: !document.getElementById('viewPer').hidden && document.getElementById('viewChange').hidden,
-    ranks: [...document.querySelectorAll('#perList .prow .prk')].map(e => +e.textContent.replace(/\D/g, '')) }));
+  s = await p.evaluate(() => {
+    const ax = document.querySelector('#perList .per-axis .ax').getBoundingClientRect();
+    const tr = document.querySelector('#perList .prow:not(:first-of-type) .ptrack').getBoundingClientRect();
+    return {
+      shown: !document.getElementById('viewPer').hidden && document.getElementById('viewChange').hidden,
+      ranks: [...document.querySelectorAll('#perList .prow .prk')].map(e => +e.textContent.replace(/\D/g, '')),
+      aligned: Math.abs(ax.left - tr.left) <= 2 && Math.abs(ax.right - tr.right) <= 2,
+      axTr: [Math.round(ax.left), Math.round(ax.right), Math.round(tr.left), Math.round(tr.right)],
+    };
+  });
   check('per-student view lists all 23 schools in ACT rank order, Majura 90th of 92', s.shown && s.ranks.length === 23 && s.ranks.every((r, i) => r >= 1 && r <= 92 && (!i || r > s.ranks[i - 1])) && s.ranks[22] === 90, JSON.stringify(s));
+  check('1440px: per-student axis aligns with the dumbbell tracks', s.aligned, JSON.stringify(s.axTr));
   await p.click('.view-switch button[data-view=change]'); await wait(200);
 
   // 8d. School-reported changes: Majura shows its six sourced items; a cut school with no public reports says so.
@@ -284,7 +296,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   s = await p.evaluate(() => { const n = document.querySelector('.pet-count'), small = document.querySelector('.petition .small');
     const count = n ? Number(n.querySelector('b').textContent.replace(/,/g, '')) : 0;
     const claims = [...document.body.textContent.matchAll(/passed ([\d,]+) signatures/g)].map(m => Number(m[1].replace(/,/g, '')));
-    return { count, dated: !!n && /\b\d{1,2} \w+ 2026/.test(n.textContent), cited: !!n && !!n.querySelector('a[href="#S43"]'),
+    return { count, dated: !!n && /\b\d{1,2} \w+ 202[67]/.test(n.textContent), cited: !!n && !!n.querySelector('a[href="#S43"]'),
       says500: !!small && /passed 500 signatures/.test(small.textContent), claims }; });
   check('the petition count has a date and a source, and no "passed N signatures" claim exceeds it',
     s.count > 0 && s.dated && s.cited && (s.count >= 500) === s.says500 && s.claims.length >= 2 && s.claims.every(c => c <= s.count), JSON.stringify(s));
@@ -318,7 +330,12 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   // 8h-2. Generated and copied files are in step with their sources.
   const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
   const listed = await np.evaluate(() => [...document.querySelectorAll('.news-list li')].map(li => [li.querySelector('time').getAttribute('datetime'), li.querySelector('a').textContent, li.querySelector('a').getAttribute('href')].join(' | ')));
+  const newsRepos = await np.evaluate(() => ({
+    issues: document.querySelector('.news-note a[href$="/issues"]').href,
+    footRepo: document.getElementById('footRepoLink').href,
+  }));
   await np.close();
+  check('news.html issues and footer repo links match data/site-config.json', newsRepos.issues === cfg.repoUrl + '/issues' && newsRepos.footRepo === cfg.repoUrl, JSON.stringify(newsRepos));
   const stories = csv(read('data/news.csv')).sort((x, y) => y.date.localeCompare(x.date)).map(r => [r.date, r.title, r.url].join(' | '));
   const stale = stories.filter((x, i) => listed[i] !== x);
   check('news.html matches data/news.csv (if not, run: npm run news)', listed.length === stories.length && !stale.length, stale.slice(0, 3).join(' ;; '));
@@ -343,6 +360,20 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     check(`news ${w}px: no sideways scrolling or script errors`, n.overflow <= 0 && !qe.length, n.overflow + 'px ' + qe.join(' | '));
     check(`news ${w}px: the News ${w > 1040 ? 'link' : 'tab'} is marked as the current page`, n.tab.length === 1 && n.tab[0] === 'news.html', JSON.stringify(n.tab));
     const nv = await axe(q); check(`news ${w}px: accessibility scan: 0 violations`, !nv.length, nv.join(', '));
+    await q.close();
+  }
+  {
+    const q = await b.newPage(); await q.setViewport({ width: 390, height: 844 });
+    await q.goto(URL, { waitUntil: 'load' }); await wait(600);
+    await q.click('.view-switch button[data-view=per]'); await wait(200);
+    const axCheck = await q.evaluate(() => {
+      const ax = document.querySelector('#perList .per-axis .ax').getBoundingClientRect();
+      const tr = document.querySelector('#perList .prow:not(:first-of-type) .ptrack').getBoundingClientRect();
+      const ticks = [...document.querySelectorAll('#perList .per-axis .ax span')].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect());
+      const overlap = ticks.some((a, i) => ticks.slice(i + 1).some(b => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1));
+      return { aligned: Math.abs(ax.left - tr.left) <= 2 && Math.abs(ax.right - tr.right) <= 2, overlap, ticks: ticks.length, axTr: [Math.round(ax.left), Math.round(ax.right), Math.round(tr.left), Math.round(tr.right)] };
+    });
+    check('390px: per-student axis aligns with tracks and ticks do not overlap', axCheck.aligned && !axCheck.overlap, JSON.stringify(axCheck));
     await q.close();
   }
 
