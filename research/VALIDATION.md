@@ -25,6 +25,11 @@ Prompted by feedback that the pages were dense, wordy and hard for non-technical
 - `npm run qa`: 153 checks passed (petition and funding-page checks adjusted for the new wording and the per-chapter source lines; the check that every listed source is cited caught S28 after trimming, and it is cited again on the "presented to the Assembly" step).
 - Screenshots reviewed at 390px, 768px and 1280px for the main, funding and news pages; no sideways scrolling, headers fit on one line (or two rows of tabs below 1041px).
 
+### Visit counting (added later the same day)
+- Cloudflare Web Analytics snippet (token supplied by the maintainer) on the main, funding and news pages; share pages redirect at once and don't carry it. A footer line says visits are counted without cookies.
+- `npm run qa` now also checks: the snippet appears once on each page with one shared token and the footer note; the site itself sets no cookies and writes no local or session storage; and every page the test run opens drops requests to the counter, so tests don't add visits. 155 checks passed.
+- Not verified here: that data reaches the Cloudflare dashboard. The cloud workspace can't reach the counter, so check the dashboard after the site is pushed, and confirm Cloudflare accepts the `tamdrinhq.github.io` hostname for the site.
+
 ### Not done
 - The petition and actions band is still the heaviest block on the main page (about 370 words). Moving the petition to its own page is an option if it stays dense.
 - The Canberra Times links still can't be read by the tools used here; open a few by hand.

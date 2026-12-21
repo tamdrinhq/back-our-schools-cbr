@@ -17,6 +17,7 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 - Schools or the Directorate: are they happy for their crests to be shown? (They are hotlinked from school websites.)
 
 ## Check by hand
+- After the next push: open the Cloudflare Web Analytics dashboard and confirm page views arrive for `tamdrinhq.github.io`. Your own visits count too; Cloudflare lets you exclude them in the site's settings.
 - Canberra Times and ABC News: checked through 21 December 2026. The Canberra Times links can't be read by the tools used, so open a few by hand. Re-check after the 15 January 2027 modelling documents are released and add any new stories to `data/news.csv`.
 - The Canberra Times article on Majura's learning support assistants is paywalled and hasn't been read: https://www.canberratimes.com.au/story/9398660/majura-primary-school-budget-cuts-hit-learning-support-staff/
 - Majura's figure on My School (ACARA), which counts funding differently, before quoting the SRS comparison to media.

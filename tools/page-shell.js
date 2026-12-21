@@ -23,6 +23,8 @@ function header(current) {
   if (!re.test(h)) fail('Header has no link to ' + file);
   return h.replace(re, `<a href="${file}" aria-current="page">`);
 }
+// The visit counter is copied from site/index.html too, so there is one snippet to change.
+const beacon = () => cut('<!-- Cloudflare Web Analytics -->', '<!-- End Cloudflare Web Analytics -->');
 const footer = checked => cut('<footer class="site-foot">', '</footer>')
   .replace(/href="#(?!top)/g, 'href="index.html#').replace('href="#top"', 'href="index.html"')
   .replace(/<p class="checked">[^<]*<\/p>/, m => checked ? `<p class="checked">${esc(checked)}</p>` : m);
@@ -68,6 +70,7 @@ ${header(current)}
 ${main}
 
 ${footer(checked)}${scripts}
+${beacon()}
 </body>
 </html>
 `;

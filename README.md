@@ -166,6 +166,7 @@ TODO.md               open items and parked content
 - **Plain English.** If a parent can't follow it in a minute, we rewrite it.
 - **Accessible.** It works with a keyboard, on a phone and with a screen reader, and the accessibility scan finds no violations.
 - **Independent and non-partisan.** Open data, open source.
+- **No tracking of people.** The site sets no cookies and stores nothing in your browser. Visits are counted with Cloudflare Web Analytics, which uses no cookies or local storage and doesn't follow individual visitors (the snippet is in `site/index.html`, and the generated pages copy it). We don't record which school anyone picks or which buttons they press. `npm run qa` checks the snippet is on every page and that test runs don't send visits to it.
 
 ## Credits and licence
 

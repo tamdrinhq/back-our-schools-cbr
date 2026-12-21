@@ -44,6 +44,10 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
 
 (async () => {
   const b = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', '--allow-file-access-from-files'] });
+  // Test runs must not send page views to the real visit counter: every page opened here drops requests to it.
+  const openPage = b.newPage.bind(b);
+  b.newPage = async () => { const pg = await openPage(); await pg.setRequestInterception(true);
+    pg.on('request', r => (/cloudflareinsights\.com/.test(r.url()) ? r.abort() : r.continue())); return pg; };
 
   // 1. Every screen size: no script errors, no sideways scrolling, headline and picker above the fold.
   for (const [w, h] of [[1440, 900], [768, 1024], [390, 844], [360, 740]]) {
@@ -520,6 +524,17 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   // 9. Footer: Tamdrin logo links to tamdrin.com.au.
   s = await p.evaluate(() => { const a = document.querySelector('footer a.maker'); return { href: a.href, alt: a.querySelector('img').alt }; });
   check('footer Tamdrin logo links to tamdrin.com.au', /^https:\/\/tamdrin\.com\.au\/?$/.test(s.href) && s.alt === 'Tamdrin', JSON.stringify(s));
+
+  // 10. Visit counting: one Cloudflare Web Analytics snippet on each page, a plain-words note in the footer, and no cookies or
+  //     stored data written by the site itself (Cloudflare's beacon is blocked above, so anything found here is ours).
+  const beaconRe = /<script type='module' src='https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js' data-cf-beacon='\{"token": "[0-9a-f]{32}"\}'><\/script>/g;
+  const pagesHtml = ['index.html', 'funding.html', 'news.html'].map(f => [f, fs.readFileSync(path.join(__dirname, '..', 'site', f), 'utf8')]);
+  const counts = pagesHtml.map(([f, h]) => `${f}:${(h.match(beaconRe) || []).length}:${/sets no cookies/.test(h)}`);
+  const tokens = new Set(pagesHtml.map(([, h]) => (h.match(/"token": "([0-9a-f]{32})"/) || [])[1]));
+  check('every page has the visit counter once, with the same token, and says in the footer that it sets no cookies',
+    counts.every(c => /:1:true$/.test(c)) && tokens.size === 1, counts.join(' '));
+  s = await p.evaluate(() => ({ cookie: document.cookie, ls: localStorage.length, ss: sessionStorage.length }));
+  check('the site sets no cookies and stores nothing in the browser', !s.cookie && !s.ls && !s.ss, JSON.stringify(s));
 
   check('no script errors during the interaction checks', !errs.length, errs.join(' | '));
   await b.close();
