@@ -25,6 +25,18 @@ Prompted by feedback that the pages were dense, wordy and hard for non-technical
 - `npm run qa`: 153 checks passed (petition and funding-page checks adjusted for the new wording and the per-chapter source lines; the check that every listed source is cited caught S28 after trimming, and it is cited again on the "presented to the Assembly" step).
 - Screenshots reviewed at 390px, 768px and 1280px for the main, funding and news pages; no sideways scrolling, headers fit on one line (or two rows of tabs below 1041px).
 
+### Full validation run (21 December, afternoon)
+- **Petition re-read in the built-in browser:** 1,192 signatures (was 1,186 that morning); the bar, label and S43 now say 1,192. Posted 14/12/2026, closes 28/1/2027, sponsor Elizabeth Lee: unchanged.
+- **Petition wording corrected against the petition text:** ask 2 is "refer the funding modelling to an Assembly committee or the Auditor-General for review, with findings published" (the shortened v1.8/v1.9 line said "independently reviewed and published", which blurred the committee option and made it sound as if the modelling itself was to be published); ask 4 is a referral of the risk assessments for independent review.
+- **Live site:** https://tamdrinhq.github.io/back-our-schools-cbr/ is serving the latest version (new navigation, "Where funding goes", the Cloudflare footer note).
+- **Checks:** `npm run qa` 155 passed; `funding.html` and `news.html` regenerate byte for byte; 392 local links and anchors on the three pages resolve; HTML validation finds only the places filled in by script (empty button, heading and image `src` until the script runs).
+- **Lighthouse (mobile, local server):** funding and news pages 100 / 100 / 96 / 100 (performance, accessibility, best practices, search). Main page: accessibility 100, search 100, best practices 96, performance 78 because of layout shift (0.58; under 0.1 is good) as the script fills in the school note and card.
+- **Gaps found:** no no-script message on the main page (empty picker and map); no `robots.txt`, `sitemap.xml` or 404 page; school crests are loaded from 23 school websites; README screenshots still show the v1.4 navigation.
+- **Re-read the same afternoon:** the school budgets page (S1) was last updated 7 December and still carries no staffing numbers; the 2027 Assembly sitting dates are still not published (S49). ACT Parents' School Funding Explorer (2023 to 2027, similar-school comparison, checked by them on 26 November) was found and read; it is not yet linked from this site.
+- **Reading level of the visible text (Flesch-Kincaid):** main page grade 4.8, funding page grade 4.5; nine sentences of 25 words or more, all on the funding page.
+- **Already in place, checked:** canonical link and social preview tags on all three pages; share pages have a visible link and a meta refresh; crest images send no referrer.
+- **Recommendations:** see `research/DESIGN-RESEARCH.md` for the scored backlog.
+
 ### Visit counting (added later the same day)
 - Cloudflare Web Analytics snippet (token supplied by the maintainer) on the main, funding and news pages; share pages redirect at once and don't carry it. A footer line says visits are counted without cookies.
 - `npm run qa` now also checks: the snippet appears once on each page with one shared token and the footer note; the site itself sets no cookies and writes no local or session storage; and every page the test run opens drops requests to the counter, so tests don't add visits. 155 checks passed.

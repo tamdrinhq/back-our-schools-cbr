@@ -24,6 +24,7 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 - Minister quotes "over-resourced" and budgets "aren't set in stone" appear in the Majura P&C guide. Use them only if found in Hansard or a news report.
 
 ## Ideas
+- Scored backlog from the 21 December design research (fix the first-screen layout shift, no-script fallback, link to the ACT Parents School Funding Explorer, print page per school, translated summaries): `research/DESIGN-RESEARCH.md`.
 - The funding page's "everything else" slice ($596.4 million) is unexplained. If the Directorate publishes central costs by type, split the bar.
 - Narrative text on the funding page is a neutral draft: rewrite it in your own voice in `tools/build-funding.js` (the `chapters` list), then `npm run funding`. Keep the text budget in `DESIGN.md` (a heading, one line of about 25 words, a picture, details folded).
 - The petition and actions band is still the heaviest block on the main page. If it stays dense after feedback, give the petition its own page.
