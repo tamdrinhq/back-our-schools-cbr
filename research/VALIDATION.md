@@ -2,6 +2,29 @@
 
 The latest full check. Earlier reports are in the change history.
 
+## 21 December 2026 (v1.8: funding page, petition milestones, news filters)
+
+### Checked against live pages
+- **S43 (petition):** read in the built-in browser: **1,186 signatures**, posted 14/12/2026, closes 28/1/2027, sponsor Elizabeth Lee.
+- **S1:** re-read (last updated 7 Dec 2026): $1.2 billion, 7.3% higher, ACT more than 90% of the standard, Commonwealth 22.5% in 2026 and 2027, exceptions $7,000,660 to 13 schools.
+- **S2 (2026 table):** all 92 rows transcribed into `data/act-2026-school-budgets.csv`; the sums ($695,917,247 projected actual, $721,667,267 total budget, 49,837 enrolments) match the page. The 42 falling schools add to $15,348,588, which is the petition's $15.3 million.
+- **S46 (Budget Statement F):** Table 13 read; the four outputs add to the total cost and to the payment.
+- **S47, S48, S49 (petition process, sitting calendar):** read; 2027 sitting dates were not yet published.
+- **News page:** 31 of 53 links re-read (every non-Canberra Times story): headlines and dates match. The 22 Canberra Times links can't be opened by the tools used and were not re-read.
+
+### Automated checks
+`npm run qa`: **All checks passed** (153), now including the petition milestone bar and its dated steps on three dates, the funding page (figures recomputed from the data files, citations, chapters, accessibility, layout at eight widths, dots not touching, labels not clipped), the teaser on the main page, the news filters at desktop and phone width and with JavaScript off, and the design rules (no all-caps, no arrows on links, no middle dots).
+
+### Faults found and fixed while building
+- First join of the 2026 and 2027 tables by row order gave nonsense; now joined by school name with six aliases, and the build stops if anything fails to match.
+- Money shown as "$1406.9 million"; now uses thousands separators.
+- One school (+90.3%) stretched the comparison scale to +100%; the scale is capped at +20% and that school is drawn at the edge with a note.
+- Labels clipped or overlapping on phones (the standard's bar, the $1.2 billion bar, crowded dots); fixed and covered by checks.
+- The coverage chart scrolls sideways on phones and wasn't reachable by keyboard; it can now be focused.
+
+### Not covered
+Real phones, Safari and Firefox, printing, and the Canberra Times links.
+
 ## 21 December 2026 (code and documentation audit)
 
 ### Bugs and defects found and fixed

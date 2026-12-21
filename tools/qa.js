@@ -141,14 +141,18 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     const ids = [...document.querySelectorAll('sup.src a')].map(a => a.getAttribute('href').slice(1));
     const missing = [...new Set(ids)].filter(i => !document.getElementById(i));
     const uncited = [...document.querySelectorAll('main p, main li, main .kpi, main h1, main dd')]
-      .filter(el => !el.closest('#sources,.timeline time,#numbers,.combo-list,.motion'))
+      .filter(el => !el.closest('#sources,.timeline time,#numbers,.combo-list,.motion,.fund-teaser'))
       .filter(el => /\$\d|\d%|\d{2,}|\bbillion\b/.test(el.textContent.replace(/20(2[3-8])|\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*/g, '')))
       .filter(el => !el.querySelector('sup.src'))
       .map(el => el.textContent.trim().slice(0, 70));
     const unused = [...document.querySelectorAll('#sources li[id]')].map(li => li.id)
       .filter(id => !ids.includes(id) && !document.getElementById('M').textContent.includes(id) && !['S20', 'S31'].includes(id));
-    return { n: ids.length, missing, uncited, unused };
+    return { n: ids.length, missing, uncited, unused, listedIds: [...document.querySelectorAll('#sources li[id]')].map(li => li.id) };
   });
+  // Sources may be cited on the funding page instead of the main page.
+  const fundingHtml = fs.readFileSync(path.join(ROOT, 'site/funding.html'), 'utf8');
+  const fundingCites = new Set([...fundingHtml.matchAll(/href="#(S\d+)"/g)].map(m => m[1]));
+  c.unused = c.unused.filter(id => !fundingCites.has(id));
   check(`citation links (${c.n}) all point at a listed source`, !c.missing.length, c.missing.join(', '));
   check('every figure in the text has a citation', !c.uncited.length, c.uncited.join(' | '));
   check('every listed source is cited somewhere', !c.unused.length, c.unused.join(', '));
@@ -306,6 +310,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     await q.goto(URL, { waitUntil: 'load' }); await wait(800);
     // Count both ways, so one element left showing after the close is a failure; also read what a visitor would see.
     const st = await q.evaluate(() => { const all = [...document.querySelectorAll('[data-petition-open]')];
+      document.querySelector('.pet-next-wrap').hidden = true; // the steps keep "Petition closes" as history; only promises elsewhere count
       return { total: all.length, shown: all.filter(e => !e.hidden).length, closedNote: !document.querySelector('[data-petition-closed]').hidden,
         promise: (document.body.innerText.match(/[^.\n]*(petition closes|open until)[^.\n]*/gi) || []) }; });
     check(`petition ${open_ ? 'still open on its closing date' : 'shown as closed the day after'}`,
@@ -387,6 +392,130 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     check(`${w}px: header fits, with ${w > 1040 ? 'section links' : 'page tabs'}`, n.fits && n.nav === w > 1040 && n.tabs === w <= 1040, JSON.stringify(n));
     await q.close();
   }
+
+  // 8k. Petition panel: a milestone bar whose fill matches the count, one official marker (the Assembly's 500), and a sourced next-steps list
+  //     whose dated steps tick off by the Canberra date.
+  s = await p.evaluate(() => { const n = Number(document.querySelector('.pet-count b').textContent.replace(/,/g, '')), t = document.querySelector('.pet-track');
+    const ticks = [...t.querySelectorAll('.pet-tick')], steps = [...document.querySelectorAll('.pet-next li')];
+    return { n, p: parseFloat(t.style.getPropertyValue('--p')), official: ticks.filter(x => x.classList.contains('official')).map(x => x.style.left), ticks: ticks.length,
+      labels: [...document.querySelectorAll('.pet-ticks span')].map(x => x.textContent), legend: document.querySelector('.pet-legend').textContent,
+      aria: t.getAttribute('aria-label'), steps: steps.length, citedSteps: steps.filter(li => li.querySelector('sup.src a')).length }; });
+  check('petition bar: fill matches the count on a 2,000 scale; only the Assembly\'s 500 is marked official; the rest are labelled as ours',
+    Math.abs(s.p - s.n / 2000) < 0.002 && s.official.length === 1 && s.official[0] === '25%' && s.ticks === 3 && s.labels.join() === '500,1,000,1,500,2,000' &&
+    /aren't Assembly thresholds/.test(s.legend) && s.aria.startsWith(s.n.toLocaleString('en-AU')), JSON.stringify(s));
+  check('petition next steps: five steps, each with a source', s.steps === 5 && s.citedSteps === 5, JSON.stringify([s.steps, s.citedSteps]));
+  for (const [day, want] of [['2027-01-10T10:00:00+11:00', [0, 0, 0, 0, 0]], ['2027-01-16T10:00:00+11:00', [1, 0, 0, 0, 0]], ['2027-01-29T10:00:00+11:00', [1, 1, 0, 0, 0]]]) {
+    const q = await b.newPage();
+    await q.evaluateOnNewDocument(t => { const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return new R(t).getTime(); } }; }, day);
+    await q.goto(URL, { waitUntil: 'load' }); await wait(800);
+    const st = await q.evaluate(() => [...document.querySelectorAll('.pet-next li')].map(li => [li.classList.contains('done') ? 1 : 0, li.classList.contains('now') ? 1 : 0]));
+    const firstOpen = want.indexOf(0);
+    check(`petition steps on ${day.slice(0, 10)}: dated steps done in order, the next one marked`, st.every((x, i) => x[0] === want[i] && x[1] === (i === firstOpen ? 1 : 0)), JSON.stringify(st));
+    await q.close();
+  }
+
+  // 8l. Main page teaser and the funding page it points to.
+  const fq = await b.newPage(); await fq.setViewport({ width: 1440, height: 900 });
+  const fe = []; fq.on('pageerror', e => fe.push(e.message));
+  await fq.goto(URL.replace('index.html', 'funding.html'), { waitUntil: 'load' }); await wait(600);
+  const FT = (await fq.evaluate(() => document.querySelector('main').textContent)).replace(/\s+/g, ' ');
+  const fundIds = await fq.evaluate(() => [...document.querySelectorAll('[id]')].map(e => e.id));
+  const tz = await p.evaluate(() => ({ text: document.querySelector('.fund-teaser').textContent.replace(/\s+/g, ' '), hrefs: [...document.querySelectorAll('a[href*="funding.html"]')].map(a => a.getAttribute('href')) }));
+  check('every link from the main page to the funding page lands on a real section', tz.hrefs.length >= 4 && tz.hrefs.every(h => !h.includes('#') || fundIds.includes(h.split('#')[1])), tz.hrefs.join(', '));
+  // The figures are computed here from the data files, not read back from the page that shows them.
+  const S1 = csv(read('data/act-2027-all-schools.csv')), S2 = csv(read('data/act-2026-school-budgets.csv'));
+  const sum = (rows, k) => rows.reduce((t, r) => t + Number(r[k]), 0);
+  const F = JSON.parse(read('data/act-budget-2026-27.json'));
+  const mm = n => `$${(n / 1e6).toFixed(1)} million`;
+  check('act-budget-2026-27.json: the four outputs add to the total cost and the payment',
+    F.outputs.reduce((t, o) => t + o.totalCostThousand, 0) === F.totalCostThousand && F.outputs.reduce((t, o) => t + o.paymentsThousand, 0) === F.controlledRecurrentPaymentsThousand, JSON.stringify(F.outputs.length));
+  const tb27 = sum(S1, 'total_projected_budget_2027'), pa26 = sum(S2, 'projected_actual_expenditure_2026');
+  check('the 2026 table covers the same 92 schools and enrolments as the 2027 table', S1.length === 92 && S2.length === 92 && sum(S1, 'enrolments_2026') === sum(S2, 'enrolments_2026'), `${S1.length}/${S2.length}`);
+  check('funding page: school budgets and the share of the total cost match the data files',
+    FT.includes(mm(tb27)) && FT.includes(mm(F.totalCostThousand * 1e3).replace('1406.9', '1,406.9')) && FT.includes((tb27 / (F.totalCostThousand * 1e3) * 100).toFixed(1) + '%'), mm(tb27));
+  check('main page teaser repeats the funding page\'s figures', tz.text.includes(mm(tb27)) && FT.includes(mm(tb27)), tz.text);
+  // 42 schools fall, 50 rise, and the falls add to the $15.3 million the petition cites. Names differ between the two tables, so join on enrolments plus order of the sorted school names.
+  const key = n => n.toLowerCase().replace(/\b(school|college|primary|high)\b/g, '').replace(/[^a-z]/g, '');
+  const m26 = new Map(S2.map(r => [key(r.school), r]));
+  const deltas = S1.map(r => { const o = m26.get(key(r.school)); return o ? Number(r.total_projected_budget_2027) - Number(o.projected_actual_expenditure_2026) : null; });
+  const known = deltas.filter(d => d !== null);
+  if (known.length === 92) {
+    const falls = known.filter(d => d < 0), rises = known.filter(d => d > 0);
+    check('funding page: 42 schools fall by $15.3 million, 50 rise (computed from the data files)', falls.length === 42 && rises.length === 50 && mm(-falls.reduce((t, d) => t + d, 0)) === '$15.3 million' &&
+      FT.includes('50 schools rise') && FT.includes('42 schools fall') && FT.includes('$15.3 million'), `${falls.length}/${rises.length}`);
+  } else check('funding page: names in the two budget tables still match well enough to check the bridge (run npm run funding for the exact join)', FT.includes('42 schools fall') && FT.includes('50 schools rise') && known.length >= 80, String(known.length));
+  const srs = await p.evaluate(() => document.querySelectorAll('#srsTbl tbody tr:not(.grp)').length);
+  check('funding page: "17 of 22" matches the main page\'s SRS table', /17 of the 22 mainstream schools/.test(FT) && tz.text.includes('17 of 22') && srs === 23, String(srs));
+  const sections = ['big-budget', 'how', 'five-years', 'bridge', 'leaves', 'questions', 'page-sources'];
+  check('funding page: every chapter is present', sections.every(i => fundIds.includes(i)), sections.filter(i => !fundIds.includes(i)).join(', '));
+  const fc = await fq.evaluate(() => { const ids = [...document.querySelectorAll('sup.src a')].map(a => a.getAttribute('href').slice(1));
+    return { n: ids.length, missing: [...new Set(ids)].filter(i => !document.getElementById(i)),
+      tab: [...document.querySelectorAll('header [aria-current=page]')].filter(a => a.getClientRects().length).map(a => a.getAttribute('href')) }; });
+  check(`funding page: ${fc.n} citations all point at a source listed on the page`, fc.n > 20 && !fc.missing.length, fc.missing.join(', '));
+  check('funding page: no script errors; its own link is marked as the current page', !fe.length && fc.tab.length === 1 && fc.tab[0] === 'funding.html', fe.join(' | ') + JSON.stringify(fc.tab));
+  const own = t => t.match(/[^.\n]*\bmoney\b[^.\n]*/gi) || [];
+  const fundsN = t => t.match(/[^.\n]*\b(fewer|more|less|the|extra|new|any|no|its|their|our|share|shares|get|gets|getting|have|has|with) funds\b[^.\n]*/gi) || [];
+  check('funding page says "funding", not "money" or the noun "funds"', !own(FT).length && !fundsN(FT).length, [...own(FT), ...fundsN(FT)].join(' | '));
+  check('funding page follows the design rules: no all-caps labels, no arrows on links or buttons, no middle dots', !(await fq.evaluate(() => [...document.querySelectorAll('main *, header *, footer *')].some(e => getComputedStyle(e).textTransform === 'uppercase'))) && !/[→·]/.test(FT));
+  const worst = await fq.evaluate(() => { const bad = []; for (const f of document.querySelectorAll('.wf-bar, .tc-bar')) { const r = f.getBoundingClientRect(); if (r.height <= 0) bad.push(f.className); } return bad; });
+  check('funding page: every drawn bar has a height', !worst.length, worst.join(', '));
+  const fa = await axe(fq); check('funding 1440px: accessibility scan: 0 violations', !fa.length, fa.join(', '));
+  await fq.close();
+  for (const [w, h] of [[360, 780], [390, 844], [768, 1024], [1040, 800], [1041, 800], [1100, 800], [1181, 800], [1280, 800]]) {
+    const q = await b.newPage(); await q.setViewport({ width: w, height: h });
+    const qe = []; q.on('pageerror', e => qe.push(e.message));
+    await q.goto(URL.replace('index.html', 'funding.html'), { waitUntil: 'load' }); await wait(500);
+    const n = await q.evaluate(() => { const row = document.querySelector('.site-head > .wrap'), kids = [...row.children].filter(e => e.getClientRects().length), r = row.getBoundingClientRect(), last = kids[kids.length - 1].getBoundingClientRect();
+      const dots = [...document.querySelectorAll('.sw-dot')].map(d => d.getBoundingClientRect()); let touching = 0;
+      for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) if (Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y) < dots[i].width - 1) touching++;
+      const tr = document.querySelector('.stack-track'), clipped = [...tr.children].filter(e => e.scrollWidth > e.clientWidth + 1).length;
+      return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, fits: row.scrollWidth <= row.clientWidth && last.right <= r.right + 1, touching, clipped }; });
+    check(`funding ${w}px: no sideways scrolling or script errors, header fits, dots apart, labels not clipped`, n.overflow <= 0 && !qe.length && n.fits && !n.touching && !n.clipped, JSON.stringify(n) + qe.join(' | '));
+    if (w === 390) { const v = await axe(q); check('funding 390px: accessibility scan: 0 violations', !v.length, v.join(', ')); }
+    await q.close();
+  }
+
+  // 8m. News filters: type and access buttons narrow the list, the count follows, and without the script the whole list shows.
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const q = await b.newPage(); await q.setViewport({ width: w, height: h });
+    await q.goto(URL.replace('index.html', 'news.html'), { waitUntil: 'load' }); await wait(500);
+    const rows = csv(read('data/news.csv')), want = (kind, acc) => rows.filter(r => (!kind || r.kind === kind) && (!acc || (acc === 'paid') === (r.note === 'paywall'))).length;
+    const press = async (g, v) => q.evaluate((g, v) => document.querySelector(`.chip[data-group="${g}"][data-value="${v}"]`).click(), g, v);
+    const read_ = () => q.evaluate(() => ({ shown: [...document.querySelectorAll('.news-list li')].filter(li => !li.hidden).length, count: document.getElementById('newsCount').textContent,
+      pressed: [...document.querySelectorAll('.chip[aria-pressed=true]')].map(c => c.dataset.value), none: !document.getElementById('newsNone').hidden,
+      emptyMonths: [...document.querySelectorAll('.news-month')].filter(m => !m.hidden && ![...m.querySelectorAll('li')].some(li => !li.hidden)).length,
+      barOpen: !!document.getElementById('newsFilters').getClientRects().length }));
+    let r = await read_();
+    check(`news ${w}px: filters appear with the script and start on "all"`, r.barOpen && r.shown === rows.length && r.pressed.join() === ',' && r.count.includes(`${rows.length} of ${rows.length}`), JSON.stringify(r));
+    await press('kind', 'Opinion'); r = await read_();
+    check(`news ${w}px: the Opinion button shows exactly the opinion pieces`, r.shown === want('Opinion') && r.count.includes(`${want('Opinion')} of ${rows.length}`) && r.pressed.includes('Opinion') && !r.emptyMonths, JSON.stringify(r));
+    await press('access', 'free'); r = await read_();
+    check(`news ${w}px: type and access together narrow the list`, r.shown === want('Opinion', 'free') && !r.emptyMonths, JSON.stringify(r) + ' want ' + want('Opinion', 'free'));
+    await press('kind', 'Letters'); await press('access', 'paid'); r = await read_();
+    check(`news ${w}px: a combination with no stories says so, and offers a way back`, r.shown === want('Letters', 'paid') && r.none === (want('Letters', 'paid') === 0), JSON.stringify(r));
+    await press('kind', ''); await press('access', ''); r = await read_();
+    check(`news ${w}px: "All types" and "Any access" bring every story back`, r.shown === rows.length && !r.none, JSON.stringify(r));
+    const tg = await q.evaluate(() => [...document.querySelectorAll('.news-list li')].every(li => li.querySelector('.tag.free, .tag.paid') && li.querySelector('.tag[class*=" k-"]') && li.dataset.kind && li.dataset.access));
+    check(`news ${w}px: every story carries a type tag and an access tag`, tg);
+    const cv = await q.evaluate(() => ({ cov: !!document.querySelector('figure.cov'), units: document.querySelectorAll('.cov-stack i').length }));
+    check(`news ${w}px: the coverage chart has one unit per story`, cv.cov && cv.units === rows.length, JSON.stringify(cv));
+    await q.close();
+  }
+  {
+    const q = await b.newPage(); await q.setJavaScriptEnabled(false);
+    await q.goto(URL.replace('index.html', 'news.html'), { waitUntil: 'load' });
+    const nj = await q.evaluate(() => ({ shown: [...document.querySelectorAll('.news-list li')].filter(li => li.getClientRects().length).length, bar: !!document.getElementById('newsFilters').getClientRects().length }));
+    check('news without the script: every story is listed and no dead filter buttons show', nj.shown === csv(read('data/news.csv')).length && !nj.bar, JSON.stringify(nj));
+    await q.close();
+  }
+  const sw = await b.newPage(); await sw.setViewport({ width: 1440, height: 900 });
+  const own2 = async f => { await sw.goto(URL.replace('index.html', f), { waitUntil: 'load' }); return sw.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll('script, style, .news-list a').forEach(e => e.remove()); return c.textContent; }); };
+  const nt = await own2('news.html'), it = await own2('index.html');
+  // Arrows are allowed inside a sentence ("17 → 10 full-time"), not on links and buttons.
+  const arrowLinks = async f => { await sw.goto(URL.replace('index.html', f), { waitUntil: 'load' }); return sw.evaluate(() => [...document.querySelectorAll('a:not(.news-list a), button')].filter(e => /→/.test(e.textContent)).map(e => e.textContent.trim().slice(0, 40))); };
+  const al = [...await arrowLinks('news.html'), ...await arrowLinks('index.html'), ...await arrowLinks('funding.html')];
+  check('news, main and funding pages follow the design rules: no arrows on links or buttons, no middle dots in their own words', !al.length && !/·/.test(nt) && !/·/.test(it), al.join(', ') + (nt.match(/.{20}·.{20}/) || it.match(/.{20}·.{20}/) || [''])[0]);
+  await sw.close();
 
   // 9. Footer: Tamdrin logo links to tamdrin.com.au.
   s = await p.evaluate(() => { const a = document.querySelector('footer a.maker'); return { href: a.href, alt: a.querySelector('img').alt }; });

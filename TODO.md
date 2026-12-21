@@ -5,7 +5,7 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 ## Dates to act on
 - After 15 January 2027: read the funding modelling the Assembly ordered. Check it for staffing figures by school.
 - Each time the petition page is re-read: update the count and its date in the petition panel (`.pet-count`), S43, and the footer date. `npm run qa` fails if "passed N signatures" wording claims more than the count.
-- After 28 January 2027: put the final signature count in the panel and add the minister's reply (the explainer, S28, says the minister must reply in writing within three months).
+- After 28 January 2027: put the final signature count in the panel, move the milestone bar's scale if it passes 2,000, and add the minister's reply (S28, S47: in writing within three months of tabling). The "What happens next" steps tick themselves off by date, but the undated steps (presentation, reply, committee) need updating by hand when they happen. Once the 2027 sitting dates are published (S49), put the date in the presentation step.
 - February 2027 census: check the exact date and, if it is published, count down to it instead of 1 February.
 - March–April 2027: re-check all figures against the final school budgets (S1, S45).
 - Update the two SRS base amounts when the final 2027 indexation rate is published.
@@ -17,12 +17,14 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 - Schools or the Directorate: are they happy for their crests to be shown? (They are hotlinked from school websites.)
 
 ## Check by hand
-- Canberra Times and ABC News: checked through 20 December 2026. Re-check after the 15 January 2027 modelling documents are released and add any new stories to `data/news.csv`.
+- Canberra Times and ABC News: checked through 21 December 2026. The Canberra Times links can't be read by the tools used, so open a few by hand. Re-check after the 15 January 2027 modelling documents are released and add any new stories to `data/news.csv`.
 - The Canberra Times article on Majura's learning support assistants is paywalled and hasn't been read: https://www.canberratimes.com.au/story/9398660/majura-primary-school-budget-cuts-hit-learning-support-staff/
 - Majura's figure on My School (ACARA), which counts funding differently, before quoting the SRS comparison to media.
 - Minister quotes "over-resourced" and budgets "aren't set in stone" appear in the Majura P&C guide. Use them only if found in Hansard or a news report.
 
 ## Ideas
+- The funding page's "everything else" slice ($596.4 million) is unexplained. If the Directorate publishes central costs by type, split the bar.
+- Narrative text on the funding page is a neutral draft: rewrite it in your own voice in `tools/build-funding.js` (the `chapters` list), then `npm run funding`.
 - A second email button for the Yerrabi MLAs, for the Gungahlin feeder schools.
 - More actions under "What you can do": ask your principal, write a letter to the editor, enrol early so your child is counted.
 - "Voices from our schools": short quote cards with the school, date and a link to a public post. Only posts the P&C is happy to have quoted, never private posts, no photos of children.

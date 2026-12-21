@@ -1,0 +1,13 @@
+{
+  "source": "S46",
+  "note": "ACT Budget 2026-27, Statement F (Education Directorate). Table 13 is Output Class 1: Public School Education, 2026-27 Budget column, in $'000. Read from the PDF on 21 Dec 2026. The four outputs in Tables 14 to 17 add to the total cost, and their Controlled Recurrent Payments add to the payment (checked in tools/qa.js).",
+  "totalCostThousand": 1406901,
+  "controlledRecurrentPaymentsThousand": 1206474,
+  "depreciationAndAmortisationThousand": 110914,
+  "outputs": [
+    { "name": "1.1 Public Primary School Education", "table": 14, "totalCostThousand": 724102, "paymentsThousand": 595672 },
+    { "name": "1.2 Public High School Education", "table": 15, "totalCostThousand": 338344, "paymentsThousand": 297512 },
+    { "name": "1.3 Public Secondary College Education", "table": 16, "totalCostThousand": 201890, "paymentsThousand": 180634 },
+    { "name": "1.4 Disability Education in Public Schools", "table": 17, "totalCostThousand": 142565, "paymentsThousand": 132656 }
+  ]
+}

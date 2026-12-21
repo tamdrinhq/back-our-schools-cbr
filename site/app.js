@@ -571,6 +571,15 @@
       const closed = today > PETITION_CLOSES;
       document.querySelectorAll('[data-petition-open]').forEach(e => (e.hidden = closed));
       document.querySelectorAll('[data-petition-closed]').forEach(e => (e.hidden = !closed));
+      // "What happens next" in the petition panel: a dated step is done once its day has passed (Canberra date).
+      const steps = [...document.querySelectorAll('.pet-next li')];
+      steps.forEach(li => {
+        const [y, m, d] = (li.dataset.date || '').split('-').map(Number);
+        li.classList.toggle('done', !!y && today > Date.UTC(y, m - 1, d));
+        li.classList.remove('now');
+      });
+      const upNext = steps.find(li => !li.classList.contains('done'));
+      if (upNext) upNext.classList.add('now');
       if (today >= MAR) { el.hidden = true; return; } // after February the band stays hidden
       const days = Math.round((FEB - today) / 864e5);
       if (days > 0) {
