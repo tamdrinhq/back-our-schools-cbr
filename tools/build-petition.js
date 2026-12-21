@@ -1,7 +1,8 @@
 // Writes site/petition.html, and refreshes two generated pieces of site/index.html: the short petition summary
 // in "What you can do" and the signature count in source S43. The count lives in one place: "petition" in data/site-config.json.
 // Run:  npm run petition
-// To update the count: re-read the petition page, change count and read in the config, then run this again.
+// To update the count: re-read the petition page, change count and read in the config, then run  npm run petition.
+// That script also runs build-funding.js, because the funding page's source list repeats the S43 count.
 // The header and footer are copied from site/index.html (tools/page-shell.js), so run it again after editing those.
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -9,7 +10,7 @@ const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site-config.json'),
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fail = msg => { console.error(msg); process.exit(1); };
 const P = cfg.petition;
-if (!P || !Number.isInteger(P.count) || !P.read) fail('data/site-config.json needs "petition": { "count": 1192, "read": "21 December 2026" }');
+if (!P || !Number.isInteger(P.count) || !P.read) fail('data/site-config.json needs "petition": { "count": 1193, "read": "21 December 2026" }');
 if (P.count > 2000) fail('The count has passed 2,000: widen the milestone bar (scale and ticks in tools/build-petition.js, and the styles) before updating.');
 const n = P.count.toLocaleString('en-AU');
 const short = P.read.replace(/^(\d+) (\w{3})\w* (\d{4})$/, '$1 $2 $3'); // 21 December 2026 -> 21 Dec 2026

@@ -10,9 +10,9 @@
 </p>
 
 <p align="center">
-  <a href="https://tamdrinhq.github.io/back-our-schools-cbr/">View the site</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="#run-it-yourself">Run it yourself</a> ·
+  <a href="https://tamdrinhq.github.io/back-our-schools-cbr/">View the site</a> |
+  <a href="#how-it-works">How it works</a> |
+  <a href="#run-it-yourself">Run it yourself</a> |
   <a href="research/SOURCES.md">Sources</a>
 </p>
 
@@ -26,20 +26,20 @@
 
 | Feature | What it does |
 |---|---|
-| 🗺️ **Map of every school** | Shows the 11 inner north public schools by distance from the City Centre. The Gungahlin schools that feed them are a layer you can switch on. |
-| 🏫 **Your school, explained** | Pick a school to see its 2027 budget against what it expects to spend in 2026. It also shows the change per student and where the school ranks among all 92 ACT public schools. |
-| 📖 **Where the funding goes** | A second page that tells the story with pictures, each with its details and sources folded under it: where the $1.2 billion goes, how funding reaches a school, five years of budgets, the 2027 reshuffle as a waterfall, and where schools sit against the national standard. On the main page, a bar shows where the chosen school's change comes from. |
-| 📏 **The national funding standard** | For each school, its budget per student beside the Schooling Resource Standard (SRS) base amount, with what that does and doesn't show and a question to ask. A short note under the school picker gives the answer for the chosen school. |
-| 📰 **In the news** | A separate page listing news and opinion about the 2027 budgets, newest first, with a link to each publisher. Filter by type (news, opinion, editorial, letters, government statement) and by access (free or subscription). |
-| 🖊️ **Petition** | Its own page for the Assembly e-petition (ACT residents, closes 28 January 2027): what it asks, the signature count with the date it was read, a milestone bar, and what happens next in the Assembly. A short version sits on the main page. The buttons hide themselves after it closes. |
-| 🖨️ **A page for each school** | One page for each of the 23 schools (`site/school/`): its change, funding per student, and place against the funding standard, with a QR code to the full guide. It prints on one A4 sheet, for a P&C noticeboard, and works without JavaScript. |
-| 📊 **Tables and downloads** | Every chart has a "View as a table" box and a CSV of the same numbers (`site/data/`). Under a school's card, a link goes to ACT Parents' School Funding Explorer for the budget year by year. |
-| 🔗 **Every figure sourced** | Every number has a small link (S1, S12…) to the official page or news report it comes from. |
-| 🖼️ **Shareable image cards** | Each school has a square and a wide image, ready for Facebook, Instagram or a P&C group. The wide image is also the preview when someone shares a link. |
-| 🎒 **What it means for students** | Shows what the cuts can mean in class: fewer learning support assistants, bigger classes, support that moves. Includes Majura's reported LSA numbers, what the evidence says, the government's view and questions to ask your school. |
-| 💲 **Funding per student** | Each school's budget per student in 2026 and 2027, with its rank among all 92 ACT public schools, as a chart and in the table. |
-| 📋 **What each school reports** | Where a school community has said publicly what the cut means (for example fewer learning support assistants), it shows on that school's card with its source. |
-| ✉️ **What you can do** | Sign the petition. One tap opens an email to all five local MLAs with your school's figures filled in. Also: share your school's image card, and copy a motion for your P&C. |
+| **Map of every school** | Shows the 11 inner north public schools by distance from the City Centre. The Gungahlin schools that feed them are a layer you can switch on. |
+| **Your school, explained** | Pick a school to see its 2027 budget against what it expects to spend in 2026. It also shows the change per student and where the school ranks among all 92 ACT public schools. |
+| **Where the funding goes** | A second page that tells the story with pictures, each with its details and sources folded under it: where the $1.2 billion goes, how funding reaches a school, five years of budgets, the 2027 reshuffle as a waterfall, and where schools sit against the national standard. On the main page, a bar shows where the chosen school's change comes from. |
+| **The national funding standard** | For each school, its budget per student beside the Schooling Resource Standard (SRS) base amount, with what that does and doesn't show and a question to ask. A short note under the school picker gives the answer for the chosen school. |
+| **In the news** | A separate page listing news and opinion about the 2027 budgets, newest first, with a link to each publisher. Filter by type (news, opinion, editorial, letters, government statement) and by access (free or subscription). |
+| **Petition** | Its own page for the Assembly e-petition (ACT residents, closes 28 January 2027): what it asks, the signature count with the date it was read, a milestone bar, and what happens next in the Assembly. A short version sits on the main page. The buttons hide themselves after it closes. |
+| **A page for each school** | One page for each of the 23 schools (`site/school/`): its change, funding per student, and place against the funding standard, with a QR code to the full guide. It prints on one A4 sheet, for a P&C noticeboard, and works without JavaScript. |
+| **Tables and downloads** | Every chart has a "View as a table" box and a CSV of the same numbers (`site/data/`). Under a school's card, a link goes to ACT Parents' School Funding Explorer for the budget year by year. |
+| **Every figure sourced** | Every number has a small link (S1, S12…) to the official page or news report it comes from. |
+| **Shareable image cards** | Each school has a square and a wide image, ready for Facebook, Instagram or a P&C group. The wide image is also the preview when someone shares a link. |
+| **What it means for students** | Shows what the cuts can mean in class: fewer learning support assistants, bigger classes, support that moves. Includes Majura's reported LSA numbers, what the evidence says, the government's view and questions to ask your school. |
+| **Funding per student** | Each school's budget per student in 2026 and 2027, with its rank among all 92 ACT public schools, as a chart and in the table. |
+| **What each school reports** | Where a school community has said publicly what the cut means (for example fewer learning support assistants), it shows on that school's card with its source. |
+| **What you can do** | Sign the petition. One tap opens an email to all five local MLAs with your school's figures filled in. Also: share your school's image card, and copy a motion for your P&C. |
 
 <p align="center">
   <img src="docs/screenshot-phone.png" alt="The site on a phone" width="260">
@@ -57,7 +57,7 @@
 
 ```mermaid
 flowchart LR
-  A["ACT Government<br/>school budget pages<br/>(S1, S2)"] -->|copied from a browser| B["data/<br/>JSON · CSV · GeoJSON"]
+  A["ACT Government<br/>school budget pages<br/>(S1, S2)"] -->|copied from a browser| B["data/<br/>JSON, CSV, GeoJSON"]
   B --> C["site/data.js"]
   C --> D["site/index.html<br/>the website"]
   E["data/site-config.json<br/>site address"] --> F["tools/build-cards.js"]
@@ -108,7 +108,7 @@ This installs what the tools need (`puppeteer-core`, `axe-core`, `qrcode` and th
 npm run cards       # rebuild the image cards and share pages
 npm run news        # rebuild the news page and its coverage table from data/news.csv
 npm run funding     # rebuild the funding page, its tables and CSVs from the data files in data/
-npm run petition    # rebuild the petition page and the main page's petition summary from data/site-config.json
+npm run petition    # rebuild the petition page, the main page's petition summary and the funding page's source list from data/site-config.json
 npm run schools     # rebuild the 23 school pages and the school list shown without JavaScript
 npm run sitefiles   # rebuild sitemap.xml, 404.html and robots.txt
 npm run qa          # run the checks

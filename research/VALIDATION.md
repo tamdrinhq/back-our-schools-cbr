@@ -2,6 +2,40 @@
 
 The latest full check. Earlier reports are in the change history.
 
+## 21 December 2026 (v1.10.1: audit and clean-up)
+
+A full audit of everything built since v1.8, asked for after v1.10 went live. No budget figure, source or link changed; the petition count moved from 1,192 to 1,193 (read 21 December).
+
+### What was checked
+- **Computer against repository:** the repository on the computer matched `origin/main` (`178e441`, tree clean) and every tracked file but the icons and README screenshots matched the working copy byte for byte. A sample of 28 live files (all main pages, scripts, CSVs, sitemap, robots, three school pages, two share pages) matched the local files by SHA-256 when fetched in a browser.
+- **Publishing:** GitHub Actions run #10 passed with the new `check` job (2 min 38 s); the live site serves v1.10; the live 404 page returns status 404 with four links; layout shift on the live main page is 0.
+- **Generated pages:** the news, funding, petition, school-page and sitemap generators reproduce `site/` and `data/` byte for byte.
+- **Lighthouse (mobile, local server):** main page 99 / 100 / 96 / 100 (shift 0, largest paint 1.8 s); funding, news, petition and two school pages 100 / 100 / 96 / 100, shift 0. The one best-practices miss is the console error from school crests that the test machine could not fetch.
+- **HTML validation:** only the six places filled in by script on the main page (see v1.10); every other page, including all 23 school pages and 23 share pages, is clean.
+- **Dead code:** style coverage at 1440, 900 and 390 px across seven pages, plus a search for unused functions, custom properties and class names. One rule was unused and is removed; the rest are hover, focus, print, no-script and 404 states. No stray files.
+- **Wording:** no "money" or noun "funds" on any page, no hyphen standing in for a minus sign, no arrows or middle dots outside sentences and axis labels.
+- **Sources and news:** the ACT Government school budgets page still reads "Last updated 7 December 2026" with Majura at 748 enrolments and $7,955,895; ACT Parents' School Funding Explorer loads; a search for new coverage found nothing missing from `data/news.csv`.
+- **Petition:** the petition page shows 1,193 signatures, posted 14 December, closing 28 January 2027.
+- **Looked at in a browser, phone and desktop widths:** main page, funding page, news, petition and a school page.
+
+### Defects found and fixed
+- **Funding page, "Seen from the top":** the dashed standard line ran through the Australian Government's label on wide screens, and on phones the key lost its swatch. The label inside the bar is gone, the key shows at every width, and its two entries each stay on one line.
+- **Funding page, dot chart:** the axis low label used a hyphen; it now uses the same minus sign as the rest of the site.
+- **Petition count on the funding page:** its source list still said 1,192 while the other pages said 1,193. `npm run petition` now rebuilds the funding page too, so one command updates all four places.
+- **Throsby School crest:** its website dropped the header logo, so the crest address failed to load. The entry is removed and the school shows initials like the others.
+- **Licence note:** `LICENSE-CONTENT.md` said the school map is drawn from the GeoJSON file; it is drawn from `site/data.js`, which uses the same OpenStreetMap locations. Wording corrected.
+- **README, TODO and sources:** emoji and middle dots removed from the README table; petition update steps, the crest note and the sitemap note in TODO brought up to date; `research/SOURCES.md` records 1,193 and the Throsby check.
+- **One unused style rule removed.**
+
+### Checks added
+- `npm run qa` is now 188 checks, all passing. New: every page that lists source S43 gives the same count as `data/site-config.json`. The funding page width check now also fails if any text in the stacked bar is crossed by the standard line or the bar's key splits. Each was tried against the fault it guards (a stale count; the label put back) and failed, then passed once the page was regenerated.
+
+### What to know
+- The 23 school pages have titles of 62 to 84 characters once the site name is added, so a search engine will cut the end. The school's name and percentage come first, so the cut falls on the site name. Left as it is because the share pages carry the same wording.
+- Not tested: real phones, printers, Safari, Firefox. External source and news links were read earlier on 21 December, not each one again. Card images in `site/cards` were not regenerated.
+- School crests are loaded from each school's own website, so a visit to a school page also contacts that website.
+- The straight apostrophes in page text are a pre-existing choice and were left alone.
+
 ## 21 December 2026 (v1.10: school pages, petition page, tables, publishing gate)
 
 Built from the research backlog ideas 1, 2, 3, 5, 6, 7, 8, 9 and 15. No budget figure or source changed; the petition count stays at 1,192 (read 21 December).
@@ -16,7 +50,7 @@ Built from the research backlog ideas 1, 2, 3, 5, 6, 7, 8, 9 and 15. No budget f
 ### What to know
 - `robots.txt` is read by search engines only at the root of a web address (`tamdrinhq.github.io/robots.txt`), which this repository can't serve. The file is correct for a custom domain; for now give `sitemap.xml` to Google Search Console and Bing Webmaster Tools.
 - School pages are indexable (each is its own canonical page). To keep them out of search results, pass `robots: 'noindex'` in `tools/build-schools.js` and take them out of `tools/build-sitefiles.js`.
-- The publishing workflow now stops if a check fails. It could not be run here, so the first push to `main` is its first run on GitHub's servers; `package-lock.json` is now committed so `npm ci` works there.
+- The publishing workflow now stops if a check fails; it ran on GitHub on 21 December (run #10) with the check passing. `package-lock.json` is committed so `npm ci` works there.
 - Not covered: the GitHub Actions run itself, real phones and printers, the live school crests, Safari and Firefox.
 
 ## 21 December 2026 (v1.9: picture-first pass, plainer navigation, story order)

@@ -7,7 +7,7 @@
     "cards": "node tools/build-cards.js",
     "news": "node tools/build-news.js",
     "funding": "node tools/build-funding.js",
-    "petition": "node tools/build-petition.js",
+    "petition": "node tools/build-petition.js && node tools/build-funding.js",
     "schools": "node tools/build-schools.js",
     "sitefiles": "node tools/build-sitefiles.js"
   },

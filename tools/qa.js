@@ -478,8 +478,12 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
       const dots = [...document.querySelectorAll('.sw-dot')].map(d => d.getBoundingClientRect()); let touching = 0;
       for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) if (Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y) < dots[i].width - 1) touching++;
       const tr = document.querySelector('.stack-track'), clipped = [...tr.children].filter(e => e.scrollWidth > e.clientWidth + 1).length;
-      return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, fits: row.scrollWidth <= row.clientWidth && last.right <= r.right + 1, touching, clipped }; });
-    check(`funding ${w}px: no sideways scrolling or script errors, header fits, dots apart, labels not clipped`, n.overflow <= 0 && !qe.length && n.fits && !n.touching && !n.clipped, JSON.stringify(n) + qe.join(' | '));
+      // The dashed "standard" line must not run through any text in the bar, and each key entry (swatch and words) must stay on one line.
+      const line = tr.querySelector('.st-line').getBoundingClientRect(); let crossed = 0;
+      for (const sp of tr.children) { const rg = document.createRange(); rg.selectNodeContents(sp); for (const r2 of rg.getClientRects()) if (r2.width > 1 && r2.left < line.right && r2.right > line.left) crossed++; }
+      const key = [...document.querySelectorAll('.stack-key span')], keyBad = key.filter(k => k.getBoundingClientRect().height > 40).length + (key.length === 2 && key.every(k => k.getClientRects().length) ? 0 : 1);
+      return { overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth, fits: row.scrollWidth <= row.clientWidth && last.right <= r.right + 1, touching, clipped, crossed, keyBad }; });
+    check(`funding ${w}px: no sideways scrolling or script errors, header fits, dots apart, labels not clipped, the standard line clear of text, the bar's key intact`, n.overflow <= 0 && !qe.length && n.fits && !n.touching && !n.clipped && !n.crossed && !n.keyBad, JSON.stringify(n) + qe.join(' | '));
     if (w === 390) { const v = await axe(q); check('funding 390px: accessibility scan: 0 violations', !v.length, v.join(', ')); }
     await q.close();
   }
@@ -536,6 +540,15 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     check('the petition count is the same on the main page, the petition page and in data/site-config.json',
       teaser.n === pc.n && pc.n === cfg.petition.count && teaser.s43.includes(cfg.petition.count.toLocaleString('en-AU') + ' signatures') && pc.read.includes(cfg.petition.read), JSON.stringify([teaser.n, pc.n, cfg.petition.count]));
     check('the main page teaser links to the petition page', teaser.link);
+    // Source S43 is copied into every page that lists sources, so a count updated on one page must be updated on all of them (npm run petition does both).
+    {
+      const stale = [];
+      for (const f of ['site/index.html', 'site/funding.html', 'site/petition.html', 'site/news.html']) {
+        const li = (read(f).match(/<li id="S43">[\s\S]*?<\/li>/) || [''])[0];
+        if (li && !li.includes(cfg.petition.count.toLocaleString('en-AU') + ' signatures when read on')) stale.push(f);
+      }
+      check('every page that lists source S43 gives the same signature count as data/site-config.json', !stale.length, stale.join(', '));
+    }
     check('petition page: no script errors, its own link is marked, every citation has its source listed', !pe.length && pc.tab.length === 1 && pc.tab[0] === 'petition.html' && pc.cites.every(i => pc.listed.includes(i)) && pc.cites.includes('S43'), JSON.stringify([pe, pc.tab, pc.cites.filter(i => !pc.listed.includes(i))]));
     await pq.close();
     for (const [w, h] of [[1280, 900], [390, 844]]) {

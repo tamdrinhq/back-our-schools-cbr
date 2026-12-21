@@ -115,8 +115,8 @@ const paradox = `<div class="views">
         <h3>Seen from the top</h3>
         <p>The ACT is the only state or territory funding its public schools above the national standard.${src('S1', 'S45')}</p>
         <div class="stack" role="img" aria-label="The ACT Government's contribution of more than 90 percent of the standard and the Australian Government's 22.5 percent together pass the 100 percent line.">
-          <div class="stack-track"><span class="st-act" style="width:${(90 / 125 * 100).toFixed(1)}%">ACT 90%+</span><span class="st-cth" style="width:${(22.5 / 125 * 100).toFixed(1)}%"><em>Aus. </em>22.5%</span><i class="st-line" style="left:${(100 / 125 * 100).toFixed(1)}%"></i></div>
-          <p class="stack-key"><i class="k-act"></i>ACT Government, more than 90%<i class="k-cth"></i>Australian Government, 22.5%</p>
+          <div class="stack-track"><span class="st-act" style="width:${(90 / 125 * 100).toFixed(1)}%">ACT 90%+</span><span class="st-cth" style="width:${(22.5 / 125 * 100).toFixed(1)}%"></span><i class="st-line" style="left:${(100 / 125 * 100).toFixed(1)}%"></i></div>
+          <p class="stack-key"><span><i class="k-act"></i>ACT Government, more than 90%</span><span><i class="k-cth"></i>Australian Government, 22.5%</span></p>
           <p class="st-axis"><span>0</span><span style="left:${(100 / 125 * 100).toFixed(1)}%">the standard, 100%</span></p>
         </div>
       </div>
@@ -264,7 +264,7 @@ const swarm = `<figure class="swarm" aria-labelledby="swH">
         <i class="sw-zero" style="left:${xp(0)}%"></i>
         ${compared.map(s => `<span class="sw-dot ${s.pct < 0 ? 'b' : 'a'}${s.pct > hi5 ? ' off' : ''}" style="left:${xp(s.pct)}%;bottom:${s.row * 15 + 6}px" title="${esc(s.name)}: ${pc(Math.abs(s.pct))} ${s.pct < 0 ? 'below' : 'above'}"></span>`).join('')}
       </div>
-      <p class="sw-axis"><span style="left:0">${lo5}%</span><span style="left:${xp(0)}%">base amount</span><span style="left:100%">+${hi5}%</span></p>
+      <p class="sw-axis"><span style="left:0">${String(lo5).replace("-", "\u2212")}%</span><span style="left:${xp(0)}%">base amount</span><span style="left:100%">+${hi5}%</span></p>
     </figure>`;
 
 const standardRows = compared.slice().sort((a, b) => a.pct - b.pct);

@@ -41,7 +41,7 @@ The code is MIT-licensed. See [`LICENSE`](LICENSE).
 
 **School locations.**
 - © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the Open Database Licence (ODbL).
-- The locations in `data/inner-north-schools.geojson`, also used for the maps on the site, come from OpenStreetMap and stay under the ODbL.
+- The locations in `data/inner-north-schools.geojson` come from OpenStreetMap and stay under the ODbL. The site's map is drawn from the same locations (`site/data.js`) and carries the same credit.
 
 **News reports and headlines** (those in the sources list, on the news page and in `data/news.csv`).
 - These are quoted briefly and linked, and they remain the publishers' copyright.

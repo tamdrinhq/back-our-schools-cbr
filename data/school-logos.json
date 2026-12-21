@@ -230,17 +230,6 @@
    163
   ]
  },
- "throsby": {
-  "src": "https://www.throsbyschool.act.edu.au/__data/assets/image/0004/531679/Throsby_SS_Logo.png",
-  "W": 1240,
-  "H": 195,
-  "crop": [
-   418,
-   22,
-   138,
-   151
-  ]
- },
  "harrison": {
   "src": "https://www.harrison.act.edu.au/__data/assets/image/0007/494233/school_logo_HarrisonS.png",
   "W": 1240,
