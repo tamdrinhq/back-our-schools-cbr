@@ -363,7 +363,7 @@ section.alt{background:var(--stone)}
 
 /* ---------- What you can do: the olive field ---------- */
 .act{color:var(--on-dark);background:var(--olive);padding:88px 0}
-.act h2,.act h3{color:var(--on-dark)}
+.act h1,.act h2,.act h3{color:var(--on-dark)}
 .act .section-head{border-top-color:var(--on-dark)}
 .act .lead{color:var(--on-dark)}
 .act a{color:var(--on-dark)}
@@ -372,8 +372,8 @@ section.alt{background:var(--stone)}
 .act-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
 /* The petition: a sheet of paper, so it is the first thing seen on the olive field. */
 .petition{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:48px;background:var(--paper);color:var(--ink-2);padding:40px;margin-bottom:48px}
-.petition h3{font:400 30px/1.25 var(--display);margin:0 0 16px}
-.petition h4{font:500 18px var(--display);margin:0 0 10px}
+.petition .pet-title{font:400 30px/1.25 var(--display);margin:0 0 16px}
+.petition .pet-h{font:500 18px var(--display);margin:0 0 10px}
 .petition ul{margin:0 0 14px;padding-left:18px}.petition li{margin-bottom:6px;font-size:15.5px;line-height:1.55}
 .petition .small{margin:0;color:var(--muted)}
 .pet-count{display:flex;align-items:baseline;gap:14px;max-width:440px;margin:20px 0 0;padding-top:14px;border-top:2px solid var(--ochre)}
@@ -381,7 +381,7 @@ section.alt{background:var(--stone)}
 .pet-count span{font-size:15px;line-height:1.45;color:var(--muted)}
 .pet-k{font:500 15.5px var(--display);color:var(--cut-text);margin:0 0 12px}
 .pet-btns{display:flex;align-items:center;flex-wrap:wrap;gap:18px;margin-top:20px}
-.act .petition h3,.act .petition h4{color:var(--ink)}
+.act .petition .pet-title,.act .petition .pet-h{color:var(--ink)}
 .act .petition a.btn{color:var(--on-dark)}
 .act .petition .link-btn{color:var(--ink);text-decoration-color:var(--line-2)}
 .act .petition sup.src a{color:var(--muted)}
@@ -601,7 +601,7 @@ ol.sources li:target{background:#F6E7C4}
   .srs-big b{font-size:64px}
   .srs-read{padding:22px 18px}
   .sum-extra ul{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .petition h3{font-size:24px}
+  .petition .pet-title{font-size:24px}
   .pet-count b{font-size:46px}
   .picto{height:96px}
   .pic-n{font-size:48px}
@@ -788,7 +788,7 @@ ol.sources.page-src{columns:1;color:var(--muted)}
 .fund-teaser span{font-size:15.5px;line-height:1.5}
 /* ---------- Petition: milestones and what happens next ---------- */
 .pet-path{grid-column:1/-1;border-top:2px solid var(--ochre);padding-top:28px;display:grid;gap:36px}
-.pet-ms h4,.pet-next-wrap h4{margin:0 0 6px}
+.pet-ms .pet-h,.pet-next-wrap .pet-h{margin:0 0 6px}
 .pet-track{position:relative;height:18px;margin:18px 0 0;border:2px solid var(--ink);background:var(--paper)}
 .pet-fill{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*100%);background:var(--ink)}
 .pet-tick{position:absolute;top:-8px;bottom:-8px;width:0;border-left:2px solid var(--ink-2)}
@@ -886,3 +886,144 @@ ol.sources.page-src{columns:1;color:var(--muted)}
   .sum-base{border:1px solid var(--ink);color:var(--ink)}
   .hero-copy>h1,.hero-copy>h1 sup.src a,.sum-base b,.sum-base sup.src a{color:var(--ink)}
 }
+
+/* The petition page, and the short petition summary on the main page (which has no asks and no steps). */
+.petition.teaser{align-items:start}
+.pet-page .section-head h1{font-size:clamp(34px,4vw,52px);margin-bottom:14px}
+.pet-page .petition{margin-bottom:28px}
+.pet-more{margin:0}
+.pet-more a{color:var(--on-dark);text-underline-offset:3px}
+
+/* ---------- With scripts off: the list of school pages that replaces the picker (index.html, inside <noscript>) ---------- */
+.nojs{color:var(--on-dark)}
+.nojs p{margin:0 0 12px}
+.nojs-list{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:2px}
+.nojs-list li{display:flex;justify-content:space-between;gap:16px;border-top:1px solid rgba(248,248,244,.2);padding:7px 0;font-size:16px}
+.nojs-list a,.nojs a{color:var(--on-dark)}
+.nojs-list span{font-variant-numeric:tabular-nums;color:var(--on-dark-2)}
+
+/* ---------- A school's own page (school/<id>.html): readable without scripts, and printable on one A4 sheet ---------- */
+.school-page{padding:44px 0 88px}
+.sp{max-width:960px}
+.sp-crumb{margin:0 0 22px;font-size:15.5px}
+.sp-head h1{font-size:clamp(34px,4.4vw,52px)}
+.sp-meta{margin:8px 0 0;color:var(--muted)}
+.sp-change{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-top:28px;border-top:var(--rule);padding-top:26px}
+.sp .delta{font:300 clamp(64px,8vw,104px)/.95 var(--display);letter-spacing:-.02em;margin:0 0 12px}
+.sp-sub{margin:0;font-size:18px;line-height:1.55;color:var(--ink);max-width:24em}
+.sp-bars{display:grid;gap:14px}
+.sp-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin:30px 0 0;border-top:var(--hair);padding-top:6px}
+.sp-facts div{padding:12px 0 4px}
+.sp-facts dt{font-size:14px;color:var(--muted)}
+.sp-facts dd{margin:2px 0 0;font:400 26px/1.25 var(--display);color:var(--ink)}
+.sp-facts .dd-note{display:block;font:400 13.5px/1.5 var(--sans);color:var(--muted)}
+.sp h2{font:500 21px/1.3 var(--display);color:var(--ink);margin:0 0 10px}
+.sp-standard,.sp-do{margin-top:34px;border-top:var(--hair);padding-top:22px}
+.sp-v{margin:0 0 14px;font:400 18px/1.35 var(--display);color:var(--ink)}
+.sp-v b{font-weight:400;font-size:34px;margin-right:4px}
+.sp-fine{margin:14px 0 0;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.sp-do ul{margin:0;padding-left:20px}
+.sp-do>ul>li{margin-bottom:8px}
+.sp-q{margin:4px 0 0;padding-left:20px}
+.sp-qrbox{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:34px;border-top:var(--hair);padding-top:22px}
+.sp-qrbox p{margin:0;max-width:26em;font-size:15.5px;overflow-wrap:anywhere}
+.qr{flex:none;width:132px;height:132px;border:1px solid var(--line-2)}
+.sp-src{margin:26px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+@media (max-width:700px){
+  .school-page{padding:28px 0 64px}
+  .sp-change{grid-template-columns:minmax(0,1fr)}
+  .sp-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sp-facts dd{font-size:23px}
+}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff}
+  body{font-size:11pt;line-height:1.45}
+  .site-head,.site-foot,.skip,#printBtn,.sp-crumb,.toast{display:none!important}
+  .school-page{padding:0}
+  .wrap.sp{max-width:none;padding:0}
+  .sp-head h1{font-size:26pt}
+  .sp-change{margin-top:10pt;padding-top:10pt;gap:12pt 24pt}
+  .sp .delta{font-size:52pt;margin-bottom:6pt}
+  .sp-sub{font-size:11.5pt}
+  .bd-bar{height:16px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bd-row .lbl{font-size:10.5pt;margin-bottom:3pt}
+  .sp-bars{gap:8pt}
+  .sp-facts{margin-top:12pt}
+  .sp-facts dd{font-size:15pt}
+  .sp-facts dt,.sp-facts .dd-note{font-size:9pt}
+  .sp-standard,.sp-do,.sp-qrbox{margin-top:12pt;padding-top:10pt}
+  .sp h2{font-size:13pt;margin-bottom:6pt}
+  .sp-v{font-size:11.5pt;margin-bottom:8pt}.sp-v b{font-size:20pt}
+  .sp-fine,.sp-src{font-size:8.5pt;line-height:1.4}
+  .sp-do{font-size:10.5pt}.sp-do>ul>li{margin-bottom:3pt}
+  .qr{width:28mm;height:28mm}
+  .sp-qrbox{gap:12pt}.sp-qrbox p{font-size:10pt}
+  sup.src{display:none}
+  a{color:inherit;text-decoration:none}
+  .sp-do a,.sp-src a{text-decoration:underline}
+  .school-page,.sp,.sp-change,.sp-facts,.sp-standard,.sp-do,.sp-qrbox{break-inside:avoid}
+}
+.school-card .more.ext{white-space:normal;font-weight:400;font-size:15.5px}
+.school-card .more-row{display:block}
+.sp-more{margin:20px 0 0;font-size:15px;color:var(--muted)}
+@media print{.sp-more{font-size:9pt;margin-top:8pt}}
+
+/* ---------- Room kept for what the scripts fill in, so the page doesn't jump while it loads ----------
+   The heights are those of Majura Primary's card and note, the school shown when none is chosen, measured at each width where they change.
+   app.js adds the class "ready" to <html> once it has filled the page in, which lifts these minimums, so a shorter school leaves no gap.
+   tools/qa.js checks that the room still matches the card at fourteen widths, so change them together if the card's content changes. */
+html:not(.ready) .combo-btn{min-height:66px}
+html:not(.ready) .houses{min-height:46px}
+html:not(.ready) .srs-mini{min-height:203px}
+html:not(.ready) .card-band .school-card{min-height:640px}
+@media (max-width:1185px){html:not(.ready) .card-band .school-card{min-height:663px}}
+@media (max-width:1105px){html:not(.ready) .card-band .school-card{min-height:804px}}
+@media (max-width:1045px){html:not(.ready) .card-band .school-card{min-height:758px}}
+@media (max-width:925px){html:not(.ready) .card-band .school-card{min-height:781px}html:not(.ready) .srs-mini{min-height:225px}}
+@media (max-width:900px){
+  html:not(.ready) .card-slot:empty{display:block}
+  html:not(.ready) .card-slot{min-height:767px}
+  html:not(.ready) .srs-mini{min-height:161px}
+}
+@media (max-width:830px){html:not(.ready) .card-slot{min-height:758px}}
+@media (max-width:682px){html:not(.ready) .card-slot{min-height:781px}}
+@media (max-width:672px){html:not(.ready) .card-slot{min-height:804px}}
+@media (max-width:632px){html:not(.ready) .srs-mini{min-height:182px}}
+@media (max-width:628px){html:not(.ready) .card-slot{min-height:850px}}
+@media (max-width:602px){html:not(.ready) .card-slot{min-height:971px}}
+@media (max-width:555px){html:not(.ready) .srs-mini{min-height:203px}}
+@media (max-width:522px){html:not(.ready) .card-slot{min-height:994px}}
+@media (max-width:506px){html:not(.ready) .card-slot{min-height:1018px}}
+@media (max-width:453px){html:not(.ready) .srs-mini{min-height:225px}}
+@media (max-width:434px){html:not(.ready) .card-slot{min-height:1042px}html:not(.ready) .houses{min-height:42px}}
+@media (max-width:430px){html:not(.ready) .card-slot{min-height:1069px}}
+@media (max-width:424px){html:not(.ready) .card-slot{min-height:1091px}html:not(.ready) .houses{min-height:40px}}
+@media (max-width:418px){html:not(.ready) .card-slot{min-height:1114px}}
+@media (max-width:414px){html:not(.ready) .card-slot{min-height:1142px}}
+@media (max-width:352px){html:not(.ready) .card-slot{min-height:1165px}}
+@media (max-width:345px){html:not(.ready) .card-slot{min-height:1216px}html:not(.ready) .houses{min-height:34px}}
+@media (max-width:335px){html:not(.ready) .card-slot{min-height:1291px}html:not(.ready) .srs-mini{min-height:246px}}
+@media (max-width:325px){html:not(.ready) .card-slot{min-height:1362px}html:not(.ready) .houses{min-height:32px}}
+
+/* ---------- "View as a table" under a chart ---------- */
+.tbl-view{margin-top:18px;border-top:var(--hair)}
+.tbl-view summary{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;list-style:none;font:500 16.5px var(--display);color:var(--ink)}
+.tbl-view summary::-webkit-details-marker{display:none}
+.tbl-view summary::before{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(-45deg);transition:transform .2s}
+.tbl-view[open] summary::before{transform:rotate(45deg) translate(-2px,-2px)}
+.tbl-view .tablewrap{background:var(--paper);border-top:var(--rule);max-height:560px;overflow:auto}
+.tbl-view th,.tbl-view td{padding:10px 14px}
+.tbl-view thead th{position:sticky;top:0;background:var(--paper);z-index:1}
+.tbl-foot{display:flex;justify-content:space-between;align-items:center;gap:4px 20px;flex-wrap:wrap;margin:0;padding:6px 0 4px}
+.tbl-foot .small{margin:0;max-width:60ch}
+@media print{.tbl-view{display:none}}
+.ev-table{display:flex;flex-wrap:wrap;gap:0 28px;margin:16px 0 0}
+
+/* ---------- The not-found page (404.html) ---------- */
+.nf-page{padding:72px 0 96px}
+.nf-page h1{font:300 clamp(36px,5vw,56px)/1.1 var(--display);color:var(--ink);margin:0 0 14px}
+.nf-links{list-style:none;margin:36px 0 0;padding:0;border-top:var(--rule);max-width:640px}
+.nf-links li{display:grid;grid-template-columns:minmax(200px,auto) 1fr;gap:6px 24px;align-items:center;padding:16px 0;border-bottom:var(--hair)}
+.nf-links span{color:var(--ink-2)}
+@media (max-width:600px){.nf-links li{grid-template-columns:1fr}}

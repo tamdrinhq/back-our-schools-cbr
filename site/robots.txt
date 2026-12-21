@@ -1,0 +1,8 @@
+# Allow everything, and point to the sitemap.
+# Search engines read this file only from the root of a web address. On github.io that is tamdrinhq.github.io/robots.txt,
+# which this repository doesn't control, so for now the sitemap is best given to Google Search Console and Bing Webmaster Tools.
+# If the site moves to its own domain, this file works as written.
+User-agent: *
+Allow: /
+
+Sitemap: https://tamdrinhq.github.io/back-our-schools-cbr/sitemap.xml

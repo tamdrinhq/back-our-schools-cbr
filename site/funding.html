@@ -34,18 +34,18 @@
       <svg viewBox="0 0 30 30" aria-hidden="true"><path fill="#15304B" fill-rule="evenodd" d="M14.2 2h1.6v8.2L23 14.5V16h5.5v12h-27V16H7v-1.5l7.2-4.3zM3.8 19h3v3.5h-3zM8 19h2.7v3.5H8zM19.3 19H22v3.5h-2.7zM23.2 19h3v3.5h-3z"/><path fill="#DDA32B" d="M15.8 2.5H23v5h-7.2zM12.5 28v-7h5v7z"/></svg>
       Back Our Schools CBR
     </a>
-    <nav class="main-nav" aria-label="Sections"><a href="index.html#students">What it means</a><a href="index.html#every-school">Every school</a><a href="index.html#act">What you can do</a><a href="funding.html" aria-current="page">Where funding goes</a><a href="news.html">News</a></nav>
+    <nav class="main-nav" aria-label="Sections"><a href="index.html#students">What it means</a><a href="index.html#every-school">Every school</a><a href="index.html#act">What you can do</a><a href="funding.html" aria-current="page">Where funding goes</a><a href="petition.html">Petition</a><a href="news.html">News</a></nav>
     <a class="btn" href="index.html#act">Take action</a>
   </div>
   <!-- Phones and narrow screens, where the section links don't fit: the three pages as tabs. -->
-  <nav class="page-tabs" aria-label="Pages"><div class="wrap"><a href="index.html">Your school</a><a href="funding.html" aria-current="page">Where funding goes</a><a href="news.html">In the news</a></div></nav>
+  <nav class="page-tabs" aria-label="Pages"><div class="wrap"><a href="index.html">Your school</a><a href="funding.html" aria-current="page">Where funding goes</a><a href="petition.html">The petition</a><a href="news.html">In the news</a></div></nav>
 </header>
 
 <main id="main" class="fund-page">
 <section class="fund-hero">
   <div class="wrap">
     <h1>Where the funding goes</h1>
-    <p class="lead">Six short chapters, told in pictures. Open "Details and sources" under a picture to see where its figures come from.</p>
+    <p class="lead">Six short chapters, told in pictures. Under each picture, "View as a table" shows its numbers, and the box below it says where they come from.</p>
     <nav class="story-nav" aria-label="In this story"><ol><li><a href="#big-budget">The size</a></li><li><a href="#how">How it reaches a school</a></li><li><a href="#five-years">Five years</a></li><li><a href="#bridge">2027</a></li><li><a href="#leaves">Against the standard</a></li><li><a href="#questions">Questions</a></li></ol></nav>
   </div>
 </section>
@@ -68,7 +68,18 @@
         <li><i class="k-dep"></i><div><b>$110.9 million, 7.9%</b> Buildings and equipment wearing out</div></li>
         <li><i class="k-rest"></i><div><b>$596.4 million, 42.4%</b> Not itemised. Public sources name staff on-costs and the central office as part of it.</div></li>
       </ul>
-    </figure><div class="views">
+    </figure><details class="tbl-view">
+      <summary>View as a table</summary>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="The 2026-27 cost of public school education, by part, scrolls sideways"><table>
+        <caption class="vh">The 2026-27 cost of public school education, by part</caption>
+        <thead><tr><th scope="col">Part</th><th scope="col">Cost ($ million)</th><th scope="col">Share of the total cost</th></tr></thead>
+        <tbody><tr><th scope="row">School budgets</th><td>699.6</td><td>49.7%</td></tr>
+        <tr><th scope="row">Buildings and equipment wearing out</th><td>110.9</td><td>7.9%</td></tr>
+        <tr><th scope="row">Not itemised</th><td>596.4</td><td>42.4%</td></tr>
+        <tr><th scope="row">Total cost</th><td>1,406.9</td><td>100.0%</td></tr></tbody>
+      </table></div>
+      <p class="tbl-foot"><span class="small">The ACT Government's payment is $1,206.5 million.</span><a class="link-btn" href="data/funding-where-it-goes.csv" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download the data (CSV)</a></p>
+    </details><div class="views">
       <div class="view">
         <h3>Seen from the top</h3>
         <p>The ACT is the only state or territory funding its public schools above the national standard.</p>
@@ -86,8 +97,8 @@
       </div>
     </div>
     </div>
-    <details class="stu-more ch-more"><summary>Details and sources</summary>
-      <div class="ch-notes"><p>A rough guide, not a like-for-like match. The Budget year runs July to June and the school year January to December, and the government warns that budgets, projections and actual spending should only be compared when they measure the same thing.</p>
+    <details class="stu-more ch-more"><summary>What is left out of school budgets, and sources</summary>
+      <div class="ch-notes"><p>A rough guide, not a like-for-like match. The Budget year runs July to June. The school year runs January to December. The government warns that budgets, projections and actual spending should only be compared when they measure the same thing.</p>
       <p>School budgets are the 2027 projected budgets of all 92 schools added together. Depreciation and amortisation is the yearly wearing out of buildings and equipment, counted as a cost but not paid out as cash. Staff on-costs that are funded centrally sit outside school budgets, and central office supports schools. The petition asks the government to publish central support so this gap can be explained.</p>
       <p class="ch-src"><span>Sources</span> <a href="#S1">S1</a> <a href="#S2">S2</a> <a href="#S3">S3</a> <a href="#S41">S41</a> <a href="#S42">S42</a> <a href="#S43">S43</a> <a href="#S45">S45</a> <a href="#S46">S46</a> <a href="#M">How we calculated</a></p></div>
     </details>
@@ -114,7 +125,7 @@
       <p class="cta"><a class="btn secondary" href="index.html#srs">See how your school compares</a></p>
     </div>
     </div>
-    <details class="stu-more ch-more"><summary>Details and sources</summary>
+    <details class="stu-more ch-more"><summary>What the standard doesn't show, and sources</summary>
       <div class="ch-notes"><p><strong>What the standard doesn't show.</strong> That students are funded below it overall. Across its whole public school system the ACT funds above the standard. That total is shared with central office, and preschool isn't covered. We haven't found a published figure for any ACT public school.</p>
       <p>The extras are called loadings. The ACT's formula is the Student Resource Allocation model, and the extra funding it gives for student needs is called equity funding.</p>
       <p class="ch-src"><span>Sources</span> <a href="#S1">S1</a> <a href="#S2">S2</a> <a href="#S3">S3</a> <a href="#S41">S41</a></p></div>
@@ -131,6 +142,19 @@
         <p class="small">The 21 schools we follow with all five years, added together. Not adjusted for inflation or pay rises.</p></figcaption>
       <ol class="tcols"><li class="tc"><span class="tc-v">$162.6m</span><div class="tc-bar"><i class="tc-needs" style="height:79.88%"></i></div><span class="tc-y">2023</span><span class="tc-p">$10,436 a student</span></li><li class="tc"><span class="tc-v">$166.0m</span><div class="tc-bar"><i class="tc-needs" style="height:81.56%"></i></div><span class="tc-y">2024</span><span class="tc-p">$10,887 a student</span></li><li class="tc"><span class="tc-v">$172.5m</span><div class="tc-bar"><i class="tc-needs" style="height:84.74%"></i></div><span class="tc-y">2025</span><span class="tc-p">$11,568 a student</span></li><li class="tc"><span class="tc-v">$203.6m</span><div class="tc-bar"><i class="tc-one" style="height:12.84%"></i><i class="tc-needs" style="height:87.16%"></i><b class="tc-actual" style="bottom:96.02%"></b></div><span class="tc-y">2026</span><span class="tc-p">$13,792 a student</span></li><li class="tc"><span class="tc-v">$193.4m</span><div class="tc-bar proj"><i class="tc-exc" style="height:0.84%"></i><i class="tc-needs" style="height:94.15%"></i></div><span class="tc-y">2027 projected</span><span class="tc-p">$13,101 a student</span></li></ol>
       <ul class="tc-key"><li><i class="tc-needs"></i>Core budget</li><li><i class="tc-one"></i>2026 one-off adjustment</li><li><i class="tc-exc"></i>2027 exceptions funding</li><li><b class="tc-actual-k"></b>2026 projected spending</li></ul>
+      <details class="tbl-view">
+      <summary>View as a table</summary>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Budgets of the 21 schools with all five years, added together, scrolls sideways"><table>
+        <caption class="vh">Budgets of the 21 schools with all five years, added together</caption>
+        <thead><tr><th scope="col">Year</th><th scope="col">Total budget</th><th scope="col">Students</th><th scope="col">Per student</th><th scope="col">One-off adjustment</th><th scope="col">Exceptions funding</th><th scope="col">Projected spending</th></tr></thead>
+        <tbody><tr><th scope="row">2023</th><td>$162.6m</td><td>15,584</td><td>$10,436</td><td>–</td><td>–</td><td>–</td></tr>
+        <tr><th scope="row">2024</th><td>$166.0m</td><td>15,252</td><td>$10,887</td><td>–</td><td>–</td><td>–</td></tr>
+        <tr><th scope="row">2025</th><td>$172.5m</td><td>14,913</td><td>$11,568</td><td>–</td><td>–</td><td>–</td></tr>
+        <tr><th scope="row">2026</th><td>$203.6m</td><td>14,761</td><td>$13,792</td><td>$26.1m</td><td>–</td><td>$195.5m</td></tr>
+        <tr><th scope="row">2027 projected</th><td>$193.4m</td><td>14,761</td><td>$13,101</td><td>–</td><td>$1.7m</td><td>–</td></tr></tbody>
+      </table></div>
+      <p class="tbl-foot"><span class="small">Dollar amounts. Students are the enrolments in each year's budget.</span><a class="link-btn" href="data/funding-five-years.csv" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download the data (CSV)</a></p>
+    </details>
     </figure>
     <div class="sm-wrap">
       <h3>The inner north, school by school</h3>
@@ -147,11 +171,30 @@
         <b>Lyneham Primary</b><span class="up">+1.4% more</span></li><li class="sm"><svg viewBox="0 0 120 44" aria-hidden="true" focusable="false"><path class="sm-line" d="M5.0 36.2L32.5 39.0L60.0 38.8L87.5 13.0L115.0 5.0"/><circle class="sm-act" cx="87.5" cy="9.1" r="3.2"/><circle class="sm-end up" cx="115.0" cy="5.0" r="3.6"/></svg>
         <b>North Ainslie Primary</b><span class="up">+1.6% more</span></li><li class="sm"><svg viewBox="0 0 120 44" aria-hidden="true" focusable="false"><path class="sm-line" d="M5.0 39.0L32.5 37.6L60.0 37.8L87.5 8.6L115.0 5.0"/><circle class="sm-act" cx="87.5" cy="14.0" r="3.2"/><circle class="sm-end up" cx="115.0" cy="5.0" r="3.6"/></svg>
         <b>Black Mountain</b><span class="up">+11.3% more</span></li></ul>
+      <details class="tbl-view">
+      <summary>View as a table</summary>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Budgets of the inner north schools, 2023 to 2027, in millions of dollars, scrolls sideways"><table>
+        <caption class="vh">Budgets of the inner north schools, 2023 to 2027, in millions of dollars</caption>
+        <thead><tr><th scope="col">School</th><th scope="col">2023</th><th scope="col">2024</th><th scope="col">2025</th><th scope="col">2026 spending</th><th scope="col">2027 budget</th><th scope="col">Change</th></tr></thead>
+        <tbody><tr><th scope="row">Majura Primary</th><td>6.70</td><td>7.23</td><td>7.35</td><td>9.19</td><td>7.96</td><td>−13.4%</td></tr>
+        <tr><th scope="row">Ainslie Primary</th><td>4.52</td><td>4.43</td><td>4.37</td><td>5.15</td><td>4.72</td><td>−8.4%</td></tr>
+        <tr><th scope="row">Turner</th><td>5.67</td><td>5.21</td><td>4.81</td><td>5.18</td><td>4.86</td><td>−6.2%</td></tr>
+        <tr><th scope="row">Campbell High</th><td>6.89</td><td>6.03</td><td>6.00</td><td>6.23</td><td>6.09</td><td>−2.2%</td></tr>
+        <tr><th scope="row">Lyneham High</th><td>10.99</td><td>11.41</td><td>12.13</td><td>13.09</td><td>13.14</td><td>0.4%</td></tr>
+        <tr><th scope="row">Dickson College</th><td>9.29</td><td>9.66</td><td>10.58</td><td>11.09</td><td>11.17</td><td>0.7%</td></tr>
+        <tr><th scope="row">O&#39;Connor Cooperative</th><td>1.24</td><td>1.35</td><td>1.42</td><td>1.58</td><td>1.60</td><td>0.8%</td></tr>
+        <tr><th scope="row">Campbell Primary</th><td>3.39</td><td>3.48</td><td>3.53</td><td>3.81</td><td>3.86</td><td>1.3%</td></tr>
+        <tr><th scope="row">Lyneham Primary</th><td>4.91</td><td>5.10</td><td>5.58</td><td>6.38</td><td>6.47</td><td>1.4%</td></tr>
+        <tr><th scope="row">North Ainslie Primary</th><td>5.95</td><td>5.87</td><td>5.88</td><td>6.65</td><td>6.76</td><td>1.6%</td></tr>
+        <tr><th scope="row">Black Mountain</th><td>7.02</td><td>7.21</td><td>7.18</td><td>10.28</td><td>11.44</td><td>11.3%</td></tr></tbody>
+      </table></div>
+      <p class="tbl-foot"><span class="small">Millions of dollars. Change compares 2027 with 2026 spending.</span><a class="link-btn" href="data/funding-inner-north-schools.csv" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download the data (CSV)</a></p>
+    </details>
+    </div><p class="small ch-link">To follow one school year by year, or to compare similar schools, use ACT Parents' <a href="https://www.actparents.org.au/images/school-funding-explorer/index.html" rel="noopener">School Funding Explorer</a>.</p>
     </div>
-    </div>
-    <details class="stu-more ch-more"><summary>Details and sources</summary>
+    <details class="stu-more ch-more"><summary>How core budget is counted, and sources</summary>
       <div class="ch-notes"><p>Core budget is the base amount plus equity funding. Dollars per student are shown under each year because enrolments change. Shirley Smith High and Aunty Agnes Shea High don't have all five years, so they are left out of the combined columns.</p>
-      <p class="ch-src"><span>Sources</span> <a href="#S1">S1</a> <a href="#S2">S2</a> <a href="#M">How we calculated</a></p></div>
+      <p class="ch-src"><span>Sources</span> <a href="#S1">S1</a> <a href="#S2">S2</a> <a href="#S50">S50</a> <a href="#M">How we calculated</a></p></div>
     </details>
   </div>
 </section>
@@ -168,9 +211,18 @@
       <figcaption><h3 id="wfInH">The 11 inner north schools</h3></figcaption>
       <ol class="wf-cols"><li class="wf-c total"><span class="wf-v">$78.6m</span><div class="wf-plot"><i class="wf-bar total" style="bottom:0;height:54.43%"></i></div><span class="wf-l">2026 projected spending</span></li><li class="wf-c step upc"><span class="wf-v up">+$1.6m</span><div class="wf-plot"><i class="wf-bar upc" style="bottom:54.43%;height:39.15%"></i></div><span class="wf-l">7 schools rise</span></li><li class="wf-c step dn"><span class="wf-v cut">−$2.1m</span><div class="wf-plot"><i class="wf-bar dn" style="bottom:40.11%;height:53.48%"></i></div><span class="wf-l">4 schools fall</span></li><li class="wf-c total"><span class="wf-v">$78.1m</span><div class="wf-plot"><i class="wf-bar total" style="bottom:0;height:40.11%"></i></div><span class="wf-l">2027 projected budgets</span></li></ol>
       <p class="small wf-note">The bars start part-way up the scale so the changes can be seen. The axis is cut at $76.5m.</p>
-    </figure>
+    </figure><details class="tbl-view">
+      <summary>View as a table</summary>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="How 2026 projected spending becomes 2027 projected budgets, scrolls sideways"><table>
+        <caption class="vh">How 2026 projected spending becomes 2027 projected budgets</caption>
+        <thead><tr><th scope="col">Schools</th><th scope="col">2026 projected spending</th><th scope="col">Schools that rise</th><th scope="col">Schools that fall</th><th scope="col">2027 projected budgets</th></tr></thead>
+        <tbody><tr><th scope="row">All 92 ACT public schools</th><td>$695.9m</td><td>50 schools, +$19.0m</td><td>42 schools, −$15.3m</td><td>$699.6m</td></tr>
+        <tr><th scope="row">The 11 inner north schools</th><td>$78.6m</td><td>7 schools, +$1.6m</td><td>4 schools, −$2.1m</td><td>$78.1m</td></tr></tbody>
+      </table></div>
+      <p class="tbl-foot"><span class="small">The data file lists all 92 schools, with the change for each.</span><a class="link-btn" href="data/funding-school-changes-2027.csv" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download the data (CSV)</a></p>
+    </details>
     </div>
-    <details class="stu-more ch-more"><summary>Details and sources</summary>
+    <details class="stu-more ch-more"><summary>How each school's change is worked out, and sources</summary>
       <div class="ch-notes"><p>Each school's change is its 2027 projected budget minus its 2026 projected spending, the government's own comparison. The 42 falling schools add to $15.3 million, the figure the petition says it would cost to hold every school at its 2026 spending.</p>
       <p>Against 2026 total budgets, which included the one-off adjustment, school budgets add to 3.1% less.</p>
       <p class="ch-src"><span>Sources</span> <a href="#S1">S1</a> <a href="#S2">S2</a> <a href="#S43">S43</a> <a href="#M">How we calculated</a></p></div>
@@ -190,9 +242,38 @@
         <span class="sw-dot b" style="left:43.41%;bottom:51px" title="Majura Primary School: 19.6% below"></span><span class="sw-dot b" style="left:69.90%;bottom:6px" title="Palmerston District Primary School: 1.1% below"></span><span class="sw-dot b" style="left:63.81%;bottom:21px" title="Ainslie Primary School: 5.3% below"></span><span class="sw-dot b" style="left:68.70%;bottom:36px" title="Throsby School: 1.9% below"></span><span class="sw-dot a" style="left:90.55%;bottom:6px" title="Turner School: 13.4% above"></span><span class="sw-dot b" style="left:38.84%;bottom:6px" title="Harrison School: 22.8% below"></span><span class="sw-dot b" style="left:56.92%;bottom:36px" title="Neville Bonner Primary School: 10.2% below"></span><span class="sw-dot b" style="left:40.56%;bottom:21px" title="Campbell High School: 21.6% below"></span><span class="sw-dot b" style="left:63.68%;bottom:6px" title="Margaret Hendry School: 5.4% below"></span><span class="sw-dot b" style="left:68.75%;bottom:51px" title="Ngunnawal Primary School: 1.9% below"></span><span class="sw-dot b" style="left:58.14%;bottom:51px" title="Shirley Smith High School: 9.3% below"></span><span class="sw-dot b" style="left:25.52%;bottom:6px" title="Lyneham High School: 32.1% below"></span><span class="sw-dot b" style="left:14.31%;bottom:6px" title="Dickson College: 40.0% below"></span><span class="sw-dot a off" style="left:100.00%;bottom:6px" title="O&#39;Connor Cooperative School: 90.3% above"></span><span class="sw-dot a" style="left:72.08%;bottom:21px" title="Franklin Primary School: 0.5% above"></span><span class="sw-dot a" style="left:73.03%;bottom:66px" title="Campbell Primary School: 1.1% above"></span><span class="sw-dot b" style="left:14.79%;bottom:21px" title="Gungahlin College: 39.6% below"></span><span class="sw-dot b" style="left:55.85%;bottom:21px" title="Lyneham Primary School: 10.9% below"></span><span class="sw-dot b" style="left:42.56%;bottom:36px" title="Amaroo School: 20.2% below"></span><span class="sw-dot b" style="left:55.71%;bottom:6px" title="North Ainslie Primary School: 11.0% below"></span><span class="sw-dot a" style="left:93.21%;bottom:21px" title="Aunty Agnes Shea High School: 15.2% above"></span><span class="sw-dot b" style="left:47.21%;bottom:6px" title="Gold Creek School: 17.0% below"></span>
       </div>
       <p class="sw-axis"><span style="left:0">-50%</span><span style="left:71.43%">base amount</span><span style="left:100%">+20%</span></p>
-    </figure><p class="small">This compares budgets with the base amount only. It doesn't show that any student is funded below the standard.</p>
+    </figure><details class="tbl-view">
+      <summary>View as a table</summary>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Each school&#39;s 2027 budget per student against the base amount, scrolls sideways"><table>
+        <caption class="vh">Each school&#39;s 2027 budget per student against the base amount</caption>
+        <thead><tr><th scope="col">School</th><th scope="col">Students K–12</th><th scope="col">Budget per student</th><th scope="col">Base amount per student</th><th scope="col">Difference</th></tr></thead>
+        <tbody><tr><th scope="row">Dickson College</th><td>989</td><td>$11,293</td><td>$18,816</td><td><span class="cut">−40.0%</span></td></tr>
+        <tr><th scope="row">Gungahlin College</th><td>1,137</td><td>$11,356</td><td>$18,816</td><td><span class="cut">−39.6%</span></td></tr>
+        <tr><th scope="row">Lyneham High</th><td>1,029</td><td>$12,769</td><td>$18,816</td><td><span class="cut">−32.1%</span></td></tr>
+        <tr><th scope="row">Harrison</th><td>1,284</td><td>$12,794</td><td>$16,574</td><td><span class="cut">−22.8%</span></td></tr>
+        <tr><th scope="row">Campbell High</th><td>413</td><td>$14,750</td><td>$18,816</td><td><span class="cut">−21.6%</span></td></tr>
+        <tr><th scope="row">Amaroo</th><td>1,521</td><td>$13,796</td><td>$17,290</td><td><span class="cut">−20.2%</span></td></tr>
+        <tr><th scope="row">Majura Primary</th><td>661</td><td>$12,036</td><td>$14,973</td><td><span class="cut">−19.6%</span></td></tr>
+        <tr><th scope="row">Gold Creek</th><td>1,263</td><td>$14,151</td><td>$17,039</td><td><span class="cut">−17.0%</span></td></tr>
+        <tr><th scope="row">North Ainslie Primary</th><td>507</td><td>$13,326</td><td>$14,973</td><td><span class="cut">−11.0%</span></td></tr>
+        <tr><th scope="row">Lyneham Primary</th><td>485</td><td>$13,340</td><td>$14,973</td><td><span class="cut">−10.9%</span></td></tr>
+        <tr><th scope="row">Neville Bonner Primary</th><td>572</td><td>$13,452</td><td>$14,973</td><td><span class="cut">−10.2%</span></td></tr>
+        <tr><th scope="row">Shirley Smith High</th><td>323</td><td>$17,066</td><td>$18,816</td><td><span class="cut">−9.3%</span></td></tr>
+        <tr><th scope="row">Margaret Hendry</th><td>672</td><td>$14,161</td><td>$14,973</td><td><span class="cut">−5.4%</span></td></tr>
+        <tr><th scope="row">Ainslie Primary</th><td>333</td><td>$14,174</td><td>$14,973</td><td><span class="cut">−5.3%</span></td></tr>
+        <tr><th scope="row">Throsby</th><td>331</td><td>$14,687</td><td>$14,973</td><td><span class="cut">−1.9%</span></td></tr>
+        <tr><th scope="row">Ngunnawal Primary</th><td>618</td><td>$14,692</td><td>$14,973</td><td><span class="cut">−1.9%</span></td></tr>
+        <tr><th scope="row">Palmerston District Primary</th><td>595</td><td>$14,813</td><td>$14,973</td><td><span class="cut">−1.1%</span></td></tr>
+        <tr><th scope="row">Franklin Primary</th><td>477</td><td>$15,041</td><td>$14,973</td><td><span class="up">0.5%</span></td></tr>
+        <tr><th scope="row">Campbell Primary</th><td>255</td><td>$15,140</td><td>$14,973</td><td><span class="up">1.1%</span></td></tr>
+        <tr><th scope="row">Turner</th><td>286</td><td>$16,977</td><td>$14,973</td><td><span class="up">13.4%</span></td></tr>
+        <tr><th scope="row">Aunty Agnes Shea High</th><td>181</td><td>$21,685</td><td>$18,816</td><td><span class="up">15.2%</span></td></tr>
+        <tr><th scope="row">O&#39;Connor Cooperative</th><td>56</td><td>$28,497</td><td>$14,973</td><td><span class="up">90.3%</span></td></tr></tbody>
+      </table></div>
+      <p class="tbl-foot"><span class="small">Specialist schools aren't compared.</span><a class="link-btn" href="data/funding-against-the-standard.csv" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download the data (CSV)</a></p>
+    </details><p class="small">This compares budgets with the base amount only. It doesn't show that any student is funded below the standard.</p>
     </div>
-    <details class="stu-more ch-more"><summary>Details and sources</summary>
+    <details class="stu-more ch-more"><summary>How to read the dots, and sources</summary>
       <div class="ch-notes"><p>This compares budgets with the base amount only. It doesn't show that any student is funded below the standard.</p>
       <p>Each dot is a school's 2027 budget divided by its students from Kindergarten to Year 12 (February 2026 census), against the estimated base amounts. Specialist schools aren't compared. O&#39;Connor Cooperative is a very small school, and the standard adds a loading for small schools on top of the base amount.</p>
       <p class="ch-src"><span>Sources</span> <a href="#S1">S1</a> <a href="#S41">S41</a> <a href="#S42">S42</a> <a href="#M">How we calculated</a></p></div>
@@ -206,11 +287,11 @@
     <div class="ch-body">
     <div class="faq"><details><summary>Is the ACT funding public schools above the national standard?</summary><p>The government says it is, and that the ACT is the only state or territory that does.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#S45">S45</a></sup> It says the ACT Government alone contributes more than 90% of the standard.<sup class="src"><a href="#S1">S1</a></sup></p></details>
       <details><summary>If the system is above the standard, why do some school budgets fall?</summary><p>Because 2027 shares funding differently between schools, not because the total shrinks. School budgets add to $699.6 million, $3.6 million (0.5%) above 2026 projected spending; 50 schools rise and 42 fall.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#S2">S2</a></sup><sup class="src"><a href="#M">M</a></sup> The government says the model is fairer because it follows student need.<sup class="src"><a href="#S1">S1</a></sup> The petition asks to hold every school at its 2026 spending for 2027 and 2028 while the model is reviewed.<sup class="src"><a href="#S43">S43</a></sup></p></details>
-      <details><summary>What does a school budget include?</summary><p>The total budget is the sum of all funding sources for a school: a base allocation, which is its cash and staffing budget, and equity funding for needs such as disability. Staff on-costs that are funded centrally aren't part of it.<sup class="src"><a href="#S2">S2</a></sup></p></details>
+      <details><summary>What does a school budget include?</summary><p>A school's total budget adds up its funding sources. One is the base allocation, its cash and staffing budget. The other is equity funding for needs such as disability. Staff on-costs that are funded centrally aren't part of it.<sup class="src"><a href="#S2">S2</a></sup></p></details>
       <details><summary>What was the one-off adjustment in 2026?</summary><p>In 2026 most schools got extra one-off funding above their needs-based allocation while the independent review was under way.<sup class="src"><a href="#S2">S2</a></sup> It ends in 2027, and 2027 budgets are compared with projected spending for 2026, not with the 2026 budget.<sup class="src"><a href="#S2">S2</a></sup> Against the 2026 budgets, which included the adjustment, school budgets add to 3.1% less.<sup class="src"><a href="#S2">S2</a></sup><sup class="src"><a href="#M">M</a></sup></p></details>
       <details><summary>What is the exceptions fund?</summary><p>The Directorate set aside $8 million in 2027 to help schools adjust, and has allocated $7,000,660 of it across 13 schools so far.<sup class="src"><a href="#S1">S1</a></sup></p></details>
       <details><summary>Are the 2027 budgets final?</summary><p>No. They are projections until enrolments are known after the February census. The government says final 2027 budgets will be published in March or April 2027.<sup class="src"><a href="#S45">S45</a></sup></p></details>
-      <details><summary>What did the independent review recommend?</summary><p>A key recommendation was that the public school system should shift from autonomous schools to a single public education system, and the Government has agreed to move in that direction.<sup class="src"><a href="#S46">S46</a></sup> The review also recommended that school funding return to the School Resource Allocation, so resources are shared across schools according to need.<sup class="src"><a href="#S2">S2</a></sup></p></details>
+      <details><summary>What did the independent review recommend?</summary><p>A key recommendation was that the public school system should shift from autonomous schools to a single public education system. The Government has agreed to move in that direction.<sup class="src"><a href="#S46">S46</a></sup> The review also recommended that school funding return to the School Resource Allocation, so resources are shared across schools according to need.<sup class="src"><a href="#S2">S2</a></sup></p></details>
       <details><summary>Why does per-student funding differ so much between schools?</summary><p>Equity loadings, school size and specialist roles all change the amount. Specialist schools, such as Black Mountain School, sit far above mainstream schools, and the base amount differs between primary and secondary students.<sup class="src"><a href="#S1">S1</a></sup><sup class="src"><a href="#S41">S41</a></sup></p></details></div>
     </div>
   </div>
@@ -230,7 +311,8 @@
         <li id="S43">ACT Legislative Assembly, <a href="https://epetitions.parliament.act.gov.au/details/e-pet-112-26" rel="noopener">E-petition e-PET-112-26</a>, posted 14 Dec 2026, closes 28 Jan 2027. 1,192 signatures when read on 21 Dec 2026.</li>
         <li id="S45">ACT Government, <a href="https://www.cmtedd.act.gov.au/open_government/inform/act_government_media_releases/rachel-stephen-smith-mla-media-releases/2026/act-public-schools-budget-update" rel="noopener">ACT public schools budget update</a> (media release), 26 Nov 2026. Accessed 20 Dec 2026.</li>
         <li id="S46">ACT Government, <a href="https://www.treasury.act.gov.au/__data/assets/pdf_file/0011/3080765/ACT-Budget-2026-27-Statement-F.pdf" rel="noopener">ACT Budget 2026-27, Statement F</a> (Education Directorate; PDF). Table 13, Public School Education: total cost $1,406.9 million, Controlled Recurrent Payments $1,206.5 million, depreciation and amortisation $110.9 million. Accessed 21 Dec 2026.</li>
-        <li id="M"><strong>How we calculated.</strong> School budgets total: the 2027 projected total budget of each of the 92 schools in S1, added ($699,553,315). 2026 projected spending: the same schools' projected actual expenditure in S2 ($695,917,247); the government uses it as the baseline for 2027. A school rises or falls by the difference. The 42 falling schools add to −$15,348,588 and the 50 rising schools to $18,984,656. Five-year totals use the 21 schools we follow with data for every year (S1, S2). The comparison with the standard uses each school's 2027 budget per student from Kindergarten to Year 12, against $14,973 for primary and $18,816 for secondary students, as on the main page; specialist schools aren't compared. Cost and payment figures are from Table 13 of S46: total cost $1,406,901,000, payment $1,206,474,000, depreciation $110,914,000. "Everything else" is the total cost less school budgets and depreciation; it mixes a budget year with a school year, so it is a rough guide. Details: data/METHODOLOGY.md.</li>
+        <li id="S50">ACT Parents, <a href="https://www.actparents.org.au/images/school-funding-explorer/index.html" rel="noopener">School Funding Explorer</a>: each ACT public school's budget and enrolments from 2023 to 2027, with similar schools side by side. Its data was checked by ACT Parents on 26 Nov 2026; page read 21 Dec 2026. It doesn't compare schools with the national standard.</li>
+        <li id="M"><strong>How we calculated.</strong> School budgets total: the 2027 projected total budgets of all 92 schools in S1, added up ($699,553,315). 2026 projected spending: the same schools' projected actual expenditure in S2 ($695,917,247). The government uses it as the baseline for 2027. A school rises or falls by the difference. The 42 falling schools add to −$15,348,588 and the 50 rising schools to $18,984,656. Five-year totals use the 21 schools we follow with data for every year (S1, S2). The comparison with the standard uses each school's 2027 budget per student from Kindergarten to Year 12. It is set against $14,973 for primary and $18,816 for secondary students, as on the main page. Specialist schools aren't compared. Cost and payment figures are from Table 13 of S46. Total cost is $1,406,901,000, the payment is $1,206,474,000 and depreciation is $110,914,000. "Everything else" is the total cost less school budgets and depreciation. It mixes a budget year with a school year, so it is a rough guide. Details: data/METHODOLOGY.md.</li>
       </ol>
       <p class="small">The full list, with notes, is in <a href="index.html#sources">Sources and method</a> on the main page.</p>
     </details>

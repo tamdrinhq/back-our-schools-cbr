@@ -31,7 +31,9 @@
 | 📖 **Where the funding goes** | A second page that tells the story with pictures, each with its details and sources folded under it: where the $1.2 billion goes, how funding reaches a school, five years of budgets, the 2027 reshuffle as a waterfall, and where schools sit against the national standard. On the main page, a bar shows where the chosen school's change comes from. |
 | 📏 **The national funding standard** | For each school, its budget per student beside the Schooling Resource Standard (SRS) base amount, with what that does and doesn't show and a question to ask. A short note under the school picker gives the answer for the chosen school. |
 | 📰 **In the news** | A separate page listing news and opinion about the 2027 budgets, newest first, with a link to each publisher. Filter by type (news, opinion, editorial, letters, government statement) and by access (free or subscription). |
-| 🖊️ **Petition** | Links to the Assembly e-petition (ACT residents, closes 28 January 2027) and shows its signature count with the date it was read, a milestone bar, and what happens next in the Assembly. The buttons hide themselves after it closes. |
+| 🖊️ **Petition** | Its own page for the Assembly e-petition (ACT residents, closes 28 January 2027): what it asks, the signature count with the date it was read, a milestone bar, and what happens next in the Assembly. A short version sits on the main page. The buttons hide themselves after it closes. |
+| 🖨️ **A page for each school** | One page for each of the 23 schools (`site/school/`): its change, funding per student, and place against the funding standard, with a QR code to the full guide. It prints on one A4 sheet, for a P&C noticeboard, and works without JavaScript. |
+| 📊 **Tables and downloads** | Every chart has a "View as a table" box and a CSV of the same numbers (`site/data/`). Under a school's card, a link goes to ACT Parents' School Funding Explorer for the budget year by year. |
 | 🔗 **Every figure sourced** | Every number has a small link (S1, S12…) to the official page or news report it comes from. |
 | 🖼️ **Shareable image cards** | Each school has a square and a wide image, ready for Facebook, Instagram or a P&C group. The wide image is also the preview when someone shares a link. |
 | 🎒 **What it means for students** | Shows what the cuts can mean in class: fewer learning support assistants, bigger classes, support that moves. Includes Majura's reported LSA numbers, what the evidence says, the government's view and questions to ask your school. |
@@ -63,7 +65,10 @@ flowchart LR
   F --> G["site/cards/<br/>image cards"]
   F --> H["site/s/<br/>share pages"]
   F --> D
+  C --> J["tools/build-schools.js<br/>build-petition.js<br/>build-funding.js<br/>build-news.js"]
+  J --> K["school/, petition.html,<br/>funding.html, news.html"]
   D --> I["tools/qa.js<br/>automated checks"]
+  K --> I
 ```
 
 - **A plain static site.** It's only HTML, CSS and JavaScript, with no server and nothing to compile. It runs free on GitHub Pages.
@@ -75,7 +80,7 @@ flowchart LR
 
 **Preview.** Download or clone the repository and double-click `site/index.html`. Nothing else is needed.
 
-**Publish on GitHub Pages.** The repository includes a workflow, [`.github/workflows/pages.yml`](.github/workflows/pages.yml), that publishes the `site/` folder on every push to `main`.
+**Publish on GitHub Pages.** The repository includes a workflow, [`.github/workflows/pages.yml`](.github/workflows/pages.yml), that runs `npm run qa` on every push to `main` and, only if every check passes, publishes the `site/` folder. If a check fails, nothing is published and the live site stays as it was; open the run under the **Actions** tab to see which check failed.
 1. In the repository, go to **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
 2. Push to `main`.
 3. Check the **Actions** tab. When the run turns green, the site is live at the address it shows.
@@ -97,18 +102,21 @@ Then rebuild the cards and share pages. The same command also updates the link-p
 npm install
 ```
 
-This installs what the tools need (`puppeteer-core`, `axe-core` and the two font packages) into `node_modules/`, which git ignores. The tools find Chrome or Edge by themselves on Windows, macOS and Linux.
+This installs what the tools need (`puppeteer-core`, `axe-core`, `qrcode` and the two font packages) into `node_modules/`, which git ignores. `package-lock.json` is committed so the publishing workflow installs the same versions. The tools find Chrome or Edge by themselves on Windows, macOS and Linux.
 
 ```bash
-npm run cards     # rebuild the image cards and share pages
-npm run news      # rebuild the news page from data/news.csv
-npm run funding   # rebuild the funding page from the data files in data/
-npm run qa        # run the checks
+npm run cards       # rebuild the image cards and share pages
+npm run news        # rebuild the news page and its coverage table from data/news.csv
+npm run funding     # rebuild the funding page, its tables and CSVs from the data files in data/
+npm run petition    # rebuild the petition page and the main page's petition summary from data/site-config.json
+npm run schools     # rebuild the 23 school pages and the school list shown without JavaScript
+npm run sitefiles   # rebuild sitemap.xml, 404.html and robots.txt
+npm run qa          # run the checks
 ```
 
 If your browser is somewhere unusual, pass its path, for example `npm run qa -- "C:\Program Files\Google\Chrome\Application\chrome.exe"`.
 
-The checks cover 4 screen sizes, accessibility (axe-core, at desktop, tablet and phone widths), citations, the school picker, sharing, the emails, the image pop-up, the funding standard figures, the petition's closing date and signature count, the news page, icons, link previews, and that generated files match their sources. Each check prints `PASS` or `FAIL`, and the run exits with 1 if anything fails.
+The checks cover 4 screen sizes, accessibility (axe-core, at desktop, tablet and phone widths), citations, the school picker, sharing, the emails, the image pop-up, the funding standard figures, the petition's closing date and signature count, the news page, each school page (its figures against the card, its QR code, one printed A4 sheet), the tables and CSVs, the sitemap and 404 page, the room kept for the card while the page loads, the publishing workflow, icons, link previews, and that generated files match their sources. Each check prints `PASS` or `FAIL`, and the run exits with 1 if anything fails.
 
 **Update the figures.**
 1. The ACT budget pages ([S1](https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets), [S2](https://www.act.gov.au/education-and-training/supporting-education-in-the-act/act-public-school-budgets/past-school-budgets)) block automated downloads, so copy their tables from a browser.
@@ -128,7 +136,9 @@ The checks cover 4 screen sizes, accessibility (axe-core, at desktop, tablet and
 
 **Update the funding page.** The page is generated, so edit the figures in `data/act-2027-all-schools.csv` (S1), `data/act-2026-school-budgets.csv` (S2's 2026 table) and `data/act-budget-2026-27.json` (Budget Statement F, S46), or the wording in `tools/build-funding.js`, then run `npm run funding` and `npm run qa`. The generator stops with a message if the two budget tables stop matching school for school, or if a source it cites is missing from `site/index.html`.
 
-**Update the petition count.** Change the number and date in the petition panel of `site/index.html` (`class="pet-count"`), update the `"passed N signatures"` floor in the countdown (`#countdown`) when a new hundred is crossed, update the S43 entry and check dates in `#sources` and the footer, then run `npm run qa`.
+**Update the petition count.** Change `petition.count` and `petition.read` in [`data/site-config.json`](data/site-config.json) and run `npm run petition`: it rewrites the petition page, the summary on the main page and the count in S43. Then update the `"passed N signatures"` floor in the countdown (`#countdown` in `site/index.html`) when a new hundred is crossed, and the check dates in the footer, and run `npm run qa`.
+
+**Add or change a school page.** School pages are generated from `site/data.js` and `site/srs.js` by `npm run schools`, which also rewrites the school list that shows when JavaScript is off. Run `npm run sitefiles` afterwards so `sitemap.xml` lists every page.
 
 **Update the funding standard figures.** Change the two base amounts in `data/build_srs.py` (or the year levels in `data/act-2026-census-by-level.csv`), then run `python3 data/build_srs.py`.
 
@@ -140,17 +150,21 @@ site/                 the website (this folder is what gets published)
   news.html           the news page        (generated from data/news.csv)
   news.js             the news filters     (the page works without it)
   funding.html        the funding page     (generated by tools/build-funding.js)
+  petition.html       the petition page    (generated by tools/build-petition.js)
+  petition.js         petition open/closed, steps and share button (used by the main page and petition page)
+  school/             one page for each school, printable on A4 (generated by tools/build-schools.js)
+  sitemap.xml  robots.txt  404.html   (generated by tools/build-sitefiles.js)
   styles.css          design (one section per component)
   app.js              map, school picker, funding standard note, sharing, pop-up
   data.js             school data          (generated from data/)
   impacts.js          school-reported impacts (see research/school-impacts.md)
   srs.js              funding standard     (generated by data/build_srs.py)
   logos.js            school crest crops   (a copy of data/school-logos.json)
-  data/               downloadable CSV copy (matches data/inner-north-school-budgets.csv)
+  data/               downloadable CSVs: the budgets table (matches data/inner-north-school-budgets.csv) and one for each chart (generated with the funding and news pages)
   cards/  s/          image cards and share pages (generated by tools/build-cards.js)
   fonts/ icons/ brand/
 data/                 budget data, census levels, news list, method, site address, build scripts
-tools/                build-cards.js, build-news.js, build-funding.js, qa.js (npm run cards / news / funding / qa); page-shell.js (header, footer and sources shared by the generated pages) and csv.js are shared
+tools/                build-cards.js, build-news.js, build-funding.js, build-petition.js, build-schools.js, build-sitefiles.js, qa.js (npm run cards / news / funding / petition / schools / sitefiles / qa); page-shell.js (header, footer, sources, tables and CSVs shared by the generated pages) and csv.js are shared
 package.json          the tools' packages, and the font packages the site's fonts come from
 research/             SOURCES.md, VALIDATION.md, school-impacts.md
 docs/                 screenshots for this README

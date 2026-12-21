@@ -7,7 +7,7 @@
 // The list is complete without JavaScript. site/news.js adds the filter buttons on top.
 const fs = require('fs'), path = require('path');
 const csv = require('./csv');
-const { ROOT, read, config, esc, fail, page } = require('./page-shell');
+const { ROOT, read, config, esc, fail, page, writeCsv, tableView } = require('./page-shell');
 const KINDS = ['News', 'Opinion', 'Editorial', 'Letters', 'Government statement'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -49,12 +49,21 @@ for (const r of asc) { const w = weeks.find(w => w.start === monday(r.date)); (w
 const colsData = [{ label: 'Earlier', start: null, items: earlier }, ...weeks];
 const peak = Math.max(...colsData.map(c => c.items.length));
 const fmtWeek = s => { const [, m, d] = s.split('-').map(Number); return `${d} ${MONTHS[m - 1].slice(0, 3)}`; };
+const weekName = c => c.label || 'Week of ' + fmtWeek(c.start);
+const covTable = tableView({
+  caption: 'Stories each week, by type', head: ['Week', ...KINDS, 'All'],
+  rows: colsData.map(c => [weekName(c), ...KINDS.map(k => c.items.filter(r => r.kind === k).length || '\u2013'), c.items.length]),
+  csv: writeCsv('news-coverage-by-week', ['week_starting', ...KINDS.map(k => k.toLowerCase().replace(/ /g, '_')), 'all'],
+    colsData.map(c => [c.start || 'earlier', ...KINDS.map(k => c.items.filter(r => r.kind === k).length), c.items.length])),
+  note: 'Number of stories listed on this page. Weeks start on Monday.'
+});
 const chart = `<figure class="cov" aria-labelledby="covH">
       <figcaption><h2 class="h3" id="covH">Coverage week by week</h2><p class="small">Each square is one story. The week starts on the Monday shown. ${earlier.length} earlier ${earlier.length === 1 ? 'story is' : 'stories are'} counted at the left. The busiest week has ${peak} stories.</p></figcaption>
       <div class="cov-chart" role="img" tabindex="0" aria-label="${esc(colsData.map(c => `${c.label || 'Week of ' + fmtWeek(c.start)}: ${c.items.length}`).join('; '))}">
 ${colsData.map(c => `        <div class="cov-col"><div class="cov-stack">${[...c.items].sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind)).map(r => `<i class="k-${KINDS.indexOf(r.kind)}"></i>`).join('')}</div><span class="cov-n">${c.items.length}</span><span class="cov-w">${c.label || fmtWeek(c.start)}</span></div>`).join('\n')}
       </div>
       <ul class="cov-key">${KINDS.map((k, i) => `<li><i class="k-${i}"></i>${k}</li>`).join('')}</ul>
+      ${covTable}
     </figure>`;
 
 const count = (f) => rows.filter(f).length;

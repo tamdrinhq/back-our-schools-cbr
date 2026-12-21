@@ -283,7 +283,7 @@
         <div><dt>2026 spending</dt><dd>${mill(s.budgets['2026'].projActual)}${src('S2')}</dd></div>
         <div><dt>Per student, 2027</dt><dd>${money(ps27(s))}<span class="dd-note">${ord(perRank(s))} of 92${src('S1', 'M')}</span></dd></div>
         <div><dt>${less ? 'Reduction rank' : 'Across the ACT'}</dt><dd>${less ? ord(cutRank(s)) : 'Gets more'}<span class="dd-note">${less ? (cutRank(s) === 1 ? 'largest of 92' : 'of 92 schools') : 'than it spends in 2026'}${src('M')}</span></dd></div></dl></div>
-      <div class="c-rep">${impacts(s)}<a class="more" href="#breakdown">Why it changes</a></div>`;
+      <div class="c-rep">${impacts(s)}<a class="more" href="#breakdown">Why it changes</a><span class="more-row"><a class="more ext" href="https://www.actparents.org.au/images/school-funding-explorer/index.html" rel="noopener">Budget since 2023, from ACT Parents</a>${src('S50')}</span></div>`;
   }
 
   // ---------- What the school community has said (impacts.js) ----------
@@ -374,7 +374,8 @@
 
   // ---------- Sources are folded away: open them when a citation, "calc" or a link to the section is followed ----------
   const srcBox = $('srcBox');
-  const openSources = id => { const t = id && $(id); if (t && (id === 'sources' || srcBox.contains(t))) { srcBox.open = true; return t; } };
+  const numBox = $('numBox'); // the table of every number: opened by "View as a table" under the chart
+  const openSources = id => { const t = id && $(id); if (t && numBox && (id === 'numbers' || id === 'numBox')) numBox.open = true; if (t && (id === 'sources' || srcBox.contains(t))) { srcBox.open = true; return t; } };
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) openSources(a.getAttribute('href').slice(1)); });
   addEventListener('hashchange', () => { const t = openSources(location.hash.slice(1)); if (t) t.scrollIntoView(); });
   addEventListener('beforeprint', () => { srcBox.open = true; });
@@ -471,16 +472,6 @@
     } catch (err) { if (!err || err.name !== 'AbortError') toast('Sharing isn\'t available here. Use Download image instead.'); }
   };
   if ($('shareSite')) $('shareSite').onclick = () => share(null);
-  const PETITION_URL = 'https://epetitions.parliament.act.gov.au/details/e-pet-112-26';
-  if ($('sharePet')) $('sharePet').onclick = async () => {
-    const data = { title: 'ACT e-petition on 2027 school budgets', text: 'ACT residents can sign this Assembly petition about 2027 public school budgets (closes 28 January 2027):', url: PETITION_URL };
-    if (navigator.share && isWeb && (!navigator.canShare || navigator.canShare(data))) {
-      try { await navigator.share(data); return; }
-      catch (e) { if (e && e.name === 'AbortError') return; }
-    }
-    const full = data.text + ' ' + PETITION_URL;
-    try { await copyText(full); toast('Petition link copied'); } catch (e) { showLink(full); }
-  };
   if ($('copyMotion')) $('copyMotion').onclick = () => copyText($('motionText').textContent).then(() => toast('Motion copied'), () => showLink($('motionText').textContent));
 
   // ---------- What you can do: email the five Members for Kurrajong, share the card ----------
@@ -554,32 +545,13 @@
   // on every page load, at Canberra midnight if the page stays open, and when a phone brings the tab back.
   (function countdown() {
     const el = $('countdown'); if (!el) return;
-    const FEB = Date.UTC(2027, 1, 1), MAR = Date.UTC(2027, 2, 1), PETITION_CLOSES = Date.UTC(2027, 0, 28);
-    const canberraToday = () => {
-      try {
-        const p = Object.fromEntries(new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', year: 'numeric', month: 'numeric', day: 'numeric' })
-          .formatToParts(new Date()).map(x => [x.type, x.value]));
-        return Date.UTC(+p.year, +p.month - 1, +p.day);
-      } catch (e) { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); }
-    };
+    const FEB = Date.UTC(2027, 1, 1), MAR = Date.UTC(2027, 2, 1);
+    const canberraToday = window.canberraToday; // petition.js, which also keeps the petition's own dates
     let shown = null;
     function render() {
       const today = canberraToday();
       if (today === shown) return;
       shown = today;
-      // The petition takes signatures up to and including its closing date.
-      const closed = today > PETITION_CLOSES;
-      document.querySelectorAll('[data-petition-open]').forEach(e => (e.hidden = closed));
-      document.querySelectorAll('[data-petition-closed]').forEach(e => (e.hidden = !closed));
-      // "What happens next" in the petition panel: a dated step is done once its day has passed (Canberra date).
-      const steps = [...document.querySelectorAll('.pet-next li')];
-      steps.forEach(li => {
-        const [y, m, d] = (li.dataset.date || '').split('-').map(Number);
-        li.classList.toggle('done', !!y && today > Date.UTC(y, m - 1, d));
-        li.classList.remove('now');
-      });
-      const upNext = steps.find(li => !li.classList.contains('done'));
-      if (upNext) upNext.classList.add('now');
       if (today >= MAR) { el.hidden = true; return; } // after February the band stays hidden
       const days = Math.round((FEB - today) / 864e5);
       if (days > 0) {
@@ -598,6 +570,7 @@
   srsTable();
   const start = location.hash.slice(1);
   select(byId[start] ? start : 'majura-primary', false);
+  document.documentElement.classList.add('ready'); // lifts the room styles.css keeps for the school note and card while the page loads
   // A school link opened while the page is already open (e.g. pasted into the address bar) changes only the hash.
   addEventListener('hashchange', () => { const id = location.hash.slice(1); if (byId[id] && id !== current) select(id, false); });
   // The map is drawn to its size, so redraw when that changes, and once the fonts have loaded (labels are measured).

@@ -5,7 +5,7 @@
 // Every figure carries a source chip that links to the list at the foot of the page, and tools/qa.js checks the page.
 const fs = require('fs'), path = require('path');
 const csv = require('./csv');
-const { ROOT, read, esc, fail, sourceItems, page } = require('./page-shell');
+const { ROOT, read, esc, fail, sourceItems, page, writeCsv, tableView } = require('./page-shell');
 
 // ---------- Data ----------
 const s2 = csv(read('data/act-2026-school-budgets.csv'));
@@ -59,7 +59,7 @@ YEARS.forEach(y => { Y[y].per = Y[y].total / Y[y].enrol; });
 const specialist = s => /specialist/i.test(s.type);
 const srs = s => {
   const [, k6, sec] = SRS.levels[s.id], n = k6 + sec, base = k6 * SRS.primary + sec * SRS.secondary;
-  return { pct: (s.budgets['2027'].total / base - 1) * 100, n };
+  return { pct: (s.budgets['2027'].total / base - 1) * 100, n, per: s.budgets['2027'].total / n, basePer: base / n };
 };
 const compared = tracked.filter(s => !specialist(s)).map(s => ({ name: s.name, ...srs(s) }));
 const below = compared.filter(s => s.pct < 0);
@@ -100,6 +100,15 @@ const sysFigure = `<figure class="sys" aria-labelledby="sysH">
       </ul>
     </figure>`;
 
+const dm = v => (v / 1000).toLocaleString('en-AU', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const sysParts = [['School budgets', SCH], ['Buildings and equipment wearing out', DEP], ['Not itemised', REST], ['Total cost', COST]];
+const sysTable = tableView({
+  caption: 'The 2026-27 cost of public school education, by part', head: ['Part', 'Cost ($ million)', 'Share of the total cost'],
+  rows: sysParts.map(([n, v]) => [n, dm(v), pctOfCost(v)]),
+  csv: writeCsv('funding-where-it-goes', ['part', 'cost_million_dollars', 'share_of_total_cost_percent'], sysParts.map(([n, v]) => [n, (v / 1000).toFixed(1), (v / COST * 100).toFixed(1)])),
+  note: `The ACT Government's payment is $${dm(PAY)} million.${src('S46')}`
+});
+
 const CAVEAT = "This compares budgets with the base amount only. It doesn't show that any student is funded below the standard.";
 const paradox = `<div class="views">
       <div class="view">
@@ -118,7 +127,7 @@ const paradox = `<div class="views">
         <p class="small">${CAVEAT}</p>
       </div>
     </div>`;
-const notes1 = `<p>A rough guide, not a like-for-like match. The Budget year runs July to June and the school year January to December, and the government warns that budgets, projections and actual spending should only be compared when they measure the same thing.${src('S2')}</p>
+const notes1 = `<p>A rough guide, not a like-for-like match. The Budget year runs July to June. The school year runs January to December. The government warns that budgets, projections and actual spending should only be compared when they measure the same thing.${src('S2')}</p>
       <p>School budgets are the 2027 projected budgets of all ${T.n} schools added together.${src('S1', 'M')} Depreciation and amortisation is the yearly wearing out of buildings and equipment, counted as a cost but not paid out as cash.${src('S46')} Staff on-costs that are funded centrally sit outside school budgets,${src('S2')} and central office supports schools.${src('S3')} The petition asks the government to publish central support so this gap can be explained.${src('S43')}</p>`;
 
 // ---------- Chapter 2: how funding reaches a school ----------
@@ -165,16 +174,34 @@ const spark = s => {
 const innerTracked = tracked.filter(s => s.group === 'inner-north');
 const left = tracked.filter(s => !five.includes(s)).map(s => s.name.replace(/ School$/, ''));
 const notes3 = `<p>Core budget is the base amount plus equity funding.${src('S2')} Dollars per student are shown under each year because enrolments change. ${left.length ? `${left.join(' and ')} ${left.length === 1 ? "doesn't" : "don't"} have all five years, so ${left.length === 1 ? 'it is' : 'they are'} left out of the combined columns.${src('S1', 'S2')}` : ''}</p>`;
+const dol = v => Math.round(v);
+const yearRows = YEARS.map(y => [y + (y === '2027' ? ' projected' : ''), mm(Y[y].total), Y[y].enrol.toLocaleString('en-AU'), dollars(Y[y].per), y === '2026' ? mm(Y[y].oneOff) : '\u2013', y === '2027' ? mm(Y[y].exc) : '\u2013', y === '2026' ? mm(Y[y].pa) : '\u2013']);
+const yearTable = tableView({
+  caption: `Budgets of the ${five.length} schools with all five years, added together`, head: ['Year', 'Total budget', 'Students', 'Per student', 'One-off adjustment', 'Exceptions funding', 'Projected spending'], rows: yearRows,
+  csv: writeCsv('funding-five-years', ['year', 'total_budget', 'students', 'budget_per_student', 'one_off_adjustment_2026', 'exceptions_funding_2027', 'projected_spending_2026'],
+    YEARS.map(y => [y, dol(Y[y].total), Y[y].enrol, dol(Y[y].per), y === '2026' ? dol(Y[y].oneOff) : '', y === '2027' ? dol(Y[y].exc) : '', y === '2026' ? dol(Y[y].pa) : ''])),
+  note: `Dollar amounts. Students are the enrolments in each year's budget.${src('S1', 'S2')}`
+});
+const m2 = v => v == null ? '\u2013' : (v / 1e6).toFixed(2);
+const schoolRows = innerTracked.map(s => [esc(s.name.replace(/ School$/, '')), ...['2023', '2024', '2025'].map(y => m2(s.budgets[y] && s.budgets[y].total)), m2(s.budgets['2026'].projActual), m2(s.budgets['2027'].total), pc(s.change['vs2026ProjectedActual_pct'])]);
+const schoolTable = tableView({
+  caption: 'Budgets of the inner north schools, 2023 to 2027, in millions of dollars', head: ['School', '2023', '2024', '2025', '2026 spending', '2027 budget', 'Change'], rows: schoolRows,
+  csv: writeCsv('funding-inner-north-schools', ['school', 'total_budget_2023', 'total_budget_2024', 'total_budget_2025', 'projected_spending_2026', 'total_budget_2027', 'change_percent'],
+    innerTracked.map(s => [s.name, ...['2023', '2024', '2025'].map(y => s.budgets[y] ? s.budgets[y].total : ''), s.budgets['2026'].projActual, s.budgets['2027'].total, s.change['vs2026ProjectedActual_pct'].toFixed(1)])),
+  note: `Millions of dollars. Change compares 2027 with 2026 spending.${src('S1', 'S2')}`
+});
 const traj = `<figure class="traj" aria-labelledby="trajH">
       <figcaption><h3 id="trajH" class="vh">Five years of school budgets</h3>
         <p class="small">The ${five.length} schools we follow with all five years, added together. Not adjusted for inflation or pay rises.${src('S1', 'S2', 'M')}</p></figcaption>
       <ol class="tcols">${YEARS.map(col).join('')}</ol>
       <ul class="tc-key"><li><i class="tc-needs"></i>Core budget</li><li><i class="tc-one"></i>2026 one-off adjustment</li><li><i class="tc-exc"></i>2027 exceptions funding</li><li><b class="tc-actual-k"></b>2026 projected spending</li></ul>
+      ${yearTable}
     </figure>
     <div class="sm-wrap">
       <h3>The inner north, school by school</h3>
       <p class="small">Each line runs from 2023 to 2027. Open dot: 2026 projected spending. Solid dot: 2027 budget.${src('S1', 'S2')}</p>
       <ul class="sm-grid">${innerTracked.map(spark).join('')}</ul>
+      ${schoolTable}
     </div>`;
 
 // ---------- Chapter 4: the bridge ----------
@@ -205,6 +232,17 @@ const bridgeIn = bridge('wfIn', `The ${inner.length} inner north schools`, ``,
   [{ label: `${IN.up.length} schools rise`, delta: IN.upSum }, { label: `${IN.cut.length} schools fall`, delta: IN.cutSum }],
   { label: '2027 projected budgets', value: IN.tb27 });
 
+const innerKeys = new Set(inner.map(i => plain(i.name)));
+const flagged = all.filter(a => innerKeys.has(plain(a.name))).length;
+if (flagged !== inner.length) fail(`Matched ${flagged} of ${inner.length} inner north schools in the list of all schools`);
+const bridgeRows = [[`All ${T.n} ACT public schools`, mm(T.pa), `${T.up.length} schools, ${m1s(T.upSum)}`, `${T.cut.length} schools, ${m1s(T.cutSum)}`, mm(T.tb27)],
+  [`The ${inner.length} inner north schools`, mm(IN.pa), `${IN.up.length} schools, ${m1s(IN.upSum)}`, `${IN.cut.length} schools, ${m1s(IN.cutSum)}`, mm(IN.tb27)]];
+const bridgeTable = tableView({
+  caption: 'How 2026 projected spending becomes 2027 projected budgets', head: ['Schools', '2026 projected spending', 'Schools that rise', 'Schools that fall', '2027 projected budgets'], rows: bridgeRows,
+  csv: writeCsv('funding-school-changes-2027', ['school', 'inner_north', 'students_2026', 'projected_spending_2026', 'projected_budget_2027', 'change', 'change_percent'],
+    all.map(a => [a.name, innerKeys.has(plain(a.name)) ? 'yes' : 'no', a.enrol, a.pa, a.tb27, a.d, (a.d / a.pa * 100).toFixed(1)])),
+  note: `The data file lists all ${T.n} schools, with the change for each.${src('S1', 'S2', 'M')}`
+});
 const notes4 = `<p>Each school's change is its 2027 projected budget minus its 2026 projected spending, the government's own comparison.${src('S1', 'S2', 'M')} The ${T.cut.length} falling schools add to ${m1(T.cutSum)}, the figure the petition says it would cost to hold every school at its 2026 spending.${src('S43', 'M')}</p>
       <p>Against 2026 total budgets, which included the one-off adjustment, school budgets add to ${pc(Math.abs(T.tb27 / T.tb26 - 1) * 100)} ${T.tb27 < T.tb26 ? 'less' : 'more'}.${src('S2', 'M')}</p>`;
 
@@ -229,6 +267,14 @@ const swarm = `<figure class="swarm" aria-labelledby="swH">
       <p class="sw-axis"><span style="left:0">${lo5}%</span><span style="left:${xp(0)}%">base amount</span><span style="left:100%">+${hi5}%</span></p>
     </figure>`;
 
+const standardRows = compared.slice().sort((a, b) => a.pct - b.pct);
+const standardTable = tableView({
+  caption: "Each school's 2027 budget per student against the base amount", head: ['School', 'Students K\u201312', 'Budget per student', 'Base amount per student', 'Difference'],
+  rows: standardRows.map(s => [esc(s.name.replace(/ School$/, '')), s.n.toLocaleString('en-AU'), dollars(s.per), dollars(s.basePer), `<span class="${s.pct < 0 ? 'cut' : 'up'}">${pc(s.pct)}</span>`]),
+  csv: writeCsv('funding-against-the-standard', ['school', 'students_k12', 'budget_per_student_2027', 'base_amount_per_student_2027', 'difference_percent'],
+    standardRows.map(s => [s.name, s.n, Math.round(s.per), Math.round(s.basePer), s.pct.toFixed(1)])),
+  note: `Specialist schools aren't compared.${src('S1', 'S41', 'S42', 'M')}`
+});
 const notes5 = `<p>${CAVEAT}${src('S41')}</p>
       <p>Each dot is a school's 2027 budget divided by its students from Kindergarten to Year 12 (February 2026 census), against the estimated base amounts.${src('S1', 'S41', 'S42', 'M')} Specialist schools aren't compared.${off.length ? ` ${off.map(s => esc(s.name.replace(/ School$/, ''))).join(' and ')} ${off.length === 1 ? 'is' : 'are'} a very small school, and the standard adds a loading for small schools on top of the base amount.${src('S41')}` : ''}</p>`;
 
@@ -236,33 +282,39 @@ const notes5 = `<p>${CAVEAT}${src('S41')}</p>
 const FAQ = [
   ['Is the ACT funding public schools above the national standard?', `The government says it is, and that the ACT is the only state or territory that does.${cite('S1', 'S45')} It says the ACT Government alone contributes more than 90% of the standard.${cite('S1')}`],
   ['If the system is above the standard, why do some school budgets fall?', `Because 2027 shares funding differently between schools, not because the total shrinks. School budgets add to ${m1(T.tb27)}, ${m1(T.net)} (${pc(T.net / T.pa * 100)}) above 2026 projected spending; ${T.up.length} schools rise and ${T.cut.length} fall.${cite('S1', 'S2', 'M')} The government says the model is fairer because it follows student need.${cite('S1')} The petition asks to hold every school at its 2026 spending for 2027 and 2028 while the model is reviewed.${cite('S43')}`],
-  ['What does a school budget include?', `The total budget is the sum of all funding sources for a school: a base allocation, which is its cash and staffing budget, and equity funding for needs such as disability. Staff on-costs that are funded centrally aren't part of it.${cite('S2')}`],
+  ['What does a school budget include?', `A school's total budget adds up its funding sources. One is the base allocation, its cash and staffing budget. The other is equity funding for needs such as disability. Staff on-costs that are funded centrally aren't part of it.${cite('S2')}`],
   ['What was the one-off adjustment in 2026?', `In 2026 most schools got extra one-off funding above their needs-based allocation while the independent review was under way.${cite('S2')} It ends in 2027, and 2027 budgets are compared with projected spending for 2026, not with the 2026 budget.${cite('S2')} Against the 2026 budgets, which included the adjustment, school budgets add to ${pc(Math.abs(T.tb27 / T.tb26 - 1) * 100)} ${T.tb27 < T.tb26 ? 'less' : 'more'}.${cite('S2', 'M')}`],
   ['What is the exceptions fund?', `The Directorate set aside $8 million in 2027 to help schools adjust, and has allocated $7,000,660 of it across 13 schools so far.${cite('S1')}`],
   ['Are the 2027 budgets final?', `No. They are projections until enrolments are known after the February census. The government says final 2027 budgets will be published in March or April 2027.${cite('S45')}`],
-  ['What did the independent review recommend?', `A key recommendation was that the public school system should shift from autonomous schools to a single public education system, and the Government has agreed to move in that direction.${cite('S46')} The review also recommended that school funding return to the School Resource Allocation, so resources are shared across schools according to need.${cite('S2')}`],
+  ['What did the independent review recommend?', `A key recommendation was that the public school system should shift from autonomous schools to a single public education system. The Government has agreed to move in that direction.${cite('S46')} The review also recommended that school funding return to the School Resource Allocation, so resources are shared across schools according to need.${cite('S2')}`],
   ['Why does per-student funding differ so much between schools?', `Equity loadings, school size and specialist roles all change the amount. Specialist schools, such as Black Mountain School, sit far above mainstream schools, and the base amount differs between primary and secondary students.${cite('S1', 'S41')}`]
 ];
 const faq = `<div class="faq">${FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n      ')}</div>`;
+
+// What is inside each closed box, so a parent can tell whether to open it.
+const MORE = {
+  'big-budget': "What is left out of school budgets, and sources", 'how': "What the standard doesn't show, and sources", 'five-years': 'How core budget is counted, and sources',
+  'bridge': "How each school's change is worked out, and sources", 'leaves': 'How to read the dots, and sources'
+};
 
 // ---------- The page ----------
 const gain = grow('2023', '2025');
 const story = [
   ['big-budget', 'The size', 'Where does the $1.2 billion go?',
     `${rp(SCH)}% is in school budgets. ${rp(DEP)}% is buildings and equipment wearing out. The other ${rp(REST)}% isn't itemised publicly.`,
-    sysFigure + paradox, notes1],
+    sysFigure + sysTable + paradox, notes1],
   ['how', 'How it reaches a school', 'How funding gets to a school',
     `Two governments pay, one formula shares it, and each school gets a budget.${src('S1', 'S41')}`,
     pipe + sum_, notes2],
   ['five-years', 'Five years', 'Five years of budgets, with a one-off adjustment in 2026',
     `Budgets rose ${pc(gain)} from 2023 to 2025. In 2026 most schools got a one-off adjustment, which ends in 2027.${src('S2', 'M')}`,
-    traj, notes3],
+    traj + `<p class="small ch-link">To follow one school year by year, or to compare similar schools, use ACT Parents' <a href="https://www.actparents.org.au/images/school-funding-explorer/index.html" rel="noopener">School Funding Explorer</a>.${src('S50')}</p>`, notes3],
   ['bridge', '2027', 'In 2027 the total barely moves, and the shares change',
     `School budgets add to ${m1(T.tb27)}, ${pc(T.net / T.pa * 100)} above 2026 spending. Underneath, ${T.up.length} schools rise and ${T.cut.length} fall.${src('S1', 'S2', 'M')}`,
-    bridgeAll + bridgeIn, notes4],
+    bridgeAll + bridgeIn + bridgeTable, notes4],
   ['leaves', 'Against the standard', 'Where that leaves schools against the national standard',
     `Each dot is a school. Dots left of the line are below the standard's base amount per student.${src('S41')}`,
-    swarm + `<p class="small">${CAVEAT}</p>`, notes5],
+    swarm + standardTable + `<p class="small">${CAVEAT}</p>`, notes5],
   ['questions', 'Questions', 'Questions people ask',
     'Short answers, each with its source.',
     faq, '']
@@ -277,7 +329,7 @@ const chapters = story.map(([id, , h, lead, body, notes], i) => {
   const L = take(lead), B = take(body), N = take(notes);
   const ids = [...new Set([...L.ids, ...B.ids, ...N.ids])].sort((a, b) => order(a) - order(b));
   const more = id === 'questions' ? '' : `
-    <details class="stu-more ch-more"><summary>Details and sources</summary>
+    <details class="stu-more ch-more"><summary>${MORE[id]}</summary>
       <div class="ch-notes">${N.out}
       <p class="ch-src"><span>Sources</span> ${ids.map(chip).join(' ')}</p></div>
     </details>`;
@@ -294,7 +346,7 @@ const chapters = story.map(([id, , h, lead, body, notes], i) => {
 const ids = [...cited].filter(i => i !== 'M').sort((a, b) => order(a) - order(b));
 const missing = ids.filter(i => !items[i]);
 if (missing.length) fail('Sources cited but not in site/index.html: ' + missing.join(', '));
-const method_ = `<li id="M"><strong>How we calculated.</strong> School budgets total: the 2027 projected total budget of each of the ${T.n} schools in S1, added (${dollars(T.tb27)}). 2026 projected spending: the same schools' projected actual expenditure in S2 (${dollars(T.pa)}); the government uses it as the baseline for 2027. A school rises or falls by the difference. The ${T.cut.length} falling schools add to ${dollars(T.cutSum).replace('$-', '\u2212$')} and the ${T.up.length} rising schools to ${dollars(T.upSum)}. Five-year totals use the ${five.length} schools we follow with data for every year (S1, S2). The comparison with the standard uses each school's 2027 budget per student from Kindergarten to Year 12, against ${dollars(SRS.primary)} for primary and ${dollars(SRS.secondary)} for secondary students, as on the main page; specialist schools aren't compared. Cost and payment figures are from Table 13 of S46: total cost ${dollars(COST * 1000)}, payment ${dollars(PAY * 1000)}, depreciation ${dollars(DEP * 1000)}. "Everything else" is the total cost less school budgets and depreciation; it mixes a budget year with a school year, so it is a rough guide. Details: data/METHODOLOGY.md.</li>`;
+const method_ = `<li id="M"><strong>How we calculated.</strong> School budgets total: the 2027 projected total budgets of all ${T.n} schools in S1, added up (${dollars(T.tb27)}). 2026 projected spending: the same schools' projected actual expenditure in S2 (${dollars(T.pa)}). The government uses it as the baseline for 2027. A school rises or falls by the difference. The ${T.cut.length} falling schools add to ${dollars(T.cutSum).replace('$-', '\u2212$')} and the ${T.up.length} rising schools to ${dollars(T.upSum)}. Five-year totals use the ${five.length} schools we follow with data for every year (S1, S2). The comparison with the standard uses each school's 2027 budget per student from Kindergarten to Year 12. It is set against ${dollars(SRS.primary)} for primary and ${dollars(SRS.secondary)} for secondary students, as on the main page. Specialist schools aren't compared. Cost and payment figures are from Table 13 of S46. Total cost is ${dollars(COST * 1000)}, the payment is ${dollars(PAY * 1000)} and depreciation is ${dollars(DEP * 1000)}. "Everything else" is the total cost less school budgets and depreciation. It mixes a budget year with a school year, so it is a rough guide. Details: data/METHODOLOGY.md.</li>`;
 
 const sources = `<section class="band" id="page-sources" aria-labelledby="psH">
   <div class="wrap">
@@ -314,7 +366,7 @@ const main = `<main id="main" class="fund-page">
 <section class="fund-hero">
   <div class="wrap">
     <h1>Where the funding goes</h1>
-    <p class="lead">Six short chapters, told in pictures. Open "Details and sources" under a picture to see where its figures come from.</p>
+    <p class="lead">Six short chapters, told in pictures. Under each picture, "View as a table" shows its numbers, and the box below it says where they come from.</p>
     ${nav}
   </div>
 </section>

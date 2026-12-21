@@ -120,6 +120,12 @@ Funding per student is our calculation (calc) from S1 and S2: 2027 budget ÷ 202
 | S2 (2026 table) | (cited again) ACT Government, Past school budgets, 2026 | The 2026 table of all 92 schools (enrolments, projected actual expenditure, total budget, one-off adjustment) is stored in `data/act-2026-school-budgets.csv`; sums $695,917,247 projected actual and $721,667,267 total budget, 49,837 enrolments, all matching the page |
 | S1, S2, S3, S19, S28, S43, S44 | (cited again) | S1 re-read 21 Dec (last updated 7 Dec): $1.2 billion, 7.3% more, more than 90% of the standard, 22.5% Commonwealth share, exceptions $7,000,660. S43 re-read: 1,186 signatures. S19, S44: the 15 Jan 2027 modelling date |
 
+## Added 21 Dec 2026 (v1.10: school pages, petition page, tables)
+| ID | Source | Use |
+|----|--------|-----|
+| S50 | ACT Parents, School Funding Explorer (actparents.org.au) | An independent tool showing each ACT public school's budget and enrolments for 2023 to 2027, per student, with similar-school comparison. Linked from each school's card, each school page and the funding page's five-year chapter. Its data was checked by ACT Parents on 26 Nov 2026; page read 21 Dec 2026. It doesn't compare schools with the national standard. We link to it and use none of its figures |
+| S43 (cited again) | ACT Legislative Assembly, e-petition e-pet-112-26 | Count held in `data/site-config.json` (`petition`): 1,192 signatures read on 21 Dec 2026 |
+
 **Not used for figures:** what the "everything else" $596.4 million (total cost less school budgets less depreciation) contains. The Budget papers don't itemise it, so the site says so. S2 names centrally funded staff on-costs as outside school budgets and S3 names the central office; both are cited for that, and the page calls the split a rough guide because the Budget year (July to June) and the school year (January to December) don't line up.
 
 **News page, 21 Dec 2026.** 31 of the 53 links (Region Canberra, CityNews, Canberra Daily, 2CC, ABC and ACT Government) were read again; every headline and date still matches `data/news.csv`. The 22 Canberra Times links could not be opened by the tools used (paywall block) and were not re-read; they were last read on 14, 17 and 20 Dec. Search still returns them. No story newer than 18 Dec was found.

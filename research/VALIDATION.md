@@ -2,6 +2,23 @@
 
 The latest full check. Earlier reports are in the change history.
 
+## 21 December 2026 (v1.10: school pages, petition page, tables, publishing gate)
+
+Built from the research backlog ideas 1, 2, 3, 5, 6, 7, 8, 9 and 15. No budget figure or source changed; the petition count stays at 1,192 (read 21 December).
+
+### Measured after the change
+- **Layout shift (Lighthouse mobile, local server):** main page 0 (was 0.58), performance 100 (was 78), accessibility 100, best practices 96, search 100. Petition page and a school page: 100 / 100 / 96 / 100, shift 0. In a browser with the scripts slowed, the shift is 0 on phones and 0.01 to 0.03 at desktop widths (was 0.2 to 0.7). The cause was the school card and note being filled in by script; `styles.css` now keeps room for them, matched to Majura Primary's card at the widths where the text wraps, and `app.js` lifts it once the page is ready.
+- **Checks:** `npm run qa` 187 passed (was 155). New checks: the petition page and its count agreeing with the main page and `data/site-config.json`; for all 23 school pages, the same headline figures and funding-standard line as the card, a QR code, no sideways scrolling and one printed A4 sheet (measured as the layout at 186 mm wide, in print styles, must fit within 273 mm); the main page without scripts listing 23 school links; every chart having a table and a CSV whose rows agree with the data files (92 schools, 42 fall, 50 rise, totals); the sitemap, `robots.txt`, `404.html` and publishing workflow; and the room kept for the card at fourteen widths. Three deliberate mistakes (a wrong school figure, a missing sitemap line, a wrong reserved height) were each caught, then undone.
+- **Printing:** all 23 school pages print on one A4 sheet (Chrome, `pdfinfo`).
+- **HTML validation:** only the places filled in by script (an empty button and heading and two images without `src` until the script runs) on the main page; the funding, news, petition, 404 and school pages are clean.
+- **Reading level:** sentences of 25 words or more on the funding page went from nine to two (a source title and a method note full of dollar figures).
+
+### What to know
+- `robots.txt` is read by search engines only at the root of a web address (`tamdrinhq.github.io/robots.txt`), which this repository can't serve. The file is correct for a custom domain; for now give `sitemap.xml` to Google Search Console and Bing Webmaster Tools.
+- School pages are indexable (each is its own canonical page). To keep them out of search results, pass `robots: 'noindex'` in `tools/build-schools.js` and take them out of `tools/build-sitefiles.js`.
+- The publishing workflow now stops if a check fails. It could not be run here, so the first push to `main` is its first run on GitHub's servers; `package-lock.json` is now committed so `npm ci` works there.
+- Not covered: the GitHub Actions run itself, real phones and printers, the live school crests, Safari and Firefox.
+
 ## 21 December 2026 (v1.9: picture-first pass, plainer navigation, story order)
 
 Prompted by feedback that the pages were dense, wordy and hard for non-technical parents to move around. No figure, source or link changed; this pass changed words, order and structure only.

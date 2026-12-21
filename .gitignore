@@ -1,6 +1,5 @@
-# Dependencies for tools/build-cards.js and tools/qa.js (install with: npm install)
+# Dependencies for the tools (install with: npm install). package-lock.json is committed, so the publishing check installs the same versions.
 node_modules/
-package-lock.json
 
 # Operating system files
 .DS_Store

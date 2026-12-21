@@ -4,8 +4,8 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 
 ## Dates to act on
 - After 15 January 2027: read the funding modelling the Assembly ordered. Check it for staffing figures by school.
-- Each time the petition page is re-read: update the count and its date in the petition panel (`.pet-count`), S43, and the footer date. `npm run qa` fails if "passed N signatures" wording claims more than the count.
-- After 28 January 2027: put the final signature count in the panel, move the milestone bar's scale if it passes 2,000, and add the minister's reply (S28, S47: in writing within three months of tabling). The "What happens next" steps tick themselves off by date, but the undated steps (presentation, reply, committee) need updating by hand when they happen. Once the 2027 sitting dates are published (S49), put the date in the presentation step.
+- Each time the petition page is re-read: change `petition.count` and `petition.read` in `data/site-config.json`, run `npm run petition`, update the footer date and the countdown's "passed N signatures" floor. `npm run qa` fails if "passed N signatures" wording claims more than the count.
+- After 28 January 2027: put the final signature count in `data/site-config.json` and run `npm run petition`, move the milestone bar's scale if it passes 2,000, and add the minister's reply (S28, S47: in writing within three months of tabling). The "What happens next" steps tick themselves off by date, but the undated steps (presentation, reply, committee) need updating by hand when they happen. Once the 2027 sitting dates are published (S49), put the date in the presentation step.
 - February 2027 census: check the exact date and, if it is published, count down to it instead of 1 February.
 - March–April 2027: re-check all figures against the final school budgets (S1, S45).
 - Update the two SRS base amounts when the final 2027 indexation rate is published.
@@ -24,10 +24,10 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 - Minister quotes "over-resourced" and budgets "aren't set in stone" appear in the Majura P&C guide. Use them only if found in Hansard or a news report.
 
 ## Ideas
-- Scored backlog from the 21 December design research (fix the first-screen layout shift, no-script fallback, link to the ACT Parents School Funding Explorer, print page per school, translated summaries): `research/DESIGN-RESEARCH.md`.
+- Left over from the 21 December design research (`research/DESIGN-RESEARCH.md`): "what to ask" cards for school councils, calendar reminders for the fixed dates, translated summaries and an Easy Read version, a decision on school crests, an MLA helper. Also: Dataset markup for the downloadable CSVs.
+- After the first push: submit `sitemap.xml` to Google Search Console and Bing Webmaster Tools (the `robots.txt` in the repo isn't read on github.io), and check the Actions run turned green with the new check job.
 - The funding page's "everything else" slice ($596.4 million) is unexplained. If the Directorate publishes central costs by type, split the bar.
 - Narrative text on the funding page is a neutral draft: rewrite it in your own voice in `tools/build-funding.js` (the `chapters` list), then `npm run funding`. Keep the text budget in `DESIGN.md` (a heading, one line of about 25 words, a picture, details folded).
-- The petition and actions band is still the heaviest block on the main page. If it stays dense after feedback, give the petition its own page.
 - A second email button for the Yerrabi MLAs, for the Gungahlin feeder schools.
 - More actions under "What you can do": ask your principal, write a letter to the editor, enrol early so your child is counted.
 - "Voices from our schools": short quote cards with the school, date and a link to a public post. Only posts the P&C is happy to have quoted, never private posts, no photos of children.

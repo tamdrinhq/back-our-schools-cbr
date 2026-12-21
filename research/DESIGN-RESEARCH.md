@@ -1,6 +1,6 @@
 # Design research and prioritised backlog
 
-Written 21 December 2026 after the full validation run (see `VALIDATION.md`). It compares the site with similar campaign and school-funding sites, and with current guidance on plain language, accessibility and data storytelling. Nothing here has been built yet. Each idea is scored for its value to parents, its effort and its risk. The site's rules still apply to every item: calm and non-partisan, "funding" not "money", the national-standard wording in `data/METHODOLOGY.md`, no photos of children, motion sparingly, and no change that breaks the desktop layout.
+Written 21 December 2026 after the full validation run (see `VALIDATION.md`). It compares the site with similar campaign and school-funding sites, and with current guidance on plain language, accessibility and data storytelling. Status: ideas 1, 2, 3, 5, 6, 7, 8, 9 and 15 were built in v1.10 (21 December 2026); ideas 4 (partly: the petition count now lives in one place), 10 to 14 were not selected. See `VALIDATION.md` for what was measured afterwards. Each idea is scored for its value to parents, its effort and its risk. The site's rules still apply to every item: calm and non-partisan, "funding" not "money", the national-standard wording in `data/METHODOLOGY.md`, no photos of children, motion sparingly, and no change that breaks the desktop layout.
 
 Scale: Impact is the value to a parent who is not technical (High, Medium, Low). Effort is S (under an hour), M (half a day) or L (days, or other people needed). Risk is the chance of breaking something or of harm to the site's standing.
 
@@ -27,6 +27,8 @@ Scale: Impact is the value to a parent who is not technical (High, Medium, Low).
 - 98% of Australian adults use at least one messaging or social platform; private messaging is the most valued feature (ACMA 2025; QUT). Sharing by message matters more than posting.
 
 ## Prioritised backlog
+
+Built in v1.10: 1 (room kept for the card and note, layout shift 0.58 to 0), 2 (school list without scripts), 3 (ACT Parents link), 5 (publishing workflow runs the checks first), 6 (sitemap, robots.txt, 404, screenshots; robots.txt only works at a domain's root), 7 (long sentences split, each box labelled), 8 (a page for each school, one A4 sheet, QR code), 9 (a table and CSV for each chart; no Dataset markup yet), 15 (own petition page).
 
 ### Do next: small, safe, visible
 
