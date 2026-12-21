@@ -24,7 +24,8 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 
 ## Ideas
 - The funding page's "everything else" slice ($596.4 million) is unexplained. If the Directorate publishes central costs by type, split the bar.
-- Narrative text on the funding page is a neutral draft: rewrite it in your own voice in `tools/build-funding.js` (the `chapters` list), then `npm run funding`.
+- Narrative text on the funding page is a neutral draft: rewrite it in your own voice in `tools/build-funding.js` (the `chapters` list), then `npm run funding`. Keep the text budget in `DESIGN.md` (a heading, one line of about 25 words, a picture, details folded).
+- The petition and actions band is still the heaviest block on the main page. If it stays dense after feedback, give the petition its own page.
 - A second email button for the Yerrabi MLAs, for the Gungahlin feeder schools.
 - More actions under "What you can do": ask your principal, write a letter to the editor, enrol early so your child is counted.
 - "Voices from our schools": short quote cards with the school, date and a link to a public post. Only posts the P&C is happy to have quoted, never private posts, no photos of children.

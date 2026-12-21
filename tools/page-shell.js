@@ -13,11 +13,11 @@ const cut = (a, b) => {
   return index.slice(i, j + b.length);
 };
 // current: 'funding' or 'news'. Section links point back to the main page; the current page's link and tab are marked.
-const PAGES = { funding: ['funding.html', 'How funding works'], news: ['news.html', 'News'] };
+const PAGES = { funding: ['funding.html', 'Where funding goes'], news: ['news.html', 'News'] };
 function header(current) {
   let h = cut('<header class="site-head">', '</header>')
     .replace(/href="#(?!top)/g, 'href="index.html#').replace('href="#top" aria-label', 'href="index.html" aria-label')
-    .replace('<a href="index.html" aria-current="page">School budgets</a>', '<a href="index.html">School budgets</a>');
+    .replace('<a href="index.html" aria-current="page">Your school</a>', '<a href="index.html">Your school</a>');
   const [file] = PAGES[current];
   const re = new RegExp(`<a href="${file.replace('.', '\\.')}">`, 'g');
   if (!re.test(h)) fail('Header has no link to ' + file);

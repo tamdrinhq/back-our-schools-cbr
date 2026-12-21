@@ -768,9 +768,18 @@ ol.sources li:target{background:#F6E7C4}
 ol.sources.page-src{columns:1;color:var(--muted)}
 .page-src li{margin-bottom:12px}
 .page-src a{overflow-wrap:anywhere}
-#page-sources{padding:56px 0;border-top:var(--hair)}
+#page-sources{padding:0 0 56px}
+#page-sources .stu-more{margin-top:0}
 #page-sources h2{margin-bottom:16px}
 
+/* Details and sources under each funding-page chapter */
+.ch-more{margin-top:40px}
+.ch-notes{padding:4px 0 24px;max-width:46em}
+.ch-notes p{font-size:16px;color:var(--ink-2);margin:0 0 12px}
+.ch-src{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14.5px;color:var(--muted)}
+.ch-src a{color:var(--ink);text-underline-offset:4px}
+.pipe svg{display:block;width:32px;height:32px;margin-bottom:12px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.srs-how .cta{margin:28px 0 0}
 .fund-teaser{margin-top:56px}
 .fund-teaser ul{list-style:none;margin:0 0 24px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .fund-teaser ul a{display:grid;gap:6px;height:100%;border-top:var(--rule);padding-top:14px;text-decoration:none;color:var(--ink-2)}

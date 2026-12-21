@@ -297,13 +297,13 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   check('the petition is linked from the countdown, the actions and the sources', s >= 3, String(s));
   // The signature count is a snapshot, so it must carry its date and source. The wording that depends on it ("passed 500",
   // "passed 800") must never claim more than the count shows.
-  s = await p.evaluate(() => { const n = document.querySelector('.pet-count'), small = document.querySelector('.petition .small');
+  s = await p.evaluate(() => { const n = document.querySelector('.pet-count'), bar = document.querySelector('.pet-track');
     const count = n ? Number(n.querySelector('b').textContent.replace(/,/g, '')) : 0;
     const claims = [...document.body.textContent.matchAll(/passed ([\d,]+) signatures/g)].map(m => Number(m[1].replace(/,/g, '')));
     return { count, dated: !!n && /\b\d{1,2} \w+ 202[67]/.test(n.textContent), cited: !!n && !!n.querySelector('a[href="#S43"]'),
-      says500: !!small && /passed 500 signatures/.test(small.textContent), claims }; });
+      says500: !!bar && /500 line has passed/.test(bar.getAttribute('aria-label')), claims }; });
   check('the petition count has a date and a source, and no "passed N signatures" claim exceeds it',
-    s.count > 0 && s.dated && s.cited && (s.count >= 500) === s.says500 && s.claims.length >= 2 && s.claims.every(c => c <= s.count), JSON.stringify(s));
+    s.count > 0 && s.dated && s.cited && (s.count >= 500) === s.says500 && s.claims.length >= 1 && s.claims.every(c => c <= s.count), JSON.stringify(s));
   for (const [day, open_] of [['2027-01-28T10:00:00+11:00', true], ['2027-01-29T10:00:00+11:00', false]]) {
     const q = await b.newPage();
     await q.evaluateOnNewDocument(t => { const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return new R(t).getTime(); } }; }, day);
@@ -402,7 +402,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
       aria: t.getAttribute('aria-label'), steps: steps.length, citedSteps: steps.filter(li => li.querySelector('sup.src a')).length }; });
   check('petition bar: fill matches the count on a 2,000 scale; only the Assembly\'s 500 is marked official; the rest are labelled as ours',
     Math.abs(s.p - s.n / 2000) < 0.002 && s.official.length === 1 && s.official[0] === '25%' && s.ticks === 3 && s.labels.join() === '500,1,000,1,500,2,000' &&
-    /aren't Assembly thresholds/.test(s.legend) && s.aria.startsWith(s.n.toLocaleString('en-AU')), JSON.stringify(s));
+    /not Assembly thresholds/.test(s.legend) && s.aria.startsWith(s.n.toLocaleString('en-AU')), JSON.stringify(s));
   check('petition next steps: five steps, each with a source', s.steps === 5 && s.citedSteps === 5, JSON.stringify([s.steps, s.citedSteps]));
   for (const [day, want] of [['2027-01-10T10:00:00+11:00', [0, 0, 0, 0, 0]], ['2027-01-16T10:00:00+11:00', [1, 0, 0, 0, 0]], ['2027-01-29T10:00:00+11:00', [1, 1, 0, 0, 0]]]) {
     const q = await b.newPage();
@@ -448,10 +448,10 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   check('funding page: "17 of 22" matches the main page\'s SRS table', /17 of the 22 mainstream schools/.test(FT) && tz.text.includes('17 of 22') && srs === 23, String(srs));
   const sections = ['big-budget', 'how', 'five-years', 'bridge', 'leaves', 'questions', 'page-sources'];
   check('funding page: every chapter is present', sections.every(i => fundIds.includes(i)), sections.filter(i => !fundIds.includes(i)).join(', '));
-  const fc = await fq.evaluate(() => { const ids = [...document.querySelectorAll('sup.src a')].map(a => a.getAttribute('href').slice(1));
+  const fc = await fq.evaluate(() => { const ids = [...document.querySelectorAll('sup.src a, .ch-src a')].map(a => a.getAttribute('href').slice(1));
     return { n: ids.length, missing: [...new Set(ids)].filter(i => !document.getElementById(i)),
       tab: [...document.querySelectorAll('header [aria-current=page]')].filter(a => a.getClientRects().length).map(a => a.getAttribute('href')) }; });
-  check(`funding page: ${fc.n} citations all point at a source listed on the page`, fc.n > 20 && !fc.missing.length, fc.missing.join(', '));
+  check(`funding page: ${fc.n} citations all point at a source listed on the page`, fc.n >= 15 && !fc.missing.length, fc.missing.join(', '));
   check('funding page: no script errors; its own link is marked as the current page', !fe.length && fc.tab.length === 1 && fc.tab[0] === 'funding.html', fe.join(' | ') + JSON.stringify(fc.tab));
   const own = t => t.match(/[^.\n]*\bmoney\b[^.\n]*/gi) || [];
   const fundsN = t => t.match(/[^.\n]*\b(fewer|more|less|the|extra|new|any|no|its|their|our|share|shares|get|gets|getting|have|has|with) funds\b[^.\n]*/gi) || [];

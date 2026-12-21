@@ -2,6 +2,34 @@
 
 The latest full check. Earlier reports are in the change history.
 
+## 21 December 2026 (v1.9: picture-first pass, plainer navigation, story order)
+
+Prompted by feedback that the pages were dense, wordy and hard for non-technical parents to move around. No figure, source or link changed; this pass changed words, order and structure only.
+
+### Audit before the change (v1.8, measured in a browser at 1280px)
+- Main page: 3,091 words including folded text, 123 source chips, 10,272px tall (about 11 screens); the petition panel alone was 444 words and 32 chips.
+- Funding page: 1,840 words plus a 357-word sources footer, 81 chips, 8,194px tall.
+- Jargon in the flow: "SRS" seven times, "Schooling Resource Standard", "Controlled Recurrent", "exceptions funding", "loadings", "depreciation", "equity", "base amount" nine to eleven times.
+- Navigation labels were "Every school, SRS, For students, What you can do, How funding works, News": two were technical and the story's first question ("what does this mean for my child?") came after the comparison tables.
+
+### What changed
+- Navigation is five plain labels in story order; page tabs are "Your school", "Where funding goes", "In the news".
+- Order: your school, what it means for students, every school, why your school's budget changes, how it compares with the national standard, what you can do, timeline, numbers, sources.
+- Funding page renamed "Where the funding goes". Each chapter is a heading, one line, a picture and a closed "Details and sources"; chips for a picture sit in one quiet line there. Method and the full source list are one closed box at the foot.
+- Petition panel, its four asks and five next steps cut to a few words each; the standard's caveats, "All the numbers" table and the sources lead folded or shortened.
+- Kept in view where a picture could be misread: "This compares budgets with the base amount only. It doesn't show that any student is funded below the standard."
+
+### After the change
+- Main page: 2,902 words including folded text, 119 chips, 9,176px; about 1,370 words are visible without opening anything.
+- Funding page: 1,767 words including the folded details and the source list, 19 chips (down from 81), 7,190px; about 780 words visible without opening anything.
+- `npm run qa`: 153 checks passed (petition and funding-page checks adjusted for the new wording and the per-chapter source lines; the check that every listed source is cited caught S28 after trimming, and it is cited again on the "presented to the Assembly" step).
+- Screenshots reviewed at 390px, 768px and 1280px for the main, funding and news pages; no sideways scrolling, headers fit on one line (or two rows of tabs below 1041px).
+
+### Not done
+- The petition and actions band is still the heaviest block on the main page (about 370 words). Moving the petition to its own page is an option if it stays dense.
+- The Canberra Times links still can't be read by the tools used here; open a few by hand.
+- The push to GitHub is still the maintainer's to run.
+
 ## 21 December 2026 (v1.8: funding page, petition milestones, news filters)
 
 ### Checked against live pages
