@@ -2,7 +2,20 @@
 
 The latest full check. Earlier reports are in the change history.
 
-## 22 December 2026 (v1.10.2: licences, leftovers, refresh)
+## 23 December 2026 (v1.10.3: re-validation after the licence change)
+
+No figure, source or wording changed.
+
+- **Live site:** all 75 published files (pages, scripts, styles, fonts, CSVs, share pages, sitemap; not the card and icon images) match the repository by SHA-256; a missing page returns 404. GitHub Actions run #12 for v1.10.2 passed its check and build.
+- **Licences:** every mention across the repository and the pages agrees with `LICENSE` ("© 2026 Tamdrin. All rights reserved." for Tamdrin's own work; CC BY 4.0 for the ACT and Australian Government figures; ODbL for the school locations; the SIL Open Font License for the fonts). No page or document still calls the project open source, MIT or CC BY. `package.json` says `UNLICENSED`. The CC BY credit is on all 25 pages that use the figures.
+- **Line endings (defect fixed):** after the push, the 42 files written in v1.10.2 showed as changed on the computer although only their line endings differed (Windows CRLF). Git on Windows and the Linux tools here disagreed about endings, so a commit from the wrong side could have rewritten every line. A new `.gitattributes` stores text with LF in the repository whatever the computer uses, and leaves CSV files as written (Python writes them with CRLF). After it, the folder shows no false changes and nothing stored in the repository changed.
+- **HTML (defect fixed):** the two "close" buttons in the main page's dialogs now say `type="submit"`, which is what they do inside a `method="dialog"` form. The validator's remaining four messages on the main page are the places scripts fill in (an empty picker button and heading, two images without `src` until a school is picked). All other pages are clean.
+- **Generators:** the news, funding, petition, school-page and sitemap generators and `data/build_data.py` reproduce every file byte for byte.
+- **Checks:** `npm run qa` 189 passed.
+- **Leftovers:** none found. No untracked files apart from `node_modules`; no lock files in `.git`.
+- **Open:** the publishing run warns that its GitHub actions target Node.js 20, which GitHub has deprecated (see `TODO.md`).
+
+
 
 No budget figure changed. The petition count moved from 1,193 to 1,203 (read 22 December, posted 14 December, closes 28 January 2027).
 

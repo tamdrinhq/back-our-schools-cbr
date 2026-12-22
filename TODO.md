@@ -17,6 +17,7 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 - Schools or the Directorate: are they happy for their crests to be shown? (They are hotlinked from school websites. Throsby's website no longer shows a logo, so Throsby appears with initials; add its crest back to `data/school-logos.json` and `site/logos.js` if one returns.)
 
 ## Check by hand
+- The publishing workflow (`.github/workflows/pages.yml`) uses GitHub actions that target Node.js 20, which GitHub has deprecated: runs still pass but warn. When convenient, move `actions/setup-node`, `actions/configure-pages` and the upload action to their current major versions (check each action's page for the version that runs on Node.js 24), then confirm the next run passes.
 - Open the Cloudflare Web Analytics dashboard and confirm page views arrive for `tamdrinhq.github.io`. Your own visits count too; Cloudflare lets you exclude them in the site's settings.
 - Canberra Times and ABC News: checked through 22 December 2026 (no new stories after 18 December). The Canberra Times links can't be read by the tools used, so open a few by hand. Re-check after the 15 January 2027 modelling documents are released and add any new stories to `data/news.csv`.
 - The Canberra Times article on Majura's learning support assistants is paywalled and hasn't been read: https://www.canberratimes.com.au/story/9398660/majura-primary-school-budget-cuts-hit-learning-support-staff/

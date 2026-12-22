@@ -1,0 +1,6 @@
+# Line endings. The repository stores text files with LF endings, whatever the computer uses,
+# so Git on Windows (which may write CRLF) and Git on Linux agree on what has changed.
+* text=auto
+
+# CSV files are kept exactly as written (Python's csv module writes CRLF, as the CSV standard suggests).
+*.csv -text

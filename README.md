@@ -166,11 +166,13 @@ site/                 the website (this folder is what gets published)
 data/                 budget data, census levels, news list, method, site address, build scripts
 tools/                build-cards.js, build-news.js, build-funding.js, build-petition.js, build-schools.js, build-sitefiles.js, qa.js (npm run cards / news / funding / petition / schools / sitefiles / qa); page-shell.js (header, footer, sources, tables and CSVs shared by the generated pages) and csv.js are shared
 package.json          the tools' packages, and the font packages the site's fonts come from
-research/             SOURCES.md, VALIDATION.md, school-impacts.md
+research/             SOURCES.md, VALIDATION.md, school-impacts.md, DESIGN-RESEARCH.md (ideas backlog)
 docs/                 screenshots for this README
 .github/workflows/    publishes site/ to GitHub Pages
 DESIGN.md             design system
 TODO.md               open items and parked content
+LICENSE               copyright and the terms of the material that isn't ours
+.gitattributes        keeps line endings the same on Windows and Linux
 ```
 
 ## Principles
