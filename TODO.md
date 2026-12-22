@@ -17,7 +17,6 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 - Schools or the Directorate: are they happy for their crests to be shown? (They are hotlinked from school websites. Throsby's website no longer shows a logo, so Throsby appears with initials; add its crest back to `data/school-logos.json` and `site/logos.js` if one returns.)
 
 ## Check by hand
-- The publishing workflow (`.github/workflows/pages.yml`) uses GitHub actions that target Node.js 20, which GitHub has deprecated: runs still pass but warn. When convenient, move `actions/setup-node`, `actions/configure-pages` and the upload action to their current major versions (check each action's page for the version that runs on Node.js 24), then confirm the next run passes.
 - Open the Cloudflare Web Analytics dashboard and confirm page views arrive for `tamdrinhq.github.io`. Your own visits count too; Cloudflare lets you exclude them in the site's settings.
 - Canberra Times and ABC News: checked through 22 December 2026 (no new stories after 18 December). The Canberra Times links can't be read by the tools used, so open a few by hand. Re-check after the 15 January 2027 modelling documents are released and add any new stories to `data/news.csv`.
 - The Canberra Times article on Majura's learning support assistants is paywalled and hasn't been read: https://www.canberratimes.com.au/story/9398660/majura-primary-school-budget-cuts-hit-learning-support-staff/
@@ -26,7 +25,7 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 
 ## Ideas
 - Left over from the 21 December design research (`research/DESIGN-RESEARCH.md`): "what to ask" cards for school councils, calendar reminders for the fixed dates, translated summaries and an Easy Read version, a decision on school crests, an MLA helper. Also: Dataset markup for the downloadable CSVs.
-- Submit `sitemap.xml` to Google Search Console and Bing Webmaster Tools (the `robots.txt` in the repo isn't read on github.io). The publishing run with the new check job passed on 21 December.
+- Search Console: once the verification file is live, click Verify for the URL-prefix property `https://tamdrinhq.github.io/back-our-schools-cbr/`, then submit `sitemap.xml` under Sitemaps. Then add the site to Bing Webmaster Tools by importing it from Search Console. (`robots.txt` isn't read on github.io, so the sitemap must be submitted.)
 - The funding page's "everything else" slice ($596.4 million) is unexplained. If the Directorate publishes central costs by type, split the bar.
 - Narrative text on the funding page is a neutral draft: rewrite it in your own voice in `tools/build-funding.js` (the `chapters` list), then `npm run funding`. Keep the text budget in `DESIGN.md` (a heading, one line of about 25 words, a picture, details folded).
 - A second email button for the Yerrabi MLAs, for the Gungahlin feeder schools.

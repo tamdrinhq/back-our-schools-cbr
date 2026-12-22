@@ -667,6 +667,12 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     const want = ['', 'funding.html', 'petition.html', 'news.html', ...copies.schools.map(x => `school/${x.id}.html`)].map(f => cfg.siteUrl + f);
     check('sitemap.xml lists the main page, funding, petition, news and every school page, and nothing else', same([...locs].sort(), [...want].sort()), `${locs.length} listed, ${want.length} expected`);
     check('every address in the sitemap is a page in the site folder', locs.every(u => { const f = u.slice(cfg.siteUrl.length) || 'index.html'; return fs.existsSync(path.join(siteDir, f)); }));
+    // Google Search Console proves ownership by fetching this exact file from the site's folder. Deleting or editing it
+    // unverifies the site; it isn't a page, so it stays out of the sitemap (the sitemap check above covers that).
+    {
+      const g = 'site/google6a6a436cd477c19d.html';
+      check('the Google Search Console verification file is published unchanged', fs.existsSync(path.join(ROOT, g)) && read(g) === 'google-site-verification: google6a6a436cd477c19d.html');
+    }
     check('robots.txt allows everything and points to the sitemap', /^User-agent: \*\nAllow: \/$/m.test(read('site/robots.txt')) && read('site/robots.txt').includes(`Sitemap: ${cfg.siteUrl}sitemap.xml`));
     const nf = read('site/404.html');
     const rel = [...nf.matchAll(/\b(?:href|src)="([^"]*)"/g)].map(m => m[1]).filter(u => !/^(https?:|#|mailto:|data:)/.test(u));

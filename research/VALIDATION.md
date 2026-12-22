@@ -13,7 +13,8 @@ No figure, source or wording changed.
 - **Generators:** the news, funding, petition, school-page and sitemap generators and `data/build_data.py` reproduce every file byte for byte.
 - **Checks:** `npm run qa` 189 passed.
 - **Leftovers:** none found. No untracked files apart from `node_modules`; no lock files in `.git`.
-- **Open:** the publishing run warns that its GitHub actions target Node.js 20, which GitHub has deprecated (see `TODO.md`).
+- **Publishing workflow (fixed later the same night, `b904c61`):** the actions now run on Node.js 24 (`setup-node` v7, `configure-pages` v6, `upload-pages-artifact` v5, `deploy-pages` v5) and the checks run on Node.js 24, where all 189 checks pass and the generators give identical output. Run #14 passed with no warnings.
+- **Search Console (v1.10.4):** Google's verification file is in `site/`, byte for byte as downloaded, kept out of the sitemap, and guarded by a new check (190 in all).
 
 
 
