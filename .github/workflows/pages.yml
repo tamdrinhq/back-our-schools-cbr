@@ -1,6 +1,7 @@
 # Publishes the site/ folder to GitHub Pages on every push to main, but only if the automated checks (npm run qa) pass.
 # If the checks fail nothing is published, and the live site stays as it was. Open the run under the Actions tab to see which check failed.
 # One-off setup: Settings → Pages → Source: "GitHub Actions".
+# Action versions checked 23 December 2026: these majors run on Node.js 24 (Node.js 20 is deprecated on GitHub's runners).
 name: Publish site
 
 on:
@@ -25,9 +26,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - name: Install the checking tools
         run: npm ci
@@ -41,9 +42,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Set up Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
       - name: Upload the site folder
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
@@ -56,4 +57,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
