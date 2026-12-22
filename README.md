@@ -179,21 +179,20 @@ TODO.md               open items and parked content
 - **Firm but fair.** The site is about the ACT Government's budget decisions, not about principals or teachers.
 - **Plain English.** If a parent can't follow it in a minute, we rewrite it.
 - **Accessible.** It works with a keyboard, on a phone and with a screen reader, and the accessibility scan finds no violations.
-- **Independent and non-partisan.** Open data, open source.
+- **Independent and non-partisan.** Code and data are public to read.
 - **No tracking of people.** The site sets no cookies and stores nothing in your browser. Visits are counted with Cloudflare Web Analytics, which uses no cookies or local storage and doesn't follow individual visitors (the snippet is in `site/index.html`, and the generated pages copy it). We don't record which school anyone picks or which buttons they press. `npm run qa` checks the snippet is on every page and that test runs don't send visits to it.
 
-## Credits and licence
+## Copyright and credits
 
-| What | Licence |
+| What | Terms |
 |---|---|
-| Code (`site/*.html`, `*.css`, `*.js`, `tools/`, `data/*.py`) | [MIT](LICENSE), © 2026 Tamdrin |
-| Our wording, data, calculations, image cards and screenshots | [CC BY 4.0](LICENSE-CONTENT.md), © 2026 Tamdrin |
+| Code, wording, data, calculations, image cards and screenshots | © 2026 Tamdrin. All rights reserved. See [LICENSE](LICENSE). |
 | ACT Government budget and census data (S1, S2, S42) | © Australian Capital Territory, [CC BY 4.0](https://www.act.gov.au/copyright). We selected, combined and calculated from it. The ACT Government doesn't endorse this site. |
 | School crests | Belong to each school. **Not licensed for reuse.** |
-| Tamdrin name and logo | Tamdrin trademarks. **Not licensed for reuse.** |
+| Tamdrin name and logo | © 2026 Tamdrin. All rights reserved. |
 | School locations | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL) |
 | Fonts | [Jost](https://github.com/indestructible-type/Jost) and [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), SIL Open Font License |
 
-News sources are listed in [`research/SOURCES.md`](research/SOURCES.md). They stay the publishers' copyright. The full details are in [`LICENSE-CONTENT.md`](LICENSE-CONTENT.md).
+News sources are listed in [`research/SOURCES.md`](research/SOURCES.md). They stay the publishers' copyright. The full details are in [`LICENSE`](LICENSE).
 
 <p align="center"><br>Made with ❤️ by <a href="https://tamdrin.com.au"><b>Tamdrin</b></a></p>

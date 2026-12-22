@@ -1,28 +1,37 @@
-MIT License
+# Copyright
 
-Copyright (c) 2026 Tamdrin
+© 2026 Tamdrin. All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Everything in this repository that Tamdrin made belongs to Tamdrin: the code, the site's wording, the compiled data, the calculations, the image cards, the screenshots and the documents. No licence is granted to copy, change, publish or reuse any of it without written permission from Tamdrin.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+## Material that is not ours, and its terms
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+**ACT Government school budget and census data (sources S1, S2, S42).**
+- The figures are © Australian Capital Territory, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Copyright statement: https://www.act.gov.au/copyright
+- We changed the material:
+  - We selected 23 schools.
+  - We combined the 2023 to 2027 tables.
+  - We calculated changes, per-student figures and ranks.
+- The ACT Government does not endorse this site.
+- The ACT Coat of Arms and ACT Government logos aren't used.
 
----
-This MIT licence covers the code: the HTML, CSS and JavaScript in site/, and the
-scripts in tools/ and data/. Written content, data and images are licensed
-separately. See LICENSE-CONTENT.md, which also lists the material that is not
-ours to license (school crests, the Tamdrin logo, fonts, school locations from
-OpenStreetMap and ACT Government data).
+**School crests.**
+- Each crest belongs to its school.
+- They're shown from the schools' official websites (crop boxes in `data/school-logos.json`, displayed by `site/logos.js`).
+- They're not ours, so this notice doesn't cover them. Don't reuse them without the school's permission.
+
+**Tamdrin name and logo** (`site/brand/tamdrin-logo.svg`).
+- These are trademarks of Tamdrin.
+- They're covered by the notice above, and aren't licensed for any use.
+
+**Fonts** (`site/fonts/`).
+- Jost and Atkinson Hyperlegible Next are under the SIL Open Font License 1.1.
+- The licence texts are in `site/fonts/OFL-Jost.txt` and `site/fonts/OFL-AtkinsonHyperlegibleNext.txt`.
+
+**School locations.**
+- © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the Open Database Licence (ODbL).
+- The locations in `data/inner-north-schools.geojson` come from OpenStreetMap and stay under the ODbL. The site's map is drawn from the same locations (`site/data.js`) and carries the same credit.
+
+**News reports and headlines** (those in the sources list, on the news page and in `data/news.csv`).
+- These are quoted briefly and linked, and they remain the publishers' copyright.
+- They're not ours, so this notice doesn't cover them.
