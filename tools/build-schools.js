@@ -95,7 +95,7 @@ async function schoolPage(s) {
       <p><strong>Scan to see the full guide.</strong> ${esc(shareUrl.replace('https://', ''))}</p>
       <button class="btn" type="button" id="printBtn" hidden>Print this page</button>
     </aside>
-    <p class="sp-src">2027 figures are projections until the February 2027 census, and 2026 spending is a projection too. Sources: ACT Government school budgets${sup('S1')} and past budgets${sup('S2')}, accessed ${esc(config.accessed)}; Schooling Resource Standard${sup('S41')}; ACT schools census, February 2026${sup('S42')}. The full list and the method are on the <a href="index.html#sources">main page</a>. ${esc(config.siteName)} is independent and non-partisan.</p>
+    <p class="sp-src">2027 figures are projections until the February 2027 census, and 2026 spending is a projection too. Sources: ACT Government school budgets${sup('S1')} and past budgets${sup('S2')}, accessed ${esc(config.accessed)}; Schooling Resource Standard${sup('S41')}; ACT schools census, February 2026${sup('S42')}. ACT figures © Australian Capital Territory and the standard's amounts © Commonwealth of Australia, used under <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>. The full list and the method are on the <a href="index.html#sources">main page</a>. ${esc(config.siteName)} is independent and non-partisan.</p>
   </div>
 </main>`;
 

@@ -1,6 +1,7 @@
 {
   "name": "back-our-schools-cbr",
   "private": true,
+  "license": "UNLICENSED",
   "description": "Tools for building and checking the Back Our Schools CBR site. The site itself needs none of this.",
   "scripts": {
     "qa": "node tools/qa.js",

@@ -549,6 +549,13 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
       }
       check('every page that lists source S43 gives the same signature count as data/site-config.json', !stale.length, stale.join(', '));
     }
+    // CC BY 4.0 asks for credit wherever the figures are used, not only in the repository: every page that shows the ACT
+    // Government's budget figures or the funding standard's amounts names both owners and links to the licence.
+    {
+      const pages = ['site/index.html', 'site/funding.html', ...fs.readdirSync(path.join(ROOT, 'site/school')).filter(f => f.endsWith('.html')).map(f => 'site/school/' + f)];
+      const bare = pages.filter(f => { const h = read(f); return !(h.includes('© Australian Capital Territory') && h.includes('© Commonwealth of Australia') && h.includes('creativecommons.org/licenses/by/4.0/')); });
+      check(`every page that uses government figures credits them under CC BY 4.0 (${pages.length} pages)`, !bare.length, bare.join(', '));
+    }
     check('petition page: no script errors, its own link is marked, every citation has its source listed', !pe.length && pc.tab.length === 1 && pc.tab[0] === 'petition.html' && pc.cites.every(i => pc.listed.includes(i)) && pc.cites.includes('S43'), JSON.stringify([pe, pc.tab, pc.cites.filter(i => !pc.listed.includes(i))]));
     await pq.close();
     for (const [w, h] of [[1280, 900], [390, 844]]) {

@@ -4,7 +4,7 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 
 ## Dates to act on
 - After 15 January 2027: read the funding modelling the Assembly ordered. Check it for staffing figures by school.
-- Each time the petition page is re-read: change `petition.count` and `petition.read` in `data/site-config.json` and run `npm run petition` (it rebuilds the petition page, the main page's summary and the funding page's source list), then update S43 in `research/SOURCES.md`. The countdown's "passed 1,100 signatures" wording is a floor: raise it by hand when the count passes the next round number. `npm run qa` fails if that wording claims more than the count, or if any page shows a different count.
+- Each time the petition page is re-read: change `petition.count` and `petition.read` in `data/site-config.json` and run `npm run petition` (it rebuilds the petition page, the main page's summary and the funding page's source list), then update S43 in `research/SOURCES.md`. The countdown's "passed 1,200 signatures" wording (in `site/index.html`) is a floor: raise it by hand when the count passes the next round hundred. `npm run qa` fails if that wording claims more than the count, or if any page shows a different count.
 - After 28 January 2027: put the final signature count in `data/site-config.json` and run `npm run petition`, move the milestone bar's scale if it passes 2,000, and add the minister's reply (S28, S47: in writing within three months of tabling). The "What happens next" steps tick themselves off by date, but the undated steps (presentation, reply, committee) need updating by hand when they happen. Once the 2027 sitting dates are published (S49), put the date in the presentation step.
 - February 2027 census: check the exact date and, if it is published, count down to it instead of 1 February.
 - March–April 2027: re-check all figures against the final school budgets (S1, S45).
@@ -18,7 +18,7 @@ Open items only. Finished work is in the change history and `DESIGN.md`.
 
 ## Check by hand
 - Open the Cloudflare Web Analytics dashboard and confirm page views arrive for `tamdrinhq.github.io`. Your own visits count too; Cloudflare lets you exclude them in the site's settings.
-- Canberra Times and ABC News: checked through 21 December 2026. The Canberra Times links can't be read by the tools used, so open a few by hand. Re-check after the 15 January 2027 modelling documents are released and add any new stories to `data/news.csv`.
+- Canberra Times and ABC News: checked through 22 December 2026 (no new stories after 18 December). The Canberra Times links can't be read by the tools used, so open a few by hand. Re-check after the 15 January 2027 modelling documents are released and add any new stories to `data/news.csv`.
 - The Canberra Times article on Majura's learning support assistants is paywalled and hasn't been read: https://www.canberratimes.com.au/story/9398660/majura-primary-school-budget-cuts-hit-learning-support-staff/
 - Majura's figure on My School (ACARA), which counts funding differently, before quoting the SRS comparison to media.
 - Minister quotes "over-resourced" and budgets "aren't set in stone" appear in the Majura P&C guide. Use them only if found in Hansard or a news report.

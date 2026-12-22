@@ -1,6 +1,6 @@
 # Sources and references
 
-Every figure on the site must cite one of these IDs. Accessed 7 December 2026 unless noted. S1 and S2 were re-checked on 14 December 2026, and a full live citation, petition, math and news audit ran on 20 December 2026 (see `research/VALIDATION.md`).
+Every figure on the site must cite one of these IDs. Accessed 7 December 2026 unless noted. S1 and S2 were re-checked on 14 December 2026, a full live citation, petition, math and news audit ran on 20 December 2026, and S1, S2 and S41 were re-read on 22 December 2026 with no change (the latest check is in `research/VALIDATION.md`, earlier ones in the change history).
 Tier: **P** = primary/official data, **N** = news reporting, **A** = advocacy/opinion, **D** = design reference.
 
 ## Official data and documents (Tier P)
@@ -98,9 +98,9 @@ Funding per student is our calculation (calc) from S1 and S2: 2027 budget ÷ 202
 | ID | Source | Use |
 |----|--------|-----|
 | S28 | (cited again) ACT Legislative Assembly, Petitions explainer, read 14 Dec 2026 | E-petitions need a sponsoring MLA; minister replies within three months; 500+ signatures also go to a committee, which may hold an inquiry |
-| S41 | Australian Government Department of Education, Schooling Resource Standard. https://www.education.gov.au/recurrent-funding-schools/schooling-resource-standard | SRS definition; estimated 2027 base amounts $14,973 (primary) and $18,816 (secondary); loadings; 3.5% indexation is an estimate |
+| S41 | Australian Government Department of Education, Schooling Resource Standard. https://www.education.gov.au/recurrent-funding-schools/schooling-resource-standard (© Commonwealth of Australia, CC BY 4.0) | SRS definition; estimated 2027 base amounts $14,973 (primary) and $18,816 (secondary); loadings; 3.5% indexation is an estimate |
 | S42 | ACT Government, ACT schools census, February 2026 (PDF). https://www.act.gov.au/__data/assets/pdf_file/0003/3090261/2026-ACT-schools-census-February.pdf | Preschool, K–6 and 7–12 students per school (`data/act-2026-census-by-level.csv`). Totals equal the enrolments in S1 for all 23 schools |
-| S43 | ACT Legislative Assembly, e-petition e-PET-112-26. https://epetitions.parliament.act.gov.au/details/e-pet-112-26 | ACT residents; sponsor Elizabeth Lee; posted 14 Dec 2026, closes 28 Jan 2027; 331 signatures when read on 14 Dec, 882 on 17 Dec, 1,177 on 20 Dec, 1,186 then 1,192 then 1,193 on 21 Dec. The site shows the count with its date (`.pet-count`), and "passed 1,100 signatures" in the countdown (a floor that stays true as the count grows). Update the count and date together whenever the page is re-read |
+| S43 | ACT Legislative Assembly, e-petition e-PET-112-26. https://epetitions.parliament.act.gov.au/details/e-pet-112-26 | ACT residents; sponsor Elizabeth Lee; posted 14 Dec 2026, closes 28 Jan 2027; 331 signatures when read on 14 Dec, 882 on 17 Dec, 1,177 on 20 Dec, 1,186 then 1,192 then 1,193 on 21 Dec, 1,203 on 22 Dec. The count lives in `data/site-config.json` (`petition`). The site shows it with its date (`.pet-count`), and "passed 1,200 signatures" in the countdown (a floor that stays true as the count grows). Update the count and date together whenever the page is re-read |
 | S45 | ACT Government, *ACT public schools budget update* (media release), 26 Nov 2026. https://www.cmtedd.act.gov.au/open_government/inform/act_government_media_releases/rachel-stephen-smith-mla-media-releases/2026/act-public-schools-budget-update | Confirms final 2026 expenditure and final 2027 school budgets will be published in March/April 2027 once final enrolments are known; +7.3% budget increase; four additional years of data released |
 | S1, S3 | (also used for the funding standard) | S1: school funding is based on the SRS; the ACT and Commonwealth shares put ACT public schools above it. S3: only jurisdiction above 100%; SRS is split between schools and central office; preschool and capital are outside it (pp. 23, 41–42) |
 
@@ -124,7 +124,6 @@ Funding per student is our calculation (calc) from S1 and S2: 2027 budget ÷ 202
 | ID | Source | Use |
 |----|--------|-----|
 | S50 | ACT Parents, School Funding Explorer (actparents.org.au) | An independent tool showing each ACT public school's budget and enrolments for 2023 to 2027, per student, with similar-school comparison. Linked from each school's card, each school page and the funding page's five-year chapter. Its data was checked by ACT Parents on 26 Nov 2026; page read 21 Dec 2026. It doesn't compare schools with the national standard. We link to it and use none of its figures |
-| S43 (cited again) | ACT Legislative Assembly, e-petition e-pet-112-26 | Count held in `data/site-config.json` (`petition`): 1,193 signatures read on 21 Dec 2026 |
 
 **Not used for figures:** what the "everything else" $596.4 million (total cost less school budgets less depreciation) contains. The Budget papers don't itemise it, so the site says so. S2 names centrally funded staff on-costs as outside school budgets and S3 names the central office; both are cited for that, and the page calls the split a rough guide because the Budget year (July to June) and the school year (January to December) don't line up.
 

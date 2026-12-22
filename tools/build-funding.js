@@ -5,7 +5,7 @@
 // Every figure carries a source chip that links to the list at the foot of the page, and tools/qa.js checks the page.
 const fs = require('fs'), path = require('path');
 const csv = require('./csv');
-const { ROOT, read, esc, fail, sourceItems, page, writeCsv, tableView } = require('./page-shell');
+const { ROOT, read, esc, fail, sourceItems, licenceNote, page, writeCsv, tableView } = require('./page-shell');
 
 // ---------- Data ----------
 const s2 = csv(read('data/act-2026-school-budgets.csv'));
@@ -358,6 +358,7 @@ const sources = `<section class="band" id="page-sources" aria-labelledby="psH">
         ${method_}
       </ol>
       <p class="small">The full list, with notes, is in <a href="index.html#sources">Sources and method</a> on the main page.</p>
+      ${licenceNote()}
     </details>
   </div>
 </section>`;

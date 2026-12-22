@@ -36,6 +36,12 @@ function sourceItems() {
   for (const m of index.matchAll(/<li id="(S\d+)">([\s\S]*?)<\/li>/g)) items[m[1]] = m[2].trim();
   return items;
 }
+// The licence credit for the government figures, as written on the main page, so other pages that use those figures carry the same words.
+function licenceNote() {
+  const m = index.match(/<p class="small licence-note">[\s\S]*?<\/p>/);
+  if (!m) fail('site/index.html has no licence note (<p class="small licence-note">).');
+  return m[0];
+}
 // root: '../' for a page one folder down (site/school/): web addresses that start from the site's own folder get that prefix.
 // root can also be the full web address of the site, for a page that may be served from any folder (404.html).
 // image: the link-preview picture; robots: for a page that should stay out of search results; canonical: false for a page with no address of its own.
@@ -101,4 +107,4 @@ function tableView({ caption, head, rows, csv, note = '' }) {
       <p class="tbl-foot">${note ? `<span class="small">${note}</span>` : ''}<a class="link-btn" href="${csv}" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download the data (CSV)</a></p>
     </details>`;
 }
-module.exports = { ROOT, read, config, esc, fail, sourceItems, page: document_, writeCsv, tableView };
+module.exports = { ROOT, read, config, esc, fail, sourceItems, licenceNote, page: document_, writeCsv, tableView };

@@ -3,7 +3,7 @@
   "siteUrl": "https://tamdrinhq.github.io/back-our-schools-cbr/",
   "repoUrl": "https://github.com/tamdrinhq/back-our-schools-cbr",
   "accessed": "8 Dec 2026",
-  "newsChecked": "21 December 2026",
-  "petition": { "count": 1193, "read": "21 December 2026" },
+  "newsChecked": "22 December 2026",
+  "petition": { "count": 1203, "read": "22 December 2026" },
   "howToChange": "This is the only place the site's web address and repository address are set. Change siteUrl (keep the trailing slash) and repoUrl, then run: npm run cards, npm run news, npm run funding, npm run petition, npm run schools and npm run sitefiles. That updates the image cards, the share pages, the generated pages, the sitemap and the social-preview tags in site/index.html. newsChecked is the date shown in the news page footer: change it when you add stories, then run: npm run news. petition holds the signature count and the date it was read: change them, then run: npm run petition (it also refreshes the funding page's source list)."
 }

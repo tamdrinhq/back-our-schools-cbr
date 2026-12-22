@@ -4,9 +4,11 @@
 
 Everything in this repository that Tamdrin made belongs to Tamdrin: the code, the site's wording, the compiled data, the calculations, the image cards, the screenshots and the documents. No licence is granted to copy, change, publish or reuse any of it without written permission from Tamdrin.
 
+This notice covers only what Tamdrin added. The government figures and map locations inside our data files keep their own open licences below, and anyone may use those on the terms of those licences. The crests and news headlines that appear in the screenshots and pages belong to their owners.
+
 ## Material that is not ours, and its terms
 
-**ACT Government school budget and census data (sources S1, S2, S42).**
+**ACT Government school budget, census and Budget paper figures (sources S1, S2, S42, S46).**
 - The figures are © Australian Capital Territory, used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Copyright statement: https://www.act.gov.au/copyright
 - We changed the material:
   - We selected 23 schools.
@@ -14,6 +16,16 @@ Everything in this repository that Tamdrin made belongs to Tamdrin: the code, th
   - We calculated changes, per-student figures and ranks.
 - The ACT Government does not endorse this site.
 - The ACT Coat of Arms and ACT Government logos aren't used.
+
+**Schooling Resource Standard amounts (source S41).**
+- The 2027 base amounts per student are © Commonwealth of Australia (Department of Education), used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Copyright statement: https://www.education.gov.au/using-site/copyright
+- We changed the material: we compared each school's budget per student with these amounts.
+- The Australian Government does not endorse this site. The Commonwealth Coat of Arms and departmental logos aren't used.
+
+**Where the credit appears.** The main page's "Sources and method", the funding page's source list and the foot of each school page credit both governments and link to the licence. `npm run qa` checks this.
+
+**ACT Legislative Assembly material (the e-petition, petition rules and sitting calendar).**
+- Linked and summarised in our own words, with the signature count read from the petition page. This notice doesn't cover it.
 
 **School crests.**
 - Each crest belongs to its school.

@@ -186,13 +186,14 @@ TODO.md               open items and parked content
 
 | What | Terms |
 |---|---|
-| Code, wording, data, calculations, image cards and screenshots | © 2026 Tamdrin. All rights reserved. See [LICENSE](LICENSE). |
-| ACT Government budget and census data (S1, S2, S42) | © Australian Capital Territory, [CC BY 4.0](https://www.act.gov.au/copyright). We selected, combined and calculated from it. The ACT Government doesn't endorse this site. |
+| Code, wording, data, calculations, image cards and screenshots (not the crests or headlines shown in them, and not the government figures or map locations inside the data) | © 2026 Tamdrin. All rights reserved. See [LICENSE](LICENSE). |
+| ACT Government budget, census and Budget paper figures (S1, S2, S42, S46) | © Australian Capital Territory, [CC BY 4.0](https://www.act.gov.au/copyright). We selected, combined and calculated from it. The ACT Government doesn't endorse this site. |
+| Schooling Resource Standard amounts (S41) | © Commonwealth of Australia (Department of Education), [CC BY 4.0](https://www.education.gov.au/using-site/copyright). The Australian Government doesn't endorse this site. |
 | School crests | Belong to each school. **Not licensed for reuse.** |
 | Tamdrin name and logo | © 2026 Tamdrin. All rights reserved. |
 | School locations | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL) |
 | Fonts | [Jost](https://github.com/indestructible-type/Jost) and [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), SIL Open Font License |
 
-News sources are listed in [`research/SOURCES.md`](research/SOURCES.md). They stay the publishers' copyright. The full details are in [`LICENSE`](LICENSE).
+The site credits the government figures on every page that uses them. News sources are listed in [`research/SOURCES.md`](research/SOURCES.md). They stay the publishers' copyright. The full details are in [`LICENSE`](LICENSE).
 
 <p align="center"><br>Made with ❤️ by <a href="https://tamdrin.com.au"><b>Tamdrin</b></a></p>
