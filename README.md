@@ -39,7 +39,7 @@
 | **What it means for students** | Shows what the cuts can mean in class: fewer learning support assistants, bigger classes, support that moves. Includes Majura's reported LSA numbers, what the evidence says, the government's view and questions to ask your school. |
 | **Funding per student** | Each school's budget per student in 2026 and 2027, with its rank among all 92 ACT public schools, as a chart and in the table. |
 | **What each school reports** | Where a school community has said publicly what the cut means (for example fewer learning support assistants), it shows on that school's card with its source. |
-| **What you can do** | Sign the petition. One tap opens an email to all five local MLAs with your school's figures filled in. Also: share your school's image card, and copy a motion for your P&C. |
+| **What you can do** | Sign the petition. Write to all five local MLAs with your school's figures filled in, from Gmail, Outlook.com, your email app, or by copy and paste. Also: share your school's image card, and copy a motion for your P&C. |
 
 <p align="center">
   <img src="docs/screenshot-phone.png" alt="The site on a phone" width="260">

@@ -311,7 +311,7 @@ section.alt{background:var(--stone)}
 .key-dot.old{box-shadow:inset 0 0 0 2px #7F8E9E}
 .key-dot.new{background:var(--ink)}
 .per-list{display:grid}
-.prow,.per-axis{display:grid;grid-template-columns:28px minmax(0,220px) minmax(0,1fr) 84px 76px;align-items:center;gap:14px;padding:4px 10px}
+.prow,.per-axis{display:grid;grid-template-columns:28px minmax(0,300px) minmax(0,1fr) 84px 76px;align-items:center;gap:14px;padding:4px 10px}
 .per-axis{font:500 14.5px var(--display);color:var(--ink);padding-bottom:8px;border-bottom:var(--rule)}
 .per-axis .ax{display:flex;justify-content:space-between}
 .per-axis>span:nth-child(4),.per-axis>span:nth-child(5){text-align:right}
@@ -319,8 +319,9 @@ section.alt{background:var(--stone)}
 .prow:hover,.prow[aria-pressed=true]{background:var(--stone)}
 .prk{font-size:13.5px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .prow .nm{display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden}
-.prow .tag{margin-left:0}
-.prow .nm span:last-child{overflow:hidden;text-overflow:ellipsis}
+/* The name, not the Gungahlin tag, is what gets trimmed if space runs out: the tag keeps its full width. */
+.prow .tag{margin-left:0;flex:none}
+.prow .nm-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ptrack{position:relative;height:18px;background:linear-gradient(var(--line-2),var(--line-2)) 0 50%/100% 1px no-repeat}
 .pline{position:absolute;top:50%;height:3px;margin-top:-1.5px}
 .pline.cut{background:var(--cut-light)}.pline.up{background:var(--up-light)}
@@ -472,6 +473,12 @@ ol.sources li:target{background:#F6E7C4}
 .share-dlg .h4{margin:0 0 8px}
 .share-dlg textarea{width:100%;font:14px/1.5 var(--sans);padding:10px;border:1px solid var(--line-2);border-radius:var(--r);margin:8px 0 12px;resize:none}
 .share-dlg form{display:flex;justify-content:flex-end;margin:0}
+.email-dlg{max-width:460px}
+.email-dlg .img-dlg-head .h4{margin:0}
+.em-opts{display:grid;gap:10px;margin:16px 0 4px}
+.em-copy-h{margin:16px 0 0}
+.em-copy{display:flex;flex-wrap:wrap;gap:0 20px}
+.email-dlg textarea{margin:8px 0 0}
 .img-dlg{padding:22px;width:min(460px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
 .img-dlg.wide{width:min(640px,calc(100% - 24px))}
 .img-dlg-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
@@ -543,6 +550,7 @@ ol.sources li:target{background:#F6E7C4}
   .per-axis{grid-template-areas:". nm nm nm" ". tr v d"}
   .per-axis>span:first-child{display:none}
   .prow .prk,.per-axis>span:first-child{grid-area:rk}.prow .nm,.per-axis>span:nth-child(2){grid-area:nm}.ptrack,.per-axis .ax{grid-area:tr}.pv,.per-axis>span:nth-child(4){grid-area:v}.pd,.per-axis>span:nth-child(5){grid-area:d}
+  .prow .nm{flex-wrap:wrap;row-gap:4px} /* on the narrowest phones the Gungahlin tag drops under the name instead of shortening it */
   .pic{gap:18px}
   .stu-cols{grid-template-columns:minmax(0,1fr);gap:22px}
 }

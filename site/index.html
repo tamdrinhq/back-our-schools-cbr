@@ -434,6 +434,20 @@
   <form method="dialog"><button type="submit" class="btn">Done</button></form>
 </dialog>
 
+<dialog class="share-dlg email-dlg" id="emailDlg" aria-labelledby="emailDlgH">
+  <div class="img-dlg-head"><h2 class="h4" id="emailDlgH">Where do you write email?</h2>
+    <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form></div>
+  <p class="small">Each opens a new message to all five Members for Kurrajong, with <span class="act-school">your school's</span> figures filled in. Read it over, add a line of your own if you like, then send.</p>
+  <div class="em-opts">
+    <a class="btn" id="emGmail" href="#" target="_blank" rel="noopener">Gmail</a>
+    <a class="btn" id="emOutlook" href="#" target="_blank" rel="noopener">Outlook.com</a>
+    <a class="btn secondary" id="emApp" href="#">Email app on this device</a>
+  </div>
+  <p class="small em-copy-h">Using something else? Copy each part into a new email.</p>
+  <div class="em-copy"><button class="link-btn" type="button" id="emCopyTo">Copy addresses</button><button class="link-btn" type="button" id="emCopySubj">Copy subject</button><button class="link-btn" type="button" id="emCopyBody">Copy message</button></div>
+  <textarea id="emText" rows="6" readonly hidden aria-label="Select this text and copy it"></textarea>
+</dialog>
+
 <dialog class="img-dlg" id="imgDlg" aria-labelledby="imgDlgH">
   <div class="img-dlg-head"><h2 class="h4" id="imgDlgH">Share your school's card</h2>
     <form method="dialog"><button type="submit" class="icon-btn" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form></div>

@@ -2,6 +2,14 @@
 
 The latest full check. Earlier reports are in the change history.
 
+## 23 December 2026, evening (v1.10.5: two defects reported by Arun)
+
+- **Funding per student overlapped on desktop (fixed).** From 1024 px up, the "Gungahlin" tag sat on top of long names (Aunty Agnes Shea High, Palmerston Primary, Neville Bonner Primary and others) and was cut to "Gunga...". Cause: the rule meant to shorten a long name with "..." targeted the last item in the name cell, which is the tag when a school has one, in a column capped at 220 px. Now the name has its own trimmable span, the tag never shrinks, the column is 300 px, and below 900 px the tag may wrap under the name. A new check at nine widths (1440 to 360 px) fails if any name or tag is cut or they overlap; it failed on the old layout at 1440, 1280, 1100, 1024 and 360 px and passes now.
+- **"Write the email" did nothing for many people (fixed).** It was a bare `mailto:` link, which hands off to the computer's registered email app; with none set up, or with mail in a browser tab, Windows or the browser asks which app to use and then nothing opens. It now opens a pop-up: Gmail (`mail.google.com/mail/?view=cm`), Outlook.com (`outlook.live.com/mail/0/deeplink/compose`), the device's email app (`mailto:`), and buttons to copy the addresses, subject and message, with a select-and-copy box if the browser blocks copying. Without JavaScript the button is still a plain `mailto:` link. Three new checks: the pop-up opens instead of the link; each option carries all five addresses, the school's subject and the same message; copying works. Accessibility scan of the open pop-up: no issues. Looked at on desktop and phone.
+- **Copying inside pop-ups:** the copy fallback put its temporary text box at the end of the page, which can't take focus while a pop-up is open; it now goes inside the open pop-up.
+- **Not testable here:** the Gmail and Outlook links need you signed in to those services. Microsoft's compose link has been reported to garble spaces when you are signed out, which is why the copy buttons are there.
+- `npm run qa`: 202 checks, all passing. Generated pages unchanged; HTML validation as before (four script-filled spots on the main page).
+
 ## 23 December 2026 (v1.10.3: re-validation after the licence change)
 
 No figure, source or wording changed.

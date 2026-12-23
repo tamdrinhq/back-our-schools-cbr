@@ -410,7 +410,8 @@
     return new Promise((ok, fail) => {
       const ta = document.createElement('textarea');
       ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-      document.body.appendChild(ta); ta.select();
+      // Inside an open pop-up if there is one: the rest of the page can't take focus while a pop-up is open.
+      (document.querySelector('dialog[open]') || document.body).appendChild(ta); ta.select();
       let done = false; try { done = document.execCommand('copy'); } catch (e) {}
       ta.remove(); done ? ok() : fail();
     });
@@ -477,7 +478,7 @@
   // ---------- What you can do: email the five Members for Kurrajong, share the card ----------
   // Addresses from the Legislative Assembly's members pages (S33, S34).
   const MLAS = ['barr@act.gov.au', 'stephen-smith@act.gov.au', 'lee@parliament.act.gov.au', 'vassarotti@parliament.act.gov.au', 'emerson@parliament.act.gov.au'];
-  function emailHref(s) {
+  function emailParts(s) {
     const less = d$(s) < 0, I = IMP[s.id];
     const fig = less ? `Under the projected 2027 budgets, ${s.name} will have ${mill(d$(s))} (${Math.abs(chg(s)).toFixed(1)}%) less than it expects to spend in 2026.`
       : `I'm concerned about nearby schools with smaller budgets, including Majura Primary, which has the largest percentage reduction in the ACT.`;
@@ -487,8 +488,31 @@
     // Name the budget: at a school getting more funding, the sentence before this one is about Majura.
     const std = !specialist(s) && r.pct < 0 ? `\n\nPer ${r.who}, our school's 2027 budget is ${money(r.per)}, below the national funding standard's base amount of ${money(r.perBase)}.` : '';
     const body = `Dear Members for Kurrajong,\n\nI'm a parent at ${s.name}. ${fig}${std}${rep}\n\nPlease ask the Education Minister to:\n1. tell each school community, in plain English, what the 2027 budget means for class sizes, learning support and programs;\n2. keep learning support in place for students who need it while the new model settles in;\n3. publish our school's 2027 Schooling Resource Standard figure and how much of it reaches the school.\n\n(Add a sentence about your child or school.)\n\nYours sincerely,\n(Your name, your suburb)`;
-    return `mailto:${MLAS.join(',')}?subject=${encodeURIComponent('2027 budget for ' + s.name)}&body=${encodeURIComponent(body)}`;
+    return { to: MLAS.join(','), subject: '2027 budget for ' + s.name, body };
   }
+  const enc = encodeURIComponent;
+  function emailHref(s) { const e = emailParts(s); return `mailto:${e.to}?subject=${enc(e.subject)}&body=${enc(e.body)}`; }
+  // "Write the email" can't rely on mailto: alone. It only works when the computer has an email app set up, and many parents
+  // write email in Gmail or Outlook in a browser, where mailto: just asks which app to use. So the button opens a choice:
+  // Gmail, Outlook.com, the email app, or copy and paste. Without JavaScript the button stays a plain mailto: link.
+  function openEmail(s) {
+    const d = $('emailDlg'), e = emailParts(s);
+    $('emGmail').href = `https://mail.google.com/mail/?view=cm&fs=1&to=${e.to}&su=${enc(e.subject)}&body=${enc(e.body)}`;
+    $('emOutlook').href = `https://outlook.live.com/mail/0/deeplink/compose?to=${e.to}&subject=${enc(e.subject)}&body=${enc(e.body)}`;
+    $('emApp').href = emailHref(s);
+    const ta = $('emText'); ta.hidden = true;
+    const copy = (btn, text, label) => { btn.onclick = () => copyText(text).then(() => {
+      btn.textContent = 'Copied'; clearTimeout(btn.t); btn.t = setTimeout(() => (btn.textContent = label), 2000);
+    }, () => { ta.value = text; ta.hidden = false; ta.focus(); ta.select(); }); btn.textContent = label; };
+    copy($('emCopyTo'), MLAS.join(', '), 'Copy addresses');
+    copy($('emCopySubj'), e.subject, 'Copy subject');
+    copy($('emCopyBody'), e.body, 'Copy message');
+    d.showModal();
+  }
+  if ($('emailMlas')) $('emailMlas').addEventListener('click', ev => {
+    if (!$('emailDlg') || !$('emailDlg').showModal) return; // very old browsers: the mailto: link still works
+    ev.preventDefault(); openEmail(byId[current]);
+  });
   function actions(s) {
     if ($('emailMlas')) $('emailMlas').href = emailHref(s);
     document.querySelectorAll('.act-school').forEach(el => (el.textContent = shortName(s.name) + "'s"));
@@ -517,7 +541,7 @@
     const l = Math.min(pos(a), pos(b)), w = Math.abs(pos(b) - pos(a));
     return `<button class="prow${s.group === 'feeder' ? ' feeder' : ''}" type="button" data-id="${esc(s.id)}" aria-pressed="false">
       <span class="prk"><span class="vh">Funding per student, ACT rank </span>${perRank(s)}</span>
-      <span class="nm">${logo(s, 24)}<span>${esc(shortName(s.name))}</span>${s.group === 'feeder' ? '<span class="tag">Gungahlin</span>' : ''}</span>
+      <span class="nm">${logo(s, 24)}<span class="nm-t">${esc(shortName(s.name))}</span>${s.group === 'feeder' ? '<span class="tag">Gungahlin</span>' : ''}</span>
       <span class="ptrack">${off ? `<span class="pbreak" title="Specialist school: off the scale"></span>` :
         `<span class="pline ${d < 0 ? 'cut' : 'up'}" style="left:${l}%;width:${w}%"></span><span class="pdot old" style="left:${pos(a)}%"></span><span class="pdot new ${d < 0 ? 'cut' : 'up'}" style="left:${pos(b)}%"></span>`}</span>
       <span class="pv">${money(b)}</span><span class="pd ${d < 0 ? 'cut' : 'up'}">${d < 0 ? '−' : '+'}${money(d)}</span></button>`;

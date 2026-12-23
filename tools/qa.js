@@ -281,6 +281,27 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   const long = Object.entries(emails).filter(([, e]) => e.len > 2000).map(([id, e]) => `${id} ${e.len}`);
   check('every email link is short enough to open (2000 characters)', !long.length, long.join(', '));
 
+  // "Write the email" opens a choice instead of relying on mailto: alone (which does nothing without an email app set up):
+  // Gmail, Outlook.com and the email app each get all five addresses, the school's subject and the same message.
+  await p.evaluate(() => { location.hash = 'majura-primary'; }); await wait(300);
+  const em = await p.evaluate(async () => {
+    const btn = document.getElementById('emailMlas'), ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+    btn.dispatchEvent(ev);
+    const d = document.getElementById('emailDlg'), q = id => new URL(document.getElementById(id).href);
+    const g = q('emGmail'), o = q('emOutlook'), app = document.getElementById('emApp').getAttribute('href');
+    const mailBody = decodeURIComponent(app.split('&body=')[1]);
+    document.getElementById('emCopyBody').click(); await new Promise(r => setTimeout(r, 150));
+    const ta = document.getElementById('emText'), b2 = document.getElementById('emCopyBody').textContent;
+    const out = { open: d.open, prevented: ev.defaultPrevented, gTo: g.searchParams.get('to'), gSu: g.searchParams.get('su'), gBody: g.searchParams.get('body') === mailBody, gView: g.searchParams.get('view'),
+      oTo: o.searchParams.get('to'), oSu: o.searchParams.get('subject'), oBody: o.searchParams.get('body') === mailBody, app: app.startsWith('mailto:') && app === btn.getAttribute('href'),
+      newTab: ['emGmail', 'emOutlook'].every(id => document.getElementById(id).target === '_blank'), copied: b2 === 'Copied' || (!ta.hidden && ta.value === mailBody), school: d.textContent.includes("Majura Primary's") };
+    d.close(); return out;
+  });
+  const five = t => (t || '').split(',').length === 5 && (t || '').split(',').every(a => /@(act\.gov\.au|parliament\.act\.gov\.au)$/.test(a));
+  check('"Write the email" opens a choice of Gmail, Outlook.com and the email app instead of only a mailto: link', em.open && em.prevented && em.newTab && em.school, JSON.stringify(em));
+  check('Gmail, Outlook.com and the email app each get all five addresses, the school subject and the same message', five(em.gTo) && five(em.oTo) && em.gView === 'cm' && em.gSu === '2027 budget for Majura Primary School' && em.oSu === em.gSu && em.gBody && em.oBody && em.app, JSON.stringify(em));
+  check('"Copy message" copies the email, or shows it selected to copy by hand', em.copied, JSON.stringify(em));
+
   // 8f. Funding standard (SRS): Majura is shown below the base amount, on its card and in the section; wording stays careful.
   await p.evaluate(() => { location.hash = 'majura-primary'; }); await wait(300);
   s = await p.evaluate(() => ({ line: document.getElementById('srsMini').textContent, big: document.getElementById('srsBig').textContent,
@@ -385,6 +406,24 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
       return { aligned: Math.abs(ax.left - tr.left) <= 2 && Math.abs(ax.right - tr.right) <= 2, overlap, ticks: ticks.length, axTr: [Math.round(ax.left), Math.round(ax.right), Math.round(tr.left), Math.round(tr.right)] };
     });
     check('390px: per-student axis aligns with tracks and ticks do not overlap', axCheck.aligned && !axCheck.overlap, JSON.stringify(axCheck));
+    await q.close();
+  }
+
+  // 8i2. Funding per student: every school name and every "Gungahlin" tag shows in full, side by side, at every width.
+  // (The trimming rule once hit the tag instead of the name, so long names ran under a cut-off tag on desktop.)
+  for (const w of [1440, 1280, 1100, 1024, 900, 768, 600, 390, 360]) {
+    const q = await b.newPage(); await q.setViewport({ width: w, height: 900 });
+    await q.goto(URL, { waitUntil: 'load' }); await wait(300);
+    await q.evaluate(() => document.querySelector('.view-switch [data-view=per]').click());
+    const bad = await q.evaluate(() => [...document.querySelectorAll('.prow')].filter(row => {
+      const t = row.querySelector('.nm-t'), g = row.querySelector('.tag'), nm = row.querySelector('.nm').getBoundingClientRect();
+      const tr = t.getBoundingClientRect(), cut = t.scrollWidth > t.clientWidth + 1;
+      if (!g) return cut;
+      const gr = g.getBoundingClientRect();
+      const overlap = gr.left < tr.right - 1 && gr.top < tr.bottom - 1 && gr.bottom > tr.top + 1; // the tag may wrap under the name on narrow phones
+      return cut || overlap || gr.right > nm.right + 1 || g.scrollWidth > g.clientWidth + 1;
+    }).map(row => row.dataset.id));
+    check(`${w}px: funding per student shows every school name and Gungahlin tag in full, without overlap`, !bad.length, bad.join(', '));
     await q.close();
   }
 
