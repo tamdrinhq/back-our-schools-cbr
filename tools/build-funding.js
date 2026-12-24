@@ -1,50 +1,35 @@
 // Writes site/funding.html ("Where the funding goes") from the data files, so every number on it is computed, not typed.
 // Run:  npm run funding
-// Inputs: data/act-2026-school-budgets.csv (S2), data/act-2027-all-schools.csv (S1), data/inner-north-schools.json,
-// data/act-budget-2026-27.json (S46), site/srs.js (S41, S42). The narrative sentences are in this file; edit them here.
-// Every figure carries a source chip that links to the list at the foot of the page, and tools/qa.js checks the page.
+// Inputs: data/act-all-schools.csv (S1, S2), site/data.js (the 23 schools; S1, S2, S41, S42) and data/act-budget-2026-27.json (S46).
+// The sentences are in this file, in the order they show: edit them here. "story", near the end, lists the chapters.
+// Every figure carries a source, and tools/qa.js checks the page.
 const fs = require('fs'), path = require('path');
-const csv = require('./csv');
-const { ROOT, read, esc, fail, sourceItems, licenceNote, page, writeCsv, tableView } = require('./page-shell');
+const { ROOT, read, readCsv, readSchools, fail, writeCsv } = require('./shared');
+const { esc, isSpecialist, againstStandard } = require('../site/common.js');
+const { page, sourceItems, licenceNote, tableView } = require('./page-shell');
 
 // ---------- Data ----------
-const s2 = csv(read('data/act-2026-school-budgets.csv'));
-const s1 = csv(read('data/act-2027-all-schools.csv'));
-const tracked = JSON.parse(read('data/inner-north-schools.json')).schools;
+const { SCHOOLS: tracked, SRS } = readSchools();
+const innerTracked = tracked.filter(s => s.group === 'inner-north');
 const sys = JSON.parse(read('data/act-budget-2026-27.json'));
-const SRS = JSON.parse(read('site/srs.js').replace(/^[\s\S]*?window\.SRS\s*=\s*/, '').replace(/;\s*$/, ''));
-const num = v => Number(String(v).replace(/[$,\s]/g, ''));
-
-// S1 shortens some names; join the two tables on a plain version of the name.
-const plain = s => s.toLowerCase().replace(/, the$/, '').replace(/,/g, '').replace(/[^a-z]/g, '');
-const ALIAS = { margarethendryschool: 'margarethendryprimary', mountrogersprimaryschool: 'mtrogersprimary', stromlohighschool: 'mtstromlohigh',
-  palmerstondistrictprimaryschool: 'palmerstondistprimary', universityofcanberrahighschoolkaleen: 'uchighschoolkaleen',
-  universityofcanberraseniorsecondarycollegelakeginninderra: 'ucseniorsecondarycollegelakeginninderra' };
-const s1by = new Map(s1.map(r => [plain(r.school), r]));
-const used = new Set();
-const all = s2.map(r => {
-  let k = plain(r.school); k = ALIAS[k] || k;
-  const y = s1by.get(k) || s1by.get(k.replace(/school$/, '')) || s1by.get(k.replace('primaryschool', 'primary').replace('highschool', 'high'));
-  if (!y) fail('No 2027 row for ' + r.school);
-  used.add(y.school);
-  if (num(y.enrolments_2026) !== num(r.enrolments_2026)) fail('Enrolments differ for ' + r.school);
-  const pa = num(r.projected_actual_expenditure_2026), tb27 = num(y.total_projected_budget_2027);
-  return { name: r.school, enrol: num(r.enrolments_2026), pa, tb26: num(r.total_budget_2026), tb27, d: tb27 - pa };
+// All 92 schools. pa: 2026 projected spending; tb26, tb27: total budgets; d: 2027 budget less 2026 projected spending.
+const all = readCsv('data/act-all-schools.csv').map(r => {
+  const pa = +r.projected_spending_2026, tb27 = +r.total_budget_2027;
+  return { name: r.school, enrol: +r.enrolments_2026, pa, tb26: +r.total_budget_2026, tb27, d: tb27 - pa };
 });
-if (used.size !== s1.length) fail('Some 2027 rows were not matched: ' + s1.filter(r => !used.has(r.school)).map(r => r.school));
 const sum = (a, f) => a.reduce((t, x) => t + f(x), 0);
-const T = {
-  n: all.length, enrol: sum(all, s => s.enrol), pa: sum(all, s => s.pa), tb26: sum(all, s => s.tb26), tb27: sum(all, s => s.tb27),
-  cut: all.filter(s => s.d < 0), up: all.filter(s => s.d > 0)
+// Totals for a group of schools, and the schools in it that fall and rise.
+const totals = group => {
+  const cut = group.filter(s => s.d < 0), up = group.filter(s => s.d > 0);
+  const t = { n: group.length, pa: sum(group, s => s.pa), tb26: sum(group, s => s.tb26), tb27: sum(group, s => s.tb27),
+    cut, up, cutSum: sum(cut, s => s.d), upSum: sum(up, s => s.d) };
+  t.net = t.tb27 - t.pa;
+  if (t.cutSum + t.upSum !== t.net) fail('The bridge does not add up');
+  return t;
 };
-T.cutSum = sum(T.cut, s => s.d); T.upSum = sum(T.up, s => s.d); T.net = T.tb27 - T.pa;
-if (T.cutSum + T.upSum !== T.net) fail('Bridge does not add up');
-
-// The inner north schools (the 11 on the site) for the second bridge.
-const inner = tracked.filter(s => s.group === 'inner-north').map(s => ({ name: s.name, pa: s.budgets['2026'].projActual, tb27: s.budgets['2027'].total }))
-  .map(s => ({ ...s, d: s.tb27 - s.pa }));
-const IN = { pa: sum(inner, s => s.pa), tb27: sum(inner, s => s.tb27), cut: inner.filter(s => s.d < 0), up: inner.filter(s => s.d > 0) };
-IN.cutSum = sum(IN.cut, s => s.d); IN.upSum = sum(IN.up, s => s.d);
+const innerNames = new Set(innerTracked.map(s => s.name));
+const T = totals(all), IN = totals(all.filter(s => innerNames.has(s.name)));
+if (IN.n !== innerTracked.length) fail(`Matched ${IN.n} of ${innerTracked.length} inner north schools in the list of all schools`);
 
 // Five years: the tracked schools that have all five years (Shirley Smith High and Aunty Agnes Shea High are newer).
 const YEARS = ['2023', '2024', '2025', '2026', '2027'];
@@ -55,23 +40,21 @@ const Y = Object.fromEntries(YEARS.map(y => {
 }));
 YEARS.forEach(y => { Y[y].per = Y[y].total / Y[y].enrol; });
 
-// The national standard (S41, S42): a school's budget per student beside the base amount, as on the main page.
-const specialist = s => /specialist/i.test(s.type);
-const srs = s => {
-  const [, k6, sec] = SRS.levels[s.id], n = k6 + sec, base = k6 * SRS.primary + sec * SRS.secondary;
-  return { pct: (s.budgets['2027'].total / base - 1) * 100, n, per: s.budgets['2027'].total / n, basePer: base / n };
-};
-const compared = tracked.filter(s => !specialist(s)).map(s => ({ name: s.name, ...srs(s) }));
+// Each mainstream school's budget per student beside the standard's base amount, as on the main page.
+const compared = tracked.filter(s => !isSpecialist(s)).map(s => {
+  const r = againstStandard(s, SRS);
+  return { name: s.name, pct: r.percent, n: r.students, per: r.perStudent, basePer: r.basePerStudent };
+});
 const below = compared.filter(s => s.pct < 0);
 
 // ---------- Formatting ----------
+// Dollar formats: m1 $15.3 million; m1s −$15.3m; mm $699.6m; mk the same as m1 for Budget paper figures, which are in thousands; dollars $10,436; pc −8.4%.
 const m1 = n => '$' + (Math.abs(n) / 1e6).toFixed(1) + ' million';
-const m1s = n => (n < 0 ? '\u2212' : '+') + '$' + (Math.abs(n) / 1e6).toFixed(1) + 'm';
+const m1s = n => (n < 0 ? '−' : '+') + '$' + (Math.abs(n) / 1e6).toFixed(1) + 'm';
 const mk = n => '$' + (n / 1000).toLocaleString('en-AU', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' million';
 const mm = n => '$' + (n / 1e6).toFixed(1) + 'm';
-const pc = (n, d = 1) => (n < 0 ? '\u2212' : '') + Math.abs(n).toFixed(d) + '%';
+const pc = (n, d = 1) => (n < 0 ? '−' : '') + Math.abs(n).toFixed(d) + '%';
 const dollars = n => '$' + Math.round(n).toLocaleString('en-AU');
-const plural = (n, a, b) => n === 1 ? a : b;
 const cited = new Set();
 // src() leaves a marker; each chapter collects its markers into one quiet "Sources" line under its picture.
 // cite() puts a small chip inline, used only inside the questions, where each answer is its own claim.
@@ -169,25 +152,23 @@ const spark = s => {
   const path = pts.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Yp(p[1]).toFixed(1)}`).join('');
   const d = s.budgets['2027'].total - s.budgets['2026'].projActual, down = d < 0;
   return `<li class="sm"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false"><path class="sm-line" d="${path}"/><circle class="sm-act" cx="${X(3).toFixed(1)}" cy="${Yp(s.budgets['2026'].projActual).toFixed(1)}" r="3.2"/><circle class="${down ? 'sm-end cut' : 'sm-end up'}" cx="${X(4).toFixed(1)}" cy="${Yp(s.budgets['2027'].total).toFixed(1)}" r="3.6"/></svg>
-        <b>${esc(s.name.replace(/ School$/, ''))}</b><span class="${down ? 'cut' : 'up'}">${down ? '\u2212' : '+'}${Math.abs(s.change['vs2026ProjectedActual_pct']).toFixed(1)}% ${down ? 'less' : 'more'}</span></li>`;
+        <b>${esc(s.name.replace(/ School$/, ''))}</b><span class="${down ? 'cut' : 'up'}">${down ? '−' : '+'}${Math.abs(s.change.percent).toFixed(1)}% ${down ? 'less' : 'more'}</span></li>`;
 };
-const innerTracked = tracked.filter(s => s.group === 'inner-north');
 const left = tracked.filter(s => !five.includes(s)).map(s => s.name.replace(/ School$/, ''));
 const notes3 = `<p>Core budget is the base amount plus equity funding.${src('S2')} Dollars per student are shown under each year because enrolments change. ${left.length ? `${left.join(' and ')} ${left.length === 1 ? "doesn't" : "don't"} have all five years, so ${left.length === 1 ? 'it is' : 'they are'} left out of the combined columns.${src('S1', 'S2')}` : ''}</p>`;
-const dol = v => Math.round(v);
-const yearRows = YEARS.map(y => [y + (y === '2027' ? ' projected' : ''), mm(Y[y].total), Y[y].enrol.toLocaleString('en-AU'), dollars(Y[y].per), y === '2026' ? mm(Y[y].oneOff) : '\u2013', y === '2027' ? mm(Y[y].exc) : '\u2013', y === '2026' ? mm(Y[y].pa) : '\u2013']);
+const yearRows = YEARS.map(y => [y + (y === '2027' ? ' projected' : ''), mm(Y[y].total), Y[y].enrol.toLocaleString('en-AU'), dollars(Y[y].per), y === '2026' ? mm(Y[y].oneOff) : '–', y === '2027' ? mm(Y[y].exc) : '–', y === '2026' ? mm(Y[y].pa) : '–']);
 const yearTable = tableView({
   caption: `Budgets of the ${five.length} schools with all five years, added together`, head: ['Year', 'Total budget', 'Students', 'Per student', 'One-off adjustment', 'Exceptions funding', 'Projected spending'], rows: yearRows,
   csv: writeCsv('funding-five-years', ['year', 'total_budget', 'students', 'budget_per_student', 'one_off_adjustment_2026', 'exceptions_funding_2027', 'projected_spending_2026'],
-    YEARS.map(y => [y, dol(Y[y].total), Y[y].enrol, dol(Y[y].per), y === '2026' ? dol(Y[y].oneOff) : '', y === '2027' ? dol(Y[y].exc) : '', y === '2026' ? dol(Y[y].pa) : ''])),
+    YEARS.map(y => [y, Math.round(Y[y].total), Y[y].enrol, Math.round(Y[y].per), y === '2026' ? Math.round(Y[y].oneOff) : '', y === '2027' ? Math.round(Y[y].exc) : '', y === '2026' ? Math.round(Y[y].pa) : ''])),
   note: `Dollar amounts. Students are the enrolments in each year's budget.${src('S1', 'S2')}`
 });
-const m2 = v => v == null ? '\u2013' : (v / 1e6).toFixed(2);
-const schoolRows = innerTracked.map(s => [esc(s.name.replace(/ School$/, '')), ...['2023', '2024', '2025'].map(y => m2(s.budgets[y] && s.budgets[y].total)), m2(s.budgets['2026'].projActual), m2(s.budgets['2027'].total), pc(s.change['vs2026ProjectedActual_pct'])]);
+const m2 = v => v == null ? '–' : (v / 1e6).toFixed(2);
+const schoolRows = innerTracked.map(s => [esc(s.name.replace(/ School$/, '')), ...['2023', '2024', '2025'].map(y => m2(s.budgets[y] && s.budgets[y].total)), m2(s.budgets['2026'].projActual), m2(s.budgets['2027'].total), pc(s.change.percent)]);
 const schoolTable = tableView({
   caption: 'Budgets of the inner north schools, 2023 to 2027, in millions of dollars', head: ['School', '2023', '2024', '2025', '2026 spending', '2027 budget', 'Change'], rows: schoolRows,
   csv: writeCsv('funding-inner-north-schools', ['school', 'total_budget_2023', 'total_budget_2024', 'total_budget_2025', 'projected_spending_2026', 'total_budget_2027', 'change_percent'],
-    innerTracked.map(s => [s.name, ...['2023', '2024', '2025'].map(y => s.budgets[y] ? s.budgets[y].total : ''), s.budgets['2026'].projActual, s.budgets['2027'].total, s.change['vs2026ProjectedActual_pct'].toFixed(1)])),
+    innerTracked.map(s => [s.name, ...['2023', '2024', '2025'].map(y => s.budgets[y] ? s.budgets[y].total : ''), s.budgets['2026'].projActual, s.budgets['2027'].total, s.change.percent.toFixed(1)])),
   note: `Millions of dollars. Change compares 2027 with 2026 spending.${src('S1', 'S2')}`
 });
 const traj = `<figure class="traj" aria-labelledby="trajH">
@@ -227,20 +208,17 @@ const bridgeAll = bridge('wfAll', `All ${T.n} ACT public schools`, ``,
   { label: '2026 projected spending', value: T.pa },
   [{ label: `${T.up.length} schools rise`, delta: T.upSum }, { label: `${T.cut.length} schools fall`, delta: T.cutSum }],
   { label: '2027 projected budgets', value: T.tb27 });
-const bridgeIn = bridge('wfIn', `The ${inner.length} inner north schools`, ``,
+const bridgeIn = bridge('wfIn', `The ${IN.n} inner north schools`, ``,
   { label: '2026 projected spending', value: IN.pa },
   [{ label: `${IN.up.length} schools rise`, delta: IN.upSum }, { label: `${IN.cut.length} schools fall`, delta: IN.cutSum }],
   { label: '2027 projected budgets', value: IN.tb27 });
 
-const innerKeys = new Set(inner.map(i => plain(i.name)));
-const flagged = all.filter(a => innerKeys.has(plain(a.name))).length;
-if (flagged !== inner.length) fail(`Matched ${flagged} of ${inner.length} inner north schools in the list of all schools`);
 const bridgeRows = [[`All ${T.n} ACT public schools`, mm(T.pa), `${T.up.length} schools, ${m1s(T.upSum)}`, `${T.cut.length} schools, ${m1s(T.cutSum)}`, mm(T.tb27)],
-  [`The ${inner.length} inner north schools`, mm(IN.pa), `${IN.up.length} schools, ${m1s(IN.upSum)}`, `${IN.cut.length} schools, ${m1s(IN.cutSum)}`, mm(IN.tb27)]];
+  [`The ${IN.n} inner north schools`, mm(IN.pa), `${IN.up.length} schools, ${m1s(IN.upSum)}`, `${IN.cut.length} schools, ${m1s(IN.cutSum)}`, mm(IN.tb27)]];
 const bridgeTable = tableView({
   caption: 'How 2026 projected spending becomes 2027 projected budgets', head: ['Schools', '2026 projected spending', 'Schools that rise', 'Schools that fall', '2027 projected budgets'], rows: bridgeRows,
   csv: writeCsv('funding-school-changes-2027', ['school', 'inner_north', 'students_2026', 'projected_spending_2026', 'projected_budget_2027', 'change', 'change_percent'],
-    all.map(a => [a.name, innerKeys.has(plain(a.name)) ? 'yes' : 'no', a.enrol, a.pa, a.tb27, a.d, (a.d / a.pa * 100).toFixed(1)])),
+    all.map(a => [a.name, innerNames.has(a.name) ? 'yes' : 'no', a.enrol, a.pa, a.tb27, a.d, (a.d / a.pa * 100).toFixed(1)])),
   note: `The data file lists all ${T.n} schools, with the change for each.${src('S1', 'S2', 'M')}`
 });
 const notes4 = `<p>Each school's change is its 2027 projected budget minus its 2026 projected spending, the government's own comparison.${src('S1', 'S2', 'M')} The ${T.cut.length} falling schools add to ${m1(T.cutSum)}, the figure the petition says it would cost to hold every school at its 2026 spending.${src('S43', 'M')}</p>
@@ -262,14 +240,14 @@ const swarm = `<figure class="swarm" aria-labelledby="swH">
         <p class="small">One dot for each of the ${compared.length} mainstream schools we follow. The line is the base amount.${src('S1', 'S41', 'S42', 'M')}${off.length ? ` ${off.map(s => esc(s.name.replace(/ School$/, ''))).join(' and ')} (${off.map(s => '+' + pc(s.pct, 0)).join(', ')}) ${off.length === 1 ? 'is' : 'are'} off the scale, at the right edge.` : ''}</p></figcaption>
       <div class="sw-plot" style="height:${rows5 * 15 + 20}px" role="img" aria-label="${below.length} of ${compared.length} schools are below the base amount; the gaps run from ${pc(Math.min(...compared.map(s => s.pct)), 0)} to ${pc(Math.max(...compared.map(s => s.pct)), 0)}.">
         <i class="sw-zero" style="left:${xp(0)}%"></i>
-        ${compared.map(s => `<span class="sw-dot ${s.pct < 0 ? 'b' : 'a'}${s.pct > hi5 ? ' off' : ''}" style="left:${xp(s.pct)}%;bottom:${s.row * 15 + 6}px" title="${esc(s.name)}: ${pc(Math.abs(s.pct))} ${s.pct < 0 ? 'below' : 'above'}"></span>`).join('')}
+        ${compared.map(s => `<span class="sw-dot ${s.pct < 0 ? 'b' : 'a'}" style="left:${xp(s.pct)}%;bottom:${s.row * 15 + 6}px" title="${esc(s.name)}: ${pc(Math.abs(s.pct))} ${s.pct < 0 ? 'below' : 'above'}"></span>`).join('')}
       </div>
-      <p class="sw-axis"><span style="left:0">${String(lo5).replace("-", "\u2212")}%</span><span style="left:${xp(0)}%">base amount</span><span style="left:100%">+${hi5}%</span></p>
+      <p class="sw-axis"><span style="left:0">${String(lo5).replace("-", "−")}%</span><span style="left:${xp(0)}%">base amount</span><span style="left:100%">+${hi5}%</span></p>
     </figure>`;
 
 const standardRows = compared.slice().sort((a, b) => a.pct - b.pct);
 const standardTable = tableView({
-  caption: "Each school's 2027 budget per student against the base amount", head: ['School', 'Students K\u201312', 'Budget per student', 'Base amount per student', 'Difference'],
+  caption: "Each school's 2027 budget per student against the base amount", head: ['School', 'Students K–12', 'Budget per student', 'Base amount per student', 'Difference'],
   rows: standardRows.map(s => [esc(s.name.replace(/ School$/, '')), s.n.toLocaleString('en-AU'), dollars(s.per), dollars(s.basePer), `<span class="${s.pct < 0 ? 'cut' : 'up'}">${pc(s.pct)}</span>`]),
   csv: writeCsv('funding-against-the-standard', ['school', 'students_k12', 'budget_per_student_2027', 'base_amount_per_student_2027', 'difference_percent'],
     standardRows.map(s => [s.name, s.n, Math.round(s.per), Math.round(s.basePer), s.pct.toFixed(1)])),
@@ -346,7 +324,7 @@ const chapters = story.map(([id, , h, lead, body, notes], i) => {
 const ids = [...cited].filter(i => i !== 'M').sort((a, b) => order(a) - order(b));
 const missing = ids.filter(i => !items[i]);
 if (missing.length) fail('Sources cited but not in site/index.html: ' + missing.join(', '));
-const method_ = `<li id="M"><strong>How we calculated.</strong> School budgets total: the 2027 projected total budgets of all ${T.n} schools in S1, added up (${dollars(T.tb27)}). 2026 projected spending: the same schools' projected actual expenditure in S2 (${dollars(T.pa)}). The government uses it as the baseline for 2027. A school rises or falls by the difference. The ${T.cut.length} falling schools add to ${dollars(T.cutSum).replace('$-', '\u2212$')} and the ${T.up.length} rising schools to ${dollars(T.upSum)}. Five-year totals use the ${five.length} schools we follow with data for every year (S1, S2). The comparison with the standard uses each school's 2027 budget per student from Kindergarten to Year 12. It is set against ${dollars(SRS.primary)} for primary and ${dollars(SRS.secondary)} for secondary students, as on the main page. Specialist schools aren't compared. Cost and payment figures are from Table 13 of S46. Total cost is ${dollars(COST * 1000)}, the payment is ${dollars(PAY * 1000)} and depreciation is ${dollars(DEP * 1000)}. "Everything else" is the total cost less school budgets and depreciation. It mixes a budget year with a school year, so it is a rough guide. Details: data/METHODOLOGY.md.</li>`;
+const method_ = `<li id="M"><strong>How we calculated.</strong> School budgets total: the 2027 projected total budgets of all ${T.n} schools in S1, added up (${dollars(T.tb27)}). 2026 projected spending: the same schools' projected actual expenditure in S2 (${dollars(T.pa)}). The government uses it as the baseline for 2027. A school rises or falls by the difference. The ${T.cut.length} falling schools add to ${'−' + dollars(-T.cutSum)} and the ${T.up.length} rising schools to ${dollars(T.upSum)}. Five-year totals use the ${five.length} schools we follow with data for every year (S1, S2). The comparison with the standard uses each school's 2027 budget per student from Kindergarten to Year 12. It is set against ${dollars(SRS.primary)} for primary and ${dollars(SRS.secondary)} for secondary students, as on the main page. Specialist schools aren't compared. Cost and payment figures are from Table 13 of S46. Total cost is ${dollars(COST * 1000)}, the payment is ${dollars(PAY * 1000)} and depreciation is ${dollars(DEP * 1000)}. "Everything else" is the total cost less school budgets and depreciation. It mixes a budget year with a school year, so it is a rough guide. Details: data/METHODOLOGY.md.</li>`;
 
 const sources = `<section class="band" id="page-sources" aria-labelledby="psH">
   <div class="wrap">
@@ -377,12 +355,9 @@ ${chapters}
 ${sources}
 </main>`;
 
-// A source link that points into a closed "Details and sources" box opens the box first.
-const script = `
-<script>(function(){function o(){var e=location.hash&&document.getElementById(location.hash.slice(1));if(!e)return;for(var d=e.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;e.scrollIntoView()}addEventListener('hashchange',o);document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(a)setTimeout(o,0)});o()})()</script>`;
-
 const html = page({
-  title: 'Where the funding goes', file: 'funding.html', current: 'funding', main, scripts: script, note: 'tools/build-funding.js from the files in data/',
+  title: 'Where the funding goes', file: 'funding.html', main, note: 'tools/build-funding.js from the files in data/',
+  scripts: '\n<script src="common.js"></script>\n<script>BOS.openBoxesForLinks()</script>', // source links open the closed box they point into
   description: 'Where ACT public school funding goes, in pictures: the $1.2 billion, how it reaches a school, five years of budgets and the 2027 changes.'
 });
 fs.writeFileSync(path.join(ROOT, 'site/funding.html'), html);

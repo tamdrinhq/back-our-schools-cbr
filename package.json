@@ -4,17 +4,17 @@
   "license": "UNLICENSED",
   "description": "Tools for building and checking the Back Our Schools CBR site. The site itself needs none of this.",
   "scripts": {
-    "qa": "node tools/qa.js",
-    "cards": "node tools/build-cards.js",
-    "news": "node tools/build-news.js",
-    "funding": "node tools/build-funding.js",
+    "data": "node tools/build-data.js",
     "petition": "node tools/build-petition.js && node tools/build-funding.js",
+    "funding": "node tools/build-funding.js",
+    "news": "node tools/build-news.js",
     "schools": "node tools/build-schools.js",
-    "sitefiles": "node tools/build-sitefiles.js"
+    "sitefiles": "node tools/build-sitefiles.js",
+    "build": "npm run data && node tools/build-index.js && npm run petition && npm run news && npm run schools && npm run sitefiles",
+    "cards": "node tools/build-cards.js",
+    "qa": "node tools/qa.js"
   },
   "devDependencies": {
-    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
-    "@fontsource-variable/jost": "^5.3.1",
     "axe-core": "^4.10.0",
     "puppeteer-core": "^25.0.0",
     "qrcode": "^1.5.4"

@@ -1,0 +1,24 @@
+id,name,type,suburb,group,electorate,lat,lon,osm
+majura-primary,Majura Primary School,Primary (P–6),Watson,inner-north,Kurrajong,-35.2381569,149.155136,way/15881039
+palmerston-primary,Palmerston District Primary School,Primary (P–6),Palmerston,feeder,Yerrabi,-35.196906,149.120819,relation/9967179
+ainslie-primary,Ainslie Primary School,Primary (P–6),Braddon,inner-north,Kurrajong,-35.2733784,149.1395941,way/547147145
+throsby,Throsby School,Primary (P–6),Throsby,feeder,Yerrabi,-35.192286,149.1656,way/616094425
+turner-school,Turner School,Primary (P–6),Turner,inner-north,Kurrajong,-35.2646881,149.1259577,way/19853797
+harrison,Harrison School,Combined (P–10),Harrison,feeder,Yerrabi,-35.199758,149.152253,way/23099945
+neville-bonner,Neville Bonner Primary School,Primary (P–6),Bonner,feeder,Yerrabi,-35.161903,149.140661,way/227402402
+campbell-high,Campbell High School,High (7–10),Campbell,inner-north,Kurrajong,-35.277704,149.1468083,way/51537581
+margaret-hendry,Margaret Hendry School,Primary (P–6),Taylor,feeder,Yerrabi,-35.15201,149.112419,way/675336463
+ngunnawal-primary,Ngunnawal Primary School,Primary (P–6),Ngunnawal,feeder,Yerrabi,-35.168807,149.110955,way/895154137
+shirley-smith-high,Shirley Smith High School,High (7–10),Kenny,feeder,Yerrabi,-35.210348,149.153726,way/941998471
+lyneham-high,Lyneham High School,High (7–10),Lyneham,inner-north,Kurrajong,-35.25214,149.1295787,way/20211272
+dickson-college,Dickson College,College (11–12),Dickson,inner-north,Kurrajong,-35.2488795,149.1532008,way/57922282
+oconnor-cooperative,O'Connor Cooperative School,Early childhood (P–2),O'Connor,inner-north,Kurrajong,-35.2610554,149.1201815,way/695887698
+franklin-primary,Franklin Primary School,Primary (P–6),Franklin,feeder,Yerrabi,-35.196246,149.144807,way/221077611
+campbell-primary,Campbell Primary School,Primary (P–6),Campbell,inner-north,Kurrajong,-35.2899448,149.1565619,way/53072779
+gungahlin-college,Gungahlin College,College (11–12),Gungahlin,feeder,Yerrabi,-35.185457,149.12989,way/147809718
+lyneham-primary,Lyneham Primary School,Primary (P–6),Lyneham,inner-north,Kurrajong,-35.251584,149.1260377,relation/13931980
+amaroo,Amaroo School,Combined (P–10),Amaroo,feeder,Yerrabi,-35.165599,149.127458,node/5183475363
+north-ainslie-primary,North Ainslie Primary School,Primary (P–6),Ainslie,inner-north,Kurrajong,-35.2547957,149.1471574,way/51318373
+aunty-agnes-shea-high,Aunty Agnes Shea High School,High (7–10),Taylor,feeder,Yerrabi,-35.1521,149.109624,way/762985171
+gold-creek,Gold Creek School,Combined (P–10),Nicholls,feeder,Yerrabi,-35.179954,149.095173,relation/7265816
+black-mountain,Black Mountain School,Specialist (7–12),O'Connor,inner-north,Kurrajong,-35.2648595,149.1130609,way/51372028

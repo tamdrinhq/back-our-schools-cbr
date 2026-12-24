@@ -1,32 +1,17 @@
-// Automated checks for the site. Prints PASS/FAIL per check and exits 1 if anything fails.
-// Run from the repository root:
-//   npm install        (once)
-//   npm run qa         (finds Chrome or Edge; or: npm run qa -- "path\\to\\chrome.exe")
-// It opens site/index.html from disk, so school crests (hotlinked) may not load: that is expected,
-// and the page must still work (initials instead of crests).
-const fs = require('fs'), path = require('path');
-const csv = require('./csv');
-let puppeteer;
-try { puppeteer = require('puppeteer-core'); }
-catch (e) { console.error('Missing tools. In the project folder run:  npm install   then try again.'); process.exit(1); }
-const ROOT = path.resolve(__dirname, '..');
-const URL = 'file://' + path.join(ROOT, 'site/index.html');
+// Automated checks for the site. Prints PASS or FAIL for each and exits 1 if anything fails. GitHub publishes only if this passes.
+// Run:  npm install (once), then  npm run qa      (finds Chrome or Edge; or: npm run qa -- "path\\to\\chrome.exe")
+// It opens the pages from disk, so school crests (loaded from school websites) may not show: that is expected, and the page
+// must still work, with initials instead.
+//
+// Contents:  1 generated files   2 main page   3 petition   4 wording   5 news page   6 funding per student and header
+//            7 petition page   8 funding page   9 news filters   10 design rules   11 school pages   12 tables and CSVs
+//            13 site files   14 steady first screen   15 touch and phones   16 footer and visit counting
+const fs = require('fs'), os = require('os'), path = require('path');
+const { spawnSync } = require('child_process');
+const { ROOT, read, readCsv, config: cfg, launchBrowser } = require('./shared');
 const axeSrc = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site-config.json'), 'utf8'));
-// Finds Chrome or Edge on Windows, macOS or Linux, unless a path is given on the command line.
-function findBrowser(arg) {
-  if (arg) return arg;
-  const env = process.env, cands = process.platform === 'win32' ? [
-    `${env['PROGRAMFILES']}\\Google\\Chrome\\Application\\chrome.exe`, `${env['PROGRAMFILES(X86)']}\\Google\\Chrome\\Application\\chrome.exe`,
-    `${env.LOCALAPPDATA}\\Google\\Chrome\\Application\\chrome.exe`, `${env['PROGRAMFILES(X86)']}\\Microsoft\\Edge\\Application\\msedge.exe`,
-    `${env['PROGRAMFILES']}\\Microsoft\\Edge\\Application\\msedge.exe`]
-    : process.platform === 'darwin' ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge']
-    : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge'];
-  const hit = cands.find(p => { try { return require('fs').existsSync(p); } catch (e) { return false; } });
-  if (!hit) { console.error('Could not find Chrome or Edge. Pass its path, for example: npm run qa -- "C:\\path\\to\\chrome.exe"'); process.exit(1); }
-  return hit;
-}
-const chrome = findBrowser(process.argv[2]);
+const siteUrl = file => 'file://' + path.join(ROOT, 'site', file);
+const URL_MAIN = siteUrl('index.html');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 let failed = 0;
@@ -37,19 +22,51 @@ async function open(b, w, h) {
   const errs = [];
   p.on('pageerror', e => errs.push(e.message));
   p.on('console', m => { if (m.type() === 'error' && !/net::|Failed to load resource|CORS|preload/i.test(m.text())) errs.push(m.text()); });
-  await p.goto(URL, { waitUntil: 'load' }); await wait(2000);
+  await p.goto(URL_MAIN, { waitUntil: 'load' }); await wait(2000);
   return { p, errs };
 }
-const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.evaluate(async sel => (await window.axe.run(sel ? document.querySelector(sel) : document)).violations.map(v => `${v.id} (${v.nodes.length})`), null); };
+const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.evaluate(async () => (await window.axe.run()).violations.map(v => `${v.id} (${v.nodes.length})`)); };
+
+// Wording: "funding", not "money" or the noun "funds". "Funds" as a verb is fine ("the ACT funds its system"), so only the noun is matched.
+const badWords = text => [...(text.match(/[^.\n]*\bmoney\b[^.\n]*/gi) || []),
+  ...(text.match(/[^.\n]*\b(fewer|more|less|the|extra|new|any|no|its|their|our|share|shares|get|gets|getting|have|has|with) funds\b[^.\n]*/gi) || [])];
+// A page's own words: textContent, so closed boxes and pop-ups are read too, without the publishers' headlines.
+const ownWords = () => { const c = document.body.cloneNode(true); c.querySelectorAll('script, style, .news-list a').forEach(e => e.remove()); return c.textContent; };
+// Makes the page think it is another day.
+const pretend = (page, day) => page.evaluateOnNewDocument(t => {
+  const Real = Date;
+  window.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return new Real(t).getTime(); } };
+}, day);
 
 (async () => {
-  const b = await puppeteer.launch({ executablePath: chrome, args: ['--no-sandbox', '--allow-file-access-from-files'] });
+  // ---------- 1. Generated files are up to date ----------
+  // Rebuilds the site in a temporary copy, from the data files, and compares every file. A page edited by hand, or a figure changed
+  // without  npm run build,  fails here.
+  {
+    const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'bos-qa-'));
+    for (const f of ['data', 'site', 'tools', 'package.json']) fs.cpSync(path.join(ROOT, f), path.join(copy, f), { recursive: true });
+    fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(copy, 'node_modules'), 'junction');
+    const broke = [];
+    for (const s of ['data', 'index', 'petition', 'funding', 'news', 'schools', 'sitefiles']) {
+      const r = spawnSync(process.execPath, [path.join(copy, 'tools', `build-${s}.js`)], { cwd: copy, encoding: 'utf8' });
+      if (r.status) broke.push(`build-${s}.js: ${r.stderr.trim().split('\n')[0]}`);
+    }
+    const files = fs.readdirSync(path.join(copy, 'site'), { recursive: true }).filter(f => /\.(html|js|csv|xml|txt|ics)$/.test(f));
+    const text = (root, f) => { try { return fs.readFileSync(path.join(root, 'site', f), 'utf8').replace(/\r\n/g, '\n'); } catch (e) { return null; } };
+    const stale = files.filter(f => text(copy, f) !== text(ROOT, f));
+    fs.rmSync(copy, { recursive: true, force: true });
+    check('every generator runs', !broke.length, broke.join(' | '));
+    check(`every generated file matches its source (${files.length} files; if not, run: npm run build)`, !stale.length, stale.slice(0, 8).join(', '));
+  }
+
+  const b = await launchBrowser(['--allow-file-access-from-files']);
   // Test runs must not send page views to the real visit counter: every page opened here drops requests to it.
   const openPage = b.newPage.bind(b);
   b.newPage = async () => { const pg = await openPage(); await pg.setRequestInterception(true);
     pg.on('request', r => (/cloudflareinsights\.com/.test(r.url()) ? r.abort() : r.continue())); return pg; };
 
-  // 1. Every screen size: no script errors, no sideways scrolling, headline and picker above the fold.
+  // ---------- 2. Main page ----------
+  // Every screen size: no script errors, no sideways scrolling, headline and picker above the fold.
   for (const [w, h] of [[1440, 900], [768, 1024], [390, 844], [360, 740]]) {
     const { p, errs } = await open(b, w, h);
     const r = await p.evaluate(() => ({
@@ -72,7 +89,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     await p.close();
   }
 
-  // 1b. Accessibility (axe-core) on the phone layout too: it has its own layout (the card under the picker).
+  // Accessibility (axe-core) on the phone layout too: it has its own layout (the card under the picker).
   for (const [w, h] of [[390, 844], [768, 1024]]) {
     const { p } = await open(b, w, h);
     await p.evaluate(() => { const d = document.querySelector('.stu-more'); if (d) d.open = true; });
@@ -82,16 +99,16 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
 
   const { p, errs } = await open(b, 1440, 900);
 
-  // 2. Accessibility (axe-core, WCAG 2 A/AA rules) on the page.
+  // Accessibility (axe-core, WCAG 2 A/AA rules) on the page.
   const v = await axe(p); check('accessibility scan of the page: 0 violations', !v.length, v.join(', '));
 
-  // 2b. The map holds clickable schools, so it must not be labelled as one picture (axe nested-interactive).
+  // The map holds clickable schools, so it must not be labelled as one picture (axe nested-interactive).
   check('map container is not role="img"', await p.evaluate(() => document.getElementById('map').getAttribute('role') !== 'img'));
 
-  // 2c. The drawn map and the row of school buildings agree with the data: one dot and one building per inner north school,
+  // The drawn map and the row of school buildings agree with the data: one dot and one building per inner north school,
   //     filled for exactly the schools with less funding, which is also the number in the headline.
   const d = await p.evaluate(() => {
-    const IN = window.SCHOOLS.filter(s => s.group === 'inner-north'), cuts = IN.filter(s => s.change['vs2026ProjectedActual_$'] < 0).length;
+    const IN = window.SCHOOLS.filter(s => s.group === 'inner-north'), cuts = IN.filter(s => s.change.dollars < 0).length;
     const n = q => document.querySelectorAll(q).length;
     return { all: IN.length, cuts, dots: n('#map .pt'), cutDots: n('#map .pt.cut'), houses: n('#houses .house'), cutHouses: n('#houses .house.cut'),
       headline: document.querySelector('h1').textContent, km: [...document.querySelectorAll('#map .ring-l')].map(t => t.textContent) };
@@ -100,14 +117,14 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   check('school buildings match the headline', d.houses === d.all && d.cutHouses === d.cuts && d.headline.startsWith(`${d.cuts} of ${d.all} `), JSON.stringify(d));
   check('map shows distance rings', d.km.includes('2 km'), JSON.stringify(d.km));
 
-  // 2d. No labels on the drawn map sit on top of each other.
+  // No labels on the drawn map sit on top of each other.
   const clash = await p.evaluate(() => {
     const t = [...document.querySelectorAll('#map text')].map(e => [e.textContent, e.getBoundingClientRect()]);
     return t.flatMap(([a, r], i) => t.slice(i + 1).filter(([, q]) => Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2).map(([b]) => `${a} / ${b}`));
   });
   check('map labels do not overlap', !clash.length, clash.join(', '));
 
-  // 2e. A school can be picked on the map, by mouse and by keyboard, and keeps the keyboard focus.
+  // A school can be picked on the map, by mouse and by keyboard, and keeps the keyboard focus.
   await p.click('#map .pt[data-id="campbell-high"] .dot'); await wait(600);
   check('clicking a school on the map shows its card', await p.evaluate(() => document.querySelector('#card h2').textContent.startsWith('Campbell High')));
   await p.evaluate(() => document.querySelector('#map .pt[data-id="ainslie-primary"]').focus()); await p.keyboard.press('Enter'); await wait(600);
@@ -115,7 +132,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   check('keyboard: Enter on a map school shows its card and keeps focus there', k.card === 'Ainslie Primary School' && k.focus === 'ainslie-primary', JSON.stringify(k));
   await p.evaluate(() => { history.replaceState(null, '', '#'); scrollTo(0, 0); });
 
-  // 2f. The note under the picker follows the chosen school, without scrolling the page away from it.
+  // The note under the picker follows the chosen school, without scrolling the page away from it.
   // Opening the list may scroll a little to show it; choosing from it must not move the page.
   const pick = async id => { await p.click('#schoolBtn'); await wait(600); const y = await p.evaluate(() => scrollY); await p.click(`#opt-${id}`); await wait(900); return y; };
   await p.evaluate(() => { history.replaceState(null, '', '#'); scrollTo(0, 0); });
@@ -133,19 +150,19 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   check('note: inner north count of schools below the base amount', notes['majura-primary'].text.includes('7 of 10 schools compared are below it, including 3 of the 4 with less funding'), notes['majura-primary'].text);
   check('note never says students are funded below the standard', !Object.values(notes).some(n => /students (are|is) funded below/i.test(n.text)));
 
-  // 2g. Sources are folded away, and following a citation opens them on that source.
+  // Sources are folded away, and following a citation opens them on that source.
   check('sources start folded', await p.evaluate(() => !document.getElementById('srcBox').open));
   await p.click('#srsMini sup.src a[href="#S41"]'); await wait(1500);
   const sr = await p.evaluate(() => { const r = document.getElementById('S41').getBoundingClientRect(); return { open: document.getElementById('srcBox').open, seen: r.top > 0 && r.top < innerHeight }; });
   check('following a citation opens the sources at that entry', sr.open && sr.seen, JSON.stringify(sr));
   await p.evaluate(() => { history.replaceState(null, '', '#'); document.getElementById('srcBox').open = false; scrollTo(0, 0); });
 
-  // 3. Citations: every citation link points at a source that exists, and every figure in the text has a citation.
+  // Citations: every citation link points at a source that exists, and every figure in the text has a citation.
   const c = await p.evaluate(() => {
     const ids = [...document.querySelectorAll('sup.src a')].map(a => a.getAttribute('href').slice(1));
     const missing = [...new Set(ids)].filter(i => !document.getElementById(i));
     const uncited = [...document.querySelectorAll('main p, main li, main .kpi, main h1, main dd')]
-      .filter(el => !el.closest('#sources,.timeline time,#numbers,.combo-list,.motion,.fund-teaser'))
+      .filter(el => !el.closest('#sources,.timeline .when,#numbers,.combo-list,.motion,.fund-teaser'))
       .filter(el => /\$\d|\d%|\d{2,}|\bbillion\b/.test(el.textContent.replace(/20(2[3-8])|\d{1,2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w*/g, '')))
       .filter(el => !el.querySelector('sup.src'))
       .map(el => el.textContent.trim().slice(0, 70));
@@ -161,7 +178,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   check('every figure in the text has a citation', !c.uncited.length, c.uncited.join(' | '));
   check('every listed source is cited somewhere', !c.unused.length, c.unused.join(', '));
 
-  // 4. School picker: mouse and keyboard.
+  // School picker: mouse and keyboard.
   await p.click('#schoolBtn'); await wait(150);
   await p.click('#opt-palmerston-primary'); await wait(300);
   let s = await p.evaluate(() => ({ card: document.querySelector('#card h2').textContent, hash: location.hash, feeder: document.getElementById('feederToggle').checked }));
@@ -170,7 +187,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   s = await p.evaluate(() => ({ card: document.querySelector('#card h2').textContent, focus: document.activeElement.id }));
   check('keyboard: Home then Enter picks the first school and returns focus to the button', s.card === 'Ainslie Primary School' && s.focus === 'schoolBtn', JSON.stringify(s));
 
-  // 4b. The open school list sits on top of everything it overlaps, on desktop and on a phone.
+  // The open school list sits on top of everything it overlaps, on desktop and on a phone.
   for (const [w, h] of [[1280, 720], [390, 844]]) {
     const { p: q } = await open(b, w, h);
     await q.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; });
@@ -183,18 +200,18 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     await q.close();
   }
 
-  // 5. A school link pasted while the page is open (hash change) selects that school.
+  // A school link pasted while the page is open (hash change) selects that school.
   await p.evaluate(() => { location.hash = 'turner-school'; }); await wait(300);
   s = await p.evaluate(() => document.querySelector('#card h2').textContent);
   check('changing the link to #turner-school selects Turner School', s === 'Turner School', s);
 
-  // 6. Share on a file opened from disk: copies, or shows the link to copy. Never fails silently.
+  // Share on a file opened from disk: copies, or shows the link to copy. Never fails silently.
   await p.click('#shareSchool'); await wait(400);
   s = await p.evaluate(() => ({ toast: document.getElementById('toast').classList.contains('show'), dlg: document.getElementById('shareDlg').open }));
   check('share button copies the link or shows it', s.toast || s.dlg, JSON.stringify(s));
   await p.evaluate(() => document.getElementById('shareDlg').open && document.getElementById('shareDlg').close());
 
-  // 7. Image card pop-up: opens on the chosen school, switches shape, closes on the backdrop but NOT on its own padding.
+  // Image card pop-up: opens on the chosen school, switches shape, closes on the backdrop but NOT on its own padding.
   await p.click('#cardImg'); await wait(500);
   s = await p.evaluate(() => ({ open: document.getElementById('imgDlg').open, href: document.getElementById('imgDl').getAttribute('href'), focus: document.activeElement.getAttribute('aria-label'), img: document.getElementById('imgPrev').naturalWidth }));
   check('image pop-up opens with the chosen school\'s square card and focus on Close', s.open && s.href === 'cards/turner-school-square.png' && s.focus === 'Close' && s.img === 1080, JSON.stringify(s));
@@ -209,7 +226,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   check('clicking the backdrop closes the pop-up', await p.evaluate(() => !document.getElementById('imgDlg').open));
   for (const f of ['square', 'wide']) check(`card image exists: cards/turner-school-${f}.png`, fs.existsSync(path.join(ROOT, `site/cards/turner-school-${f}.png`)));
 
-  // 8. Social previews and icons: the address in index.html matches data/site-config.json.
+  // Social previews and icons: the address in index.html matches data/site-config.json.
   s = await p.evaluate(() => ({
     ogUrl: document.querySelector('meta[property="og:url"]').content, ogImg: document.querySelector('meta[property="og:image"]').content,
     tw: document.querySelector('meta[name="twitter:image"]').content, repo: document.getElementById('repoLink').href,
@@ -225,7 +242,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   const share = fs.readFileSync(path.join(ROOT, 'site/s/majura-primary.html'), 'utf8');
   check('share page uses the configured address for its preview image', share.includes(`content="${cfg.siteUrl}cards/majura-primary-wide.png"`));
 
-  // 8b. "What these cuts mean for students" and the second comparison on the school card.
+  // "What these cuts mean for students" and the second comparison on the school card.
   s = await p.evaluate(() => ({
     section: !!document.getElementById('students'),
     cards: document.querySelectorAll('#students .pic').length,
@@ -238,7 +255,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   s = await p.evaluate(() => [...document.querySelectorAll('#students sup.src a')].map(a => a.getAttribute('href').slice(1)).filter(i => !document.getElementById(i)));
   check('every citation in the students section points at a listed source', !s.length, s.join(', '));
 
-  // 8c. Funding per student: all 23 schools, in ACT-wide rank order (out of 92); Majura is 90th. The switch shows and hides the two views.
+  // Funding per student: all 23 schools, in ACT-wide rank order (out of 92); Majura is 90th. The switch shows and hides the two views.
   await p.click('.view-switch button[data-view=per]'); await wait(200);
   s = await p.evaluate(() => {
     const ax = document.querySelector('#perList .per-axis .ax').getBoundingClientRect();
@@ -254,17 +271,25 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   check('1440px: per-student axis aligns with the dumbbell tracks', s.aligned, JSON.stringify(s.axTr));
   await p.click('.view-switch button[data-view=change]'); await wait(200);
 
-  // 8d. School-reported changes: Majura shows its six sourced items; a cut school with no public reports says so.
+  // School-reported changes: Majura shows its six sourced items; a cut school with no public reports says so.
   await p.evaluate(() => { location.hash = 'majura-primary'; }); await wait(300);
-  s = await p.evaluate(() => [...document.querySelectorAll('#card .chip')].map(c => c.querySelectorAll('sup.src').length));
+  s = await p.evaluate(() => [...document.querySelectorAll('#card .report')].map(c => c.querySelectorAll('sup.src').length));
   check('Majura card shows 6 reported changes, each with a source', s.length === 6 && s.every(n => n > 0), JSON.stringify(s));
   await p.evaluate(() => { location.hash = 'turner-school'; }); await wait(300);
   s = await p.evaluate(() => !!document.querySelector('#card .c-imp.none'));
   check('a cut school with no public reports says so on its card', s);
 
-  // 8e. One-tap email: goes to all five Members for Kurrajong and names the chosen school.
+  // One-tap email: goes to all five Members for Kurrajong and names the chosen school.
   s = await p.evaluate(() => decodeURIComponent(document.getElementById('emailMlas').getAttribute('href')));
-  check('email link goes to all five Kurrajong MLAs and names the school', s.startsWith('mailto:') && (s.match(/@/g) || []).length === 5 && s.includes('Turner School'), s.slice(0, 120));
+  check('email link goes to all five Kurrajong MLAs and names the school', s.startsWith('mailto:') && (s.match(/@/g) || []).length === 5 && s.includes('emerson@') && s.includes('Turner School'), s.slice(0, 120));
+  // A Gungahlin school is in Yerrabi, so its email, member list and wording change electorate.
+  await p.evaluate(() => { location.hash = 'gold-creek'; }); await wait(300);
+  s = await p.evaluate(() => ({ href: decodeURIComponent(document.getElementById('emailMlas').getAttribute('href')), names: [...document.querySelectorAll('#mlaList li')].map(li => li.lastChild.textContent),
+    said: [...document.querySelectorAll('.act-electorate')].map(e => e.textContent) }));
+  check('a Gungahlin school writes to the five members for Yerrabi', (s.href.match(/@/g) || []).length === 5 && s.href.includes('braddock@') && !s.href.includes('barr@') && s.href.includes('Dear Members for Yerrabi') &&
+    s.names.length === 5 && s.names.includes('Suzanne Orr') && s.said.every(e => e === 'Yerrabi'), JSON.stringify(s));
+  s = readCsv('data/schools.csv').filter(r => (r.group === 'feeder') !== (r.electorate === 'Yerrabi')).map(r => r.id);
+  check('every Gungahlin school is listed in Yerrabi and every inner north school in Kurrajong', !s.length, s.join(', '));
   // Every school's email: labels keep their capitals, the budget it quotes is named, and mail apps can open the link.
   const emails = await p.evaluate(async () => {
     const out = {};
@@ -302,7 +327,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   check('Gmail, Outlook.com and the email app each get all five addresses, the school subject and the same message', five(em.gTo) && five(em.oTo) && em.gView === 'cm' && em.gSu === '2027 budget for Majura Primary School' && em.oSu === em.gSu && em.gBody && em.oBody && em.app, JSON.stringify(em));
   check('"Copy message" copies the email, or shows it selected to copy by hand', em.copied, JSON.stringify(em));
 
-  // 8f. Funding standard (SRS): Majura is shown below the base amount, on its card and in the section; wording stays careful.
+  // Funding standard (SRS): Majura is shown below the base amount, on its card and in the section; wording stays careful.
   await p.evaluate(() => { location.hash = 'majura-primary'; }); await wait(300);
   s = await p.evaluate(() => ({ line: document.getElementById('srsMini').textContent, big: document.getElementById('srsBig').textContent,
     text: document.getElementById('srsText').textContent + document.getElementById('srsBars').textContent, rows: document.querySelectorAll('#srsTbl tbody tr:not(.grp)').length, section: document.getElementById('srs').textContent }));
@@ -317,7 +342,8 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   s = await p.evaluate(() => ({ big: document.getElementById('srsBig').textContent, line: !!document.querySelector('#srsMini .sm-bar') }));
   check('the specialist school is not compared with the base amount', s.big.includes('Specialist') && !s.line, JSON.stringify(s));
 
-  // 8g. Petition: linked from the countdown and the actions, and it hides itself after it closes (28 January 2027).
+  // ---------- 3. Petition ----------
+  // Petition: linked from the countdown and the actions, and it hides itself after it closes (28 January 2027).
   s = await p.evaluate(() => [...document.querySelectorAll('a[href="https://epetitions.parliament.act.gov.au/details/e-pet-112-26"]')].length);
   check('the petition is linked from the countdown, the actions and the sources', s >= 3, String(s));
   // The signature count is a snapshot, so it must carry its date and source. The wording that depends on it ("passed 500",
@@ -329,11 +355,11 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
       says500: !!bar && /500 line has passed/.test(bar.getAttribute('aria-label')), claims }; });
   check('the petition count has a date and a source, and no "passed N signatures" claim exceeds it',
     s.count > 0 && s.dated && s.cited && (s.count >= 500) === s.says500 && s.claims.length >= 1 && s.claims.every(c => c <= s.count), JSON.stringify(s));
-  const PURL = URL.replace('index.html', 'petition.html');
-  for (const [day, open_, where, dest] of [['2027-01-28T10:00:00+11:00', true, 'main page', URL], ['2027-01-29T10:00:00+11:00', false, 'main page', URL],
+  const PURL = siteUrl('petition.html');
+  for (const [day, open_, where, dest] of [['2027-01-28T10:00:00+11:00', true, 'main page', URL_MAIN], ['2027-01-29T10:00:00+11:00', false, 'main page', URL_MAIN],
     ['2027-01-28T10:00:00+11:00', true, 'petition page', PURL], ['2027-01-29T10:00:00+11:00', false, 'petition page', PURL]]) {
     const q = await b.newPage();
-    await q.evaluateOnNewDocument(t => { const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return new R(t).getTime(); } }; }, day);
+    await pretend(q, day);
     await q.goto(dest, { waitUntil: 'load' }); await wait(800);
     // Count both ways, so one element left showing after the close is a failure; also read what a visitor would see.
     const st = await q.evaluate(() => { const all = [...document.querySelectorAll('[data-petition-open]')];
@@ -345,45 +371,28 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     await q.close();
   }
 
-  // 8h. Wording: "funding", not "money" or the noun "funds", in the page's own words (news headlines are the publishers' own).
-  // "funds" as a verb is fine ("the ACT funds its system"), so only the noun uses are matched.
-  // textContent, not innerText, so closed panels and pop-ups are read too.
-  const ownWords = () => { const c = document.body.cloneNode(true); c.querySelectorAll('script, style, .news-list a').forEach(e => e.remove()); return c.textContent; };
-  const moneyIn = t => t.match(/[^.\n]*\bmoney\b[^.\n]*/gi) || [];
-  s = [...moneyIn(await p.evaluate(ownWords)), ...Object.values(emails).flatMap(e => moneyIn(e.body))];
-  check('the main page and its emails do not use the word "money"', !s.length, s.join(' | '));
-  const np = await b.newPage(); await np.goto(URL.replace('index.html', 'news.html'), { waitUntil: 'load' });
-  s = moneyIn(await np.evaluate(ownWords));
-  check('the news page\'s own words do not use "money"', !s.length, s.join(' | '));
-  const fundsNoun = t => t.match(/[^.\n]*\b(fewer|more|less|the|extra|new|any|no|its|their|our|share|shares|get|gets|getting|have|has|with) funds\b[^.\n]*/gi) || [];
-  s = [...fundsNoun(await p.evaluate(ownWords)), ...fundsNoun(await np.evaluate(ownWords)), ...Object.values(emails).flatMap(e => fundsNoun(e.body))];
-  check('the page, its emails and the news page say "funding", not the noun "funds"', !s.length, s.join(' | '));
+  // ---------- 4. Wording ----------
+  s = [...badWords(await p.evaluate(ownWords)), ...Object.values(emails).flatMap(e => badWords(e.body))];
+  check('the main page and its emails say "funding", not "money" or the noun "funds"', !s.length, s.join(' | '));
+  for (const f of ['news.html', 'petition.html', 'school/majura-primary.html']) {
+    const q = await b.newPage(); await q.goto(siteUrl(f), { waitUntil: 'load' });
+    s = badWords(await q.evaluate(ownWords));
+    check(`${f} says "funding", not "money" or the noun "funds"`, !s.length, s.join(' | '));
+    if (f === 'news.html') {
+      const links = await q.evaluate(() => [document.querySelector('.news-note a[href$="/issues"]').href, document.getElementById('footRepoLink').href]);
+      check('the news page\'s repository links match data/site-config.json', links[0] === cfg.repoUrl + '/issues' && links[1] === cfg.repoUrl, links.join(' '));
+    }
+    await q.close();
+  }
+  const schools = await p.evaluate(() => window.SCHOOLS);
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 
-  // 8h-2. Generated and copied files are in step with their sources.
-  const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
-  const listed = await np.evaluate(() => [...document.querySelectorAll('.news-list li')].map(li => [li.querySelector('time').getAttribute('datetime'), li.querySelector('a').textContent, li.querySelector('a').getAttribute('href')].join(' | ')));
-  const newsRepos = await np.evaluate(() => ({
-    issues: document.querySelector('.news-note a[href$="/issues"]').href,
-    footRepo: document.getElementById('footRepoLink').href,
-  }));
-  await np.close();
-  check('news.html issues and footer repo links match data/site-config.json', newsRepos.issues === cfg.repoUrl + '/issues' && newsRepos.footRepo === cfg.repoUrl, JSON.stringify(newsRepos));
-  const stories = csv(read('data/news.csv')).sort((x, y) => y.date.localeCompare(x.date)).map(r => [r.date, r.title, r.url].join(' | '));
-  const stale = stories.filter((x, i) => listed[i] !== x);
-  check('news.html matches data/news.csv (if not, run: npm run news)', listed.length === stories.length && !stale.length, stale.slice(0, 3).join(' ;; '));
-  check('the site\'s CSV download is the same file as data/inner-north-school-budgets.csv', read('site/data/inner-north-school-budgets.csv') === read('data/inner-north-school-budgets.csv'));
-  const copies = await p.evaluate(() => ({ schools: window.SCHOOLS, logos: window.LOGOS }));
-  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  check('site/data.js matches data/inner-north-schools.json', same(copies.schools, JSON.parse(read('data/inner-north-schools.json')).schools));
-  check('site/logos.js matches data/school-logos.json', same(copies.logos, JSON.parse(read('data/school-logos.json'))));
-  s = await p.evaluate(() => window.SCHOOLS.filter(x => (window.SRS.levels[x.id] || []).reduce((a, n) => a + n, 0) !== x.budgets['2027'].enrol).map(x => x.id));
-  check('census year levels add up to each school\'s enrolment', !s.length, s.join(', '));
-
-  // 8i. News page: loads, has no sideways scrolling or accessibility violations, every story link is https and dated newest first.
+  // ---------- 5. News page ----------
+  // News page: loads, has no sideways scrolling or accessibility violations, every story link is https and dated newest first.
   for (const [w, h] of [[1440, 900], [390, 844]]) {
     const q = await b.newPage(); await q.setViewport({ width: w, height: h });
     const qe = []; q.on('pageerror', e => qe.push(e.message));
-    await q.goto(URL.replace('index.html', 'news.html'), { waitUntil: 'load' }); await wait(600);
+    await q.goto(siteUrl('news.html'), { waitUntil: 'load' }); await wait(600);
     const n = await q.evaluate(() => ({ overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       dates: [...document.querySelectorAll('.news-list time')].map(t => t.getAttribute('datetime')),
       links: [...document.querySelectorAll('.news-list a')].map(a => a.getAttribute('href')),
@@ -396,7 +405,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   }
   {
     const q = await b.newPage(); await q.setViewport({ width: 390, height: 844 });
-    await q.goto(URL, { waitUntil: 'load' }); await wait(600);
+    await q.goto(URL_MAIN, { waitUntil: 'load' }); await wait(600);
     await q.click('.view-switch button[data-view=per]'); await wait(200);
     const axCheck = await q.evaluate(() => {
       const ax = document.querySelector('#perList .per-axis .ax').getBoundingClientRect();
@@ -409,11 +418,12 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     await q.close();
   }
 
-  // 8i2. Funding per student: every school name and every "Gungahlin" tag shows in full, side by side, at every width.
+  // ---------- 6. Funding per student and header ----------
+  // Funding per student: every school name and every "Gungahlin" tag shows in full, side by side, at every width.
   // (The trimming rule once hit the tag instead of the name, so long names ran under a cut-off tag on desktop.)
   for (const w of [1440, 1280, 1100, 1024, 900, 768, 600, 390, 360]) {
     const q = await b.newPage(); await q.setViewport({ width: w, height: 900 });
-    await q.goto(URL, { waitUntil: 'load' }); await wait(300);
+    await q.goto(URL_MAIN, { waitUntil: 'load' }); await wait(300);
     await q.evaluate(() => document.querySelector('.view-switch [data-view=per]').click());
     const bad = await q.evaluate(() => [...document.querySelectorAll('.prow')].filter(row => {
       const t = row.querySelector('.nm-t'), g = row.querySelector('.tag'), nm = row.querySelector('.nm').getBoundingClientRect();
@@ -427,10 +437,10 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     await q.close();
   }
 
-  // 8j. Header: the section links fit on one line at every desktop width, and the tabs take over below that.
+  // Header: the section links fit on one line at every desktop width, and the tabs take over below that.
   for (const w of [1041, 1100, 1181, 1280, 1040, 901, 360]) {
     const q = await b.newPage(); await q.setViewport({ width: w, height: 800 });
-    await q.goto(URL, { waitUntil: 'load' }); await wait(500);
+    await q.goto(URL_MAIN, { waitUntil: 'load' }); await wait(500);
     const n = await q.evaluate(() => { const row = document.querySelector('.site-head > .wrap'), kids = [...row.children].filter(e => e.getClientRects().length);
       const r = row.getBoundingClientRect(), last = kids[kids.length - 1].getBoundingClientRect(), pad = parseFloat(getComputedStyle(row).paddingRight);
       return { fits: row.scrollWidth <= row.clientWidth && last.right <= r.right - pad + 1, nav: !!document.querySelector('.main-nav').getClientRects().length, tabs: !!document.querySelector('.page-tabs').getClientRects().length }; });
@@ -438,7 +448,8 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     await q.close();
   }
 
-  // 8k. Petition panel: a milestone bar whose fill matches the count, one official marker (the Assembly's 500), and a sourced next-steps list
+  // ---------- 7. Petition page ----------
+  // Petition panel: a milestone bar whose fill matches the count, one official marker (the Assembly's 500), and a sourced next-steps list
   //     whose dated steps tick off by the Canberra date.
   const pq = await b.newPage(); await pq.setViewport({ width: 1280, height: 900 });
   const pe = []; pq.on('pageerror', e => pe.push(e.message));
@@ -454,7 +465,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   check('petition next steps: five steps, each with a source', s.steps === 5 && s.citedSteps === 5, JSON.stringify([s.steps, s.citedSteps]));
   for (const [day, want] of [['2027-01-10T10:00:00+11:00', [0, 0, 0, 0, 0]], ['2027-01-16T10:00:00+11:00', [1, 0, 0, 0, 0]], ['2027-01-29T10:00:00+11:00', [1, 1, 0, 0, 0]]]) {
     const q = await b.newPage();
-    await q.evaluateOnNewDocument(t => { const R = Date; window.Date = class extends R { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return new R(t).getTime(); } }; }, day);
+    await pretend(q, day);
     await q.goto(PURL, { waitUntil: 'load' }); await wait(800);
     const st = await q.evaluate(() => [...document.querySelectorAll('.pet-next li')].map(li => [li.classList.contains('done') ? 1 : 0, li.classList.contains('now') ? 1 : 0]));
     const firstOpen = want.indexOf(0);
@@ -462,36 +473,31 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     await q.close();
   }
 
-  // 8l. Main page teaser and the funding page it points to.
+  // ---------- 8. Funding page ----------
+  // Main page teaser and the funding page it points to.
   const fq = await b.newPage(); await fq.setViewport({ width: 1440, height: 900 });
   const fe = []; fq.on('pageerror', e => fe.push(e.message));
-  await fq.goto(URL.replace('index.html', 'funding.html'), { waitUntil: 'load' }); await wait(600);
+  await fq.goto(siteUrl('funding.html'), { waitUntil: 'load' }); await wait(600);
   const FT = (await fq.evaluate(() => document.querySelector('main').textContent)).replace(/\s+/g, ' ');
   const fundIds = await fq.evaluate(() => [...document.querySelectorAll('[id]')].map(e => e.id));
   const tz = await p.evaluate(() => ({ text: document.querySelector('.fund-teaser').textContent.replace(/\s+/g, ' '), hrefs: [...document.querySelectorAll('a[href*="funding.html"]')].map(a => a.getAttribute('href')) }));
   check('every link from the main page to the funding page lands on a real section', tz.hrefs.length >= 4 && tz.hrefs.every(h => !h.includes('#') || fundIds.includes(h.split('#')[1])), tz.hrefs.join(', '));
   // The figures are computed here from the data files, not read back from the page that shows them.
-  const S1 = csv(read('data/act-2027-all-schools.csv')), S2 = csv(read('data/act-2026-school-budgets.csv'));
+  const ACT = readCsv('data/act-all-schools.csv');
   const sum = (rows, k) => rows.reduce((t, r) => t + Number(r[k]), 0);
   const F = JSON.parse(read('data/act-budget-2026-27.json'));
   const mm = n => `$${(n / 1e6).toFixed(1)} million`;
   check('act-budget-2026-27.json: the four outputs add to the total cost and the payment',
     F.outputs.reduce((t, o) => t + o.totalCostThousand, 0) === F.totalCostThousand && F.outputs.reduce((t, o) => t + o.paymentsThousand, 0) === F.controlledRecurrentPaymentsThousand, JSON.stringify(F.outputs.length));
-  const tb27 = sum(S1, 'total_projected_budget_2027'), pa26 = sum(S2, 'projected_actual_expenditure_2026');
-  check('the 2026 table covers the same 92 schools and enrolments as the 2027 table', S1.length === 92 && S2.length === 92 && sum(S1, 'enrolments_2026') === sum(S2, 'enrolments_2026'), `${S1.length}/${S2.length}`);
+  const tb27 = sum(ACT, 'total_budget_2027'), pa26 = sum(ACT, 'projected_spending_2026');
+  // These totals were added up from the government's own tables (S1, S2) when the figures were copied, and again on 25 December 2026.
+  check('all 92 schools add to the published totals', ACT.length === 92 && tb27 === 699553315 && pa26 === 695917247 && sum(ACT, 'total_budget_2026') === 721667267 && sum(ACT, 'enrolments_2026') === 49837, [ACT.length, tb27, pa26].join());
   check('funding page: school budgets and the share of the total cost match the data files',
     FT.includes(mm(tb27)) && FT.includes(mm(F.totalCostThousand * 1e3).replace('1406.9', '1,406.9')) && FT.includes((tb27 / (F.totalCostThousand * 1e3) * 100).toFixed(1) + '%'), mm(tb27));
   check('main page teaser repeats the funding page\'s figures', tz.text.includes(mm(tb27)) && FT.includes(mm(tb27)), tz.text);
-  // 42 schools fall, 50 rise, and the falls add to the $15.3 million the petition cites. Names differ between the two tables, so join on enrolments plus order of the sorted school names.
-  const key = n => n.toLowerCase().replace(/\b(school|college|primary|high)\b/g, '').replace(/[^a-z]/g, '');
-  const m26 = new Map(S2.map(r => [key(r.school), r]));
-  const deltas = S1.map(r => { const o = m26.get(key(r.school)); return o ? Number(r.total_projected_budget_2027) - Number(o.projected_actual_expenditure_2026) : null; });
-  const known = deltas.filter(d => d !== null);
-  if (known.length === 92) {
-    const falls = known.filter(d => d < 0), rises = known.filter(d => d > 0);
-    check('funding page: 42 schools fall by $15.3 million, 50 rise (computed from the data files)', falls.length === 42 && rises.length === 50 && mm(-falls.reduce((t, d) => t + d, 0)) === '$15.3 million' &&
-      FT.includes('50 schools rise') && FT.includes('42 schools fall') && FT.includes('$15.3 million'), `${falls.length}/${rises.length}`);
-  } else check('funding page: names in the two budget tables still match well enough to check the bridge (run npm run funding for the exact join)', FT.includes('42 schools fall') && FT.includes('50 schools rise') && known.length >= 80, String(known.length));
+  const change = ACT.map(r => r.total_budget_2027 - r.projected_spending_2026), falls = change.filter(d => d < 0), rises = change.filter(d => d > 0);
+  check('funding page: 42 schools fall by $15.3 million, the petition\'s figure, and 50 rise', falls.length === 42 && rises.length === 50 && mm(-falls.reduce((t, d) => t + d, 0)) === '$15.3 million' &&
+    FT.includes('50 schools rise') && FT.includes('42 schools fall') && FT.includes('$15.3 million'), `${falls.length}/${rises.length}`);
   const srs = await p.evaluate(() => document.querySelectorAll('#srsTbl tbody tr:not(.grp)').length);
   check('funding page: "17 of 22" matches the main page\'s SRS table', /17 of the 22 mainstream schools/.test(FT) && tz.text.includes('17 of 22') && srs === 23, String(srs));
   const sections = ['big-budget', 'how', 'five-years', 'bridge', 'leaves', 'questions', 'page-sources'];
@@ -501,9 +507,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
       tab: [...document.querySelectorAll('header [aria-current=page]')].filter(a => a.getClientRects().length).map(a => a.getAttribute('href')) }; });
   check(`funding page: ${fc.n} citations all point at a source listed on the page`, fc.n >= 15 && !fc.missing.length, fc.missing.join(', '));
   check('funding page: no script errors; its own link is marked as the current page', !fe.length && fc.tab.length === 1 && fc.tab[0] === 'funding.html', fe.join(' | ') + JSON.stringify(fc.tab));
-  const own = t => t.match(/[^.\n]*\bmoney\b[^.\n]*/gi) || [];
-  const fundsN = t => t.match(/[^.\n]*\b(fewer|more|less|the|extra|new|any|no|its|their|our|share|shares|get|gets|getting|have|has|with) funds\b[^.\n]*/gi) || [];
-  check('funding page says "funding", not "money" or the noun "funds"', !own(FT).length && !fundsN(FT).length, [...own(FT), ...fundsN(FT)].join(' | '));
+  check('funding page says "funding", not "money" or the noun "funds"', !badWords(FT).length, badWords(FT).join(' | '));
   check('funding page follows the design rules: no all-caps labels, no arrows on links or buttons, no middle dots', !(await fq.evaluate(() => [...document.querySelectorAll('main *, header *, footer *')].some(e => getComputedStyle(e).textTransform === 'uppercase'))) && !/[→·]/.test(FT));
   const worst = await fq.evaluate(() => { const bad = []; for (const f of document.querySelectorAll('.wf-bar, .tc-bar')) { const r = f.getBoundingClientRect(); if (r.height <= 0) bad.push(f.className); } return bad; });
   check('funding page: every drawn bar has a height', !worst.length, worst.join(', '));
@@ -512,7 +516,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   for (const [w, h] of [[360, 780], [390, 844], [768, 1024], [1040, 800], [1041, 800], [1100, 800], [1181, 800], [1280, 800]]) {
     const q = await b.newPage(); await q.setViewport({ width: w, height: h });
     const qe = []; q.on('pageerror', e => qe.push(e.message));
-    await q.goto(URL.replace('index.html', 'funding.html'), { waitUntil: 'load' }); await wait(500);
+    await q.goto(siteUrl('funding.html'), { waitUntil: 'load' }); await wait(500);
     const n = await q.evaluate(() => { const row = document.querySelector('.site-head > .wrap'), kids = [...row.children].filter(e => e.getClientRects().length), r = row.getBoundingClientRect(), last = kids[kids.length - 1].getBoundingClientRect();
       const dots = [...document.querySelectorAll('.sw-dot')].map(d => d.getBoundingClientRect()); let touching = 0;
       for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) if (Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y) < dots[i].width - 1) touching++;
@@ -527,14 +531,15 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     await q.close();
   }
 
-  // 8m. News filters: type and access buttons narrow the list, the count follows, and without the script the whole list shows.
+  // ---------- 9. News filters ----------
+  // News filters: type and access buttons narrow the list, the count follows, and without the script the whole list shows.
   for (const [w, h] of [[1440, 900], [390, 844]]) {
     const q = await b.newPage(); await q.setViewport({ width: w, height: h });
-    await q.goto(URL.replace('index.html', 'news.html'), { waitUntil: 'load' }); await wait(500);
-    const rows = csv(read('data/news.csv')), want = (kind, acc) => rows.filter(r => (!kind || r.kind === kind) && (!acc || (acc === 'paid') === (r.note === 'paywall'))).length;
-    const press = async (g, v) => q.evaluate((g, v) => document.querySelector(`.chip[data-group="${g}"][data-value="${v}"]`).click(), g, v);
+    await q.goto(siteUrl('news.html'), { waitUntil: 'load' }); await wait(500);
+    const rows = readCsv('data/news.csv'), want = (kind, acc) => rows.filter(r => (!kind || r.kind === kind) && (!acc || (acc === 'paid') === (r.note === 'paywall'))).length;
+    const press = async (g, v) => q.evaluate((g, v) => document.querySelector(`.filter[data-group="${g}"][data-value="${v}"]`).click(), g, v);
     const read_ = () => q.evaluate(() => ({ shown: [...document.querySelectorAll('.news-list li')].filter(li => !li.hidden).length, count: document.getElementById('newsCount').textContent,
-      pressed: [...document.querySelectorAll('.chip[aria-pressed=true]')].map(c => c.dataset.value), none: !document.getElementById('newsNone').hidden,
+      pressed: [...document.querySelectorAll('.filter[aria-pressed=true]')].map(c => c.dataset.value), none: !document.getElementById('newsNone').hidden,
       emptyMonths: [...document.querySelectorAll('.news-month')].filter(m => !m.hidden && ![...m.querySelectorAll('li')].some(li => !li.hidden)).length,
       barOpen: !!document.getElementById('newsFilters').getClientRects().length }));
     let r = await read_();
@@ -555,21 +560,24 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
   }
   {
     const q = await b.newPage(); await q.setJavaScriptEnabled(false);
-    await q.goto(URL.replace('index.html', 'news.html'), { waitUntil: 'load' });
+    await q.goto(siteUrl('news.html'), { waitUntil: 'load' });
     const nj = await q.evaluate(() => ({ shown: [...document.querySelectorAll('.news-list li')].filter(li => li.getClientRects().length).length, bar: !!document.getElementById('newsFilters').getClientRects().length }));
-    check('news without the script: every story is listed and no dead filter buttons show', nj.shown === csv(read('data/news.csv')).length && !nj.bar, JSON.stringify(nj));
+    check('news without the script: every story is listed and no dead filter buttons show', nj.shown === readCsv('data/news.csv').length && !nj.bar, JSON.stringify(nj));
     await q.close();
   }
+  // ---------- 10. Design rules ----------
   const sw = await b.newPage(); await sw.setViewport({ width: 1440, height: 900 });
-  const own2 = async f => { await sw.goto(URL.replace('index.html', f), { waitUntil: 'load' }); return sw.evaluate(() => { const c = document.body.cloneNode(true); c.querySelectorAll('script, style, .news-list a').forEach(e => e.remove()); return c.textContent; }); };
-  const nt = await own2('news.html'), it = await own2('index.html'), pt = await own2('petition.html'), st1 = await own2('school/majura-primary.html');
   // Arrows are allowed inside a sentence ("17 → 10 full-time"), not on links and buttons.
-  const arrowLinks = async f => { await sw.goto(URL.replace('index.html', f), { waitUntil: 'load' }); return sw.evaluate(() => [...document.querySelectorAll('a:not(.news-list a), button')].filter(e => /→/.test(e.textContent)).map(e => e.textContent.trim().slice(0, 40))); };
-  const al = [...await arrowLinks('news.html'), ...await arrowLinks('index.html'), ...await arrowLinks('funding.html'), ...await arrowLinks('petition.html'), ...await arrowLinks('school/majura-primary.html'), ...await arrowLinks('404.html')];
-  check('every page follows the design rules: no arrows on links or buttons, no middle dots in their own words', !al.length && !/·/.test(nt) && !/·/.test(it) && !/·/.test(pt) && !/·/.test(st1), al.join(', ') + (nt.match(/.{20}·.{20}/) || it.match(/.{20}·.{20}/) || [''])[0]);
+  const breaks = [];
+  for (const f of ['index.html', 'news.html', 'funding.html', 'petition.html', 'school/majura-primary.html', '404.html']) {
+    await sw.goto(siteUrl(f), { waitUntil: 'load' });
+    if ((await sw.evaluate(ownWords)).includes('·')) breaks.push(`${f}: middle dot`);
+    breaks.push(...(await sw.evaluate(() => [...document.querySelectorAll('a:not(.news-list a), button')].filter(e => /→/.test(e.textContent)).map(e => e.textContent.trim().slice(0, 40)))).map(x => `${f}: ${x}`));
+  }
+  check('every page follows the design rules: no arrows on links or buttons, no middle dots in their own words', !breaks.length, breaks.join(', '));
   await sw.close();
 
-  // 8n. The petition page: the same count as the main page's teaser and data/site-config.json, its own link marked, its sources on the page.
+  // The petition page: the same count as the main page's teaser and data/site-config.json, its own link marked, its sources on the page.
   {
     const teaser = await p.evaluate(() => ({ n: Number(document.querySelector('.pet-count b').textContent.replace(/,/g, '')), s43: document.getElementById('S43').textContent, link: !!document.querySelector('.petition.teaser a[href="petition.html"]') }));
     const pc = await pq.evaluate(() => ({ n: Number(document.querySelector('.pet-count b').textContent.replace(/,/g, '')), h1: document.querySelector('h1').textContent, read: document.querySelector('.pet-count').textContent,
@@ -579,15 +587,6 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     check('the petition count is the same on the main page, the petition page and in data/site-config.json',
       teaser.n === pc.n && pc.n === cfg.petition.count && teaser.s43.includes(cfg.petition.count.toLocaleString('en-AU') + ' signatures') && pc.read.includes(cfg.petition.read), JSON.stringify([teaser.n, pc.n, cfg.petition.count]));
     check('the main page teaser links to the petition page', teaser.link);
-    // Source S43 is copied into every page that lists sources, so a count updated on one page must be updated on all of them (npm run petition does both).
-    {
-      const stale = [];
-      for (const f of ['site/index.html', 'site/funding.html', 'site/petition.html', 'site/news.html']) {
-        const li = (read(f).match(/<li id="S43">[\s\S]*?<\/li>/) || [''])[0];
-        if (li && !li.includes(cfg.petition.count.toLocaleString('en-AU') + ' signatures when read on')) stale.push(f);
-      }
-      check('every page that lists source S43 gives the same signature count as data/site-config.json', !stale.length, stale.join(', '));
-    }
     // CC BY 4.0 asks for credit wherever the figures are used, not only in the repository: every page that shows the ACT
     // Government's budget figures or the funding standard's amounts names both owners and links to the licence.
     {
@@ -607,18 +606,19 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     }
   }
 
-  // 8o. One page for each school: it agrees with the card on the main page, has a QR code, works without scripts, and prints on one A4 sheet.
+  // ---------- 11. School pages ----------
+  // One page for each school: it agrees with the card on the main page, has a QR code, works without scripts, and prints on one A4 sheet.
   {
     const files = fs.readdirSync(path.join(ROOT, 'site/school')).filter(f => f.endsWith('.html')).map(f => f.replace('.html', '')).sort();
-    const ids = copies.schools.map(x => x.id).sort();
+    const ids = schools.map(x => x.id).sort();
     check('there is one page for each of the 23 schools, and no others', same(files, ids) && ids.length === 23, files.filter(f => !ids.includes(f)).concat(ids.filter(i => !files.includes(i))).join(', '));
     const sp = await b.newPage(); await sp.setViewport({ width: 390, height: 844 });
     const spErr = []; sp.on('pageerror', e => spErr.push(e.message));
     const pr = await b.newPage(); await pr.setViewport({ width: 703, height: 300 }); await pr.emulateMediaType('print'); // 186 mm: A4 less its 12 mm margins
-    const mainIds = await p.evaluate(() => new Set([...document.querySelectorAll('[id]')].map(e => e.id)) && [...document.querySelectorAll('[id]')].map(e => e.id));
+    const mainIds = await p.evaluate(() => [...document.querySelectorAll('[id]')].map(e => e.id));
     const bad = { figures: [], standard: [], qr: [], overflow: [], print: [], links: [], tab: [] };
     for (const id of ids) {
-      await sp.goto(URL.replace('index.html', `school/${id}.html`), { waitUntil: 'load' });
+      await sp.goto(siteUrl(`school/${id}.html`), { waitUntil: 'load' });
       const a = await sp.evaluate(() => ({ h1: document.querySelector('h1').textContent, delta: document.querySelector('.sp-change .delta').textContent, facts: [...document.querySelectorAll('.sp-facts dd')].map(d => d.firstChild.textContent + '|' + (d.querySelector('.dd-note') ? d.querySelector('.dd-note').firstChild.textContent : '')),
         std: document.querySelector('.sp-standard').textContent.replace(/\s+/g, ' '), pct: (document.querySelector('.sp-v b') || {}).textContent || '', bars: [...document.querySelectorAll('.sp-standard .lbl span:last-child')].map(x => x.textContent),
         qr: (() => { const q = document.querySelector('.qr'); return q ? { label: q.getAttribute('aria-label'), paths: q.querySelectorAll('path').length } : null; })(), share: document.querySelector('.sp-qrbox') ? document.querySelector('.sp-qrbox').textContent : '',
@@ -637,7 +637,7 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
       if (a.overflow > 0 || spErr.length) bad.overflow.push(`${id}: ${a.overflow}px ${spErr.join(' ')}`);
       if (a.hrefs.some(h => !mainIds.includes(h) && !ids.includes(h))) bad.links.push(`${id}: ${a.hrefs.filter(h => !mainIds.includes(h) && !ids.includes(h)).join(', ')}`);
       if (a.tab.join() !== 'Your school') bad.tab.push(id);
-      await pr.goto(URL.replace('index.html', `school/${id}.html`), { waitUntil: 'load' });
+      await pr.goto(siteUrl(`school/${id}.html`), { waitUntil: 'load' });
       const ph = await pr.evaluate(() => Math.ceil(document.querySelector('.sp').getBoundingClientRect().bottom + scrollY));
       if (ph > 1024) bad.print.push(`${id}: ${ph}px`); // an A4 sheet less 12 mm margins is 273 mm, 1032 px
     }
@@ -650,16 +650,16 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     check('each school page links only to sections that exist on the main page', !bad.links.length, bad.links.join(' ;; '));
     for (const id of ['majura-primary', 'black-mountain']) {
       const q = await b.newPage(); await q.setViewport({ width: 390, height: 844 });
-      await q.goto(URL.replace('index.html', `school/${id}.html`), { waitUntil: 'load' }); await wait(400);
+      await q.goto(siteUrl(`school/${id}.html`), { waitUntil: 'load' }); await wait(400);
       const v = await axe(q); check(`school page (${id}) 390px: accessibility scan: 0 violations`, !v.length, v.join(', '));
       await q.close();
     }
     // Without scripts: the page still works (it needs none), and the main page lists every school page.
     const nj = await b.newPage(); await nj.setJavaScriptEnabled(false);
-    await nj.goto(URL.replace('index.html', 'school/majura-primary.html'), { waitUntil: 'load' });
+    await nj.goto(siteUrl('school/majura-primary.html'), { waitUntil: 'load' });
     const sj = await nj.evaluate(() => ({ h1: document.querySelector('h1').textContent, bars: document.querySelectorAll('.sp-bars .bd-row').length, qr: !!document.querySelector('.qr'), btn: !!(document.getElementById('printBtn') || {}).getClientRects().length }));
     check('a school page works without scripts, and shows no print button that would do nothing', sj.h1.startsWith('Majura') && sj.bars === 4 && sj.qr && !sj.btn, JSON.stringify(sj));
-    await nj.goto(URL, { waitUntil: 'load' });
+    await nj.goto(URL_MAIN, { waitUntil: 'load' });
     const lj = await nj.evaluate(() => ({ h1: document.querySelector('h1').textContent, links: [...document.querySelectorAll('.nojs a')].filter(a => a.getClientRects().length).map(a => a.getAttribute('href')),
       picker: !!document.querySelector('.picker.yours').getClientRects().length, map: !!document.querySelector('.mapwrap').getClientRects().length, big: !!document.querySelector('.card-band').getClientRects().length }));
     check('main page without scripts: the headline and a link to each of the 23 school pages show, and the parts that need scripts are hidden',
@@ -667,26 +667,26 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     await nj.close();
   }
 
-  // 8p. Every chart has a table and a CSV of the same numbers, and the numbers agree with the data files.
+  // ---------- 12. Tables and CSVs ----------
+  // Every chart has a table and a CSV of the same numbers, and the numbers agree with the data files.
   {
     const tbls = f => [...fs.readFileSync(path.join(ROOT, 'site', f), 'utf8').matchAll(/<details class="tbl-view">([\s\S]*?)<\/details>/g)].map(m => ({ rows: (m[1].match(/<tbody>[\s\S]*?<\/tbody>/)[0].match(/<tr>/g) || []).length, csv: (m[1].match(/href="(data\/[^"]+\.csv)"/) || [])[1],
       cols: (m[1].match(/<thead>[\s\S]*?<\/thead>/)[0].match(/<th /g) || []).length, caption: (m[1].match(/<caption[^>]*>([^<]*)/) || [])[1] }));
     const F = tbls('funding.html'), N = tbls('news.html');
     check('the funding page has a table under each of its five charts, and the news page under its coverage chart', F.length === 5 && N.length === 1 && [...F, ...N].every(t => t.rows > 0 && t.cols >= 3 && t.caption), JSON.stringify([F.length, N.length]));
-    const load = t => csv(read('site/' + t.csv));
+    const load = t => readCsv('site/' + t.csv);
     const miss = [...F, ...N].filter(t => !t.csv || !fs.existsSync(path.join(ROOT, 'site', t.csv)));
     check('every table links to a CSV file that exists', !miss.length, miss.map(t => t.caption).join(', '));
     if (!miss.length) {
-      const S1c = csv(read('data/act-2027-all-schools.csv')), S2c = csv(read('data/act-2026-school-budgets.csv'));
       const ch = load(F.find(t => /become/.test(t.caption)));
       const [where, five, inner, bridge, stand] = [F[0], F[1], F[2], F[3], F[4]];
       const sumC = (rows, k) => rows.reduce((t, r) => t + Number(r[k]), 0);
       check('funding CSVs have one row for each row of the table where the table lists them one by one', load(where).length === where.rows && load(five).length === five.rows && load(inner).length === inner.rows && load(stand).length === stand.rows,
         JSON.stringify([where, five, inner, stand].map(t => [t.rows, load(t).length])));
       check('the school-changes CSV covers all 92 schools: 42 fall, 50 rise, and its totals match the two budget tables',
-        ch.length === 92 && ch.filter(r => Number(r.change) < 0).length === 42 && ch.filter(r => Number(r.change) > 0).length === 50 && sumC(ch, 'projected_budget_2027') === sumC(S1c, 'total_projected_budget_2027') &&
-        sumC(ch, 'projected_spending_2026') === sumC(S2c, 'projected_actual_expenditure_2026') && ch.filter(r => r.inner_north === 'yes').length === 11, JSON.stringify([ch.length, sumC(ch, 'projected_budget_2027')]));
-      const nrows = csv(read('data/news.csv'));
+        ch.length === 92 && ch.filter(r => Number(r.change) < 0).length === 42 && ch.filter(r => Number(r.change) > 0).length === 50 && sumC(ch, 'projected_budget_2027') === tb27 &&
+        sumC(ch, 'projected_spending_2026') === pa26 && ch.filter(r => r.inner_north === 'yes').length === 11, JSON.stringify([ch.length, sumC(ch, 'projected_budget_2027')]));
+      const nrows = readCsv('data/news.csv');
       check('the news coverage CSV counts every story once', sumC(load(N[0]), 'all') === nrows.length && load(N[0]).length === N[0].rows, String(sumC(load(N[0]), 'all')));
       const cost = load(where), tot = Number(cost.find(r => r.part === 'Total cost').cost_million_dollars);
       check('the cost CSV parts add to the total cost', Math.abs(['School budgets', 'Buildings and equipment wearing out', 'Not itemised'].reduce((t, k) => t + Number(cost.find(r => r.part === k).cost_million_dollars), 0) - tot) < 0.15 && tot > 1400, String(tot));
@@ -699,11 +699,12 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
     await p.evaluate(() => { document.getElementById('numBox').open = false; history.replaceState(null, '', '#'); scrollTo(0, 0); });
   }
 
-  // 8q. Site files: the sitemap lists every page, robots.txt points to it, the 404 page works from any folder, and nothing is published unless the checks pass.
+  // ---------- 13. Site files ----------
+  // Site files: the sitemap lists every page, robots.txt points to it, the 404 page works from any folder, and nothing is published unless the checks pass.
   {
     const siteDir = path.join(ROOT, 'site');
     const locs = [...read('site/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-    const want = ['', 'funding.html', 'petition.html', 'news.html', ...copies.schools.map(x => `school/${x.id}.html`)].map(f => cfg.siteUrl + f);
+    const want = ['', 'funding.html', 'petition.html', 'news.html', ...schools.map(x => `school/${x.id}.html`)].map(f => cfg.siteUrl + f);
     check('sitemap.xml lists the main page, funding, petition, news and every school page, and nothing else', same([...locs].sort(), [...want].sort()), `${locs.length} listed, ${want.length} expected`);
     check('every address in the sitemap is a page in the site folder', locs.every(u => { const f = u.slice(cfg.siteUrl.length) || 'index.html'; return fs.existsSync(path.join(siteDir, f)); }));
     // Google Search Console proves ownership by fetching this exact file from the site's folder. Deleting or editing it
@@ -719,32 +720,71 @@ const axe = async p => { await p.addScriptTag({ content: axeSrc }); return p.eva
       !rel.length && /name="robots" content="noindex"/.test(nf) && !/rel="canonical"/.test(nf) && ['index.html', 'funding.html', 'petition.html', 'news.html'].every(f => nf.includes(`href="${cfg.siteUrl}${f}"`)), rel.join(', '));
     const wf = read('.github/workflows/pages.yml'), pj = JSON.parse(read('package.json'));
     check('the publishing workflow runs npm run qa in a job that the build waits for', /\n  check:\n[\s\S]*?run: npm ci\n[\s\S]*?run: npm run qa\n[\s\S]*?\n  build:\n    needs: check\n/.test(wf) && /\n  deploy:\n    needs: build\n/.test(wf));
-    check('package-lock.json is committed (the workflow installs from it) and every generator has an npm script', !/^package-lock\.json$/m.test(read('.gitignore')) && ['qa', 'cards', 'news', 'funding', 'petition', 'schools', 'sitefiles'].every(k => pj.scripts[k]), Object.keys(pj.scripts).join(', '));
+    check('package-lock.json is committed (the workflow installs from it) and every generator has an npm script', !/^package-lock\.json$/m.test(read('.gitignore')) && ['qa', 'build', 'data', 'cards', 'news', 'funding', 'petition', 'schools', 'sitefiles'].every(k => pj.scripts[k]), Object.keys(pj.scripts).join(', '));
   }
 
-  // 8r. Room kept for the school note and card while the page loads: it matches Majura Primary's, which shows when no school is chosen.
-  //     (Without it the page jumped as the scripts filled these in; it was 0.5 on the layout-shift score and is now about 0.01.)
-  {
-    const q = await b.newPage(); const off = [];
-    for (const w of [1440, 1280, 1150, 1100, 1000, 930, 901, 900, 768, 600, 540, 480, 412, 360]) {
-      await q.setViewport({ width: w, height: 900 }); await q.goto(URL, { waitUntil: 'load' }); await wait(500);
-      const r = await q.evaluate(() => { const h = e => e.getBoundingClientRect().height, wide = !!document.querySelector('.card-band #card'), card = wide ? document.querySelector('.card-band .school-card') : document.getElementById('cardSlot'), mini = document.getElementById('srsMini');
-        const nat = { card: h(card), mini: h(mini) }; document.documentElement.classList.remove('ready');
-        const res = { card: parseFloat(getComputedStyle(card).minHeight), mini: parseFloat(getComputedStyle(mini).minHeight) }; document.documentElement.classList.add('ready'); return { nat, res }; });
-      for (const k of ['card', 'mini']) if (r.res[k] < r.nat[k] - 2 || r.res[k] > r.nat[k] + 40) off.push(`${w}px ${k}: room ${Math.round(r.res[k])}, content ${Math.round(r.nat[k])}`);
-    }
+  // ---------- 14. A steady first screen ----------
+  // The default school's card is in the page itself, so nothing may move when the scripts arrive, even late. Scripts are held back
+  // half a second here, and only later movement counts (the fonts settle by a few pixels before that). Under 0.1 counts as good (web.dev, Cumulative Layout Shift); it was 0.58 before the card was in the page.
+  for (const w of [360, 412, 768, 901, 1280]) {
+    const q = await openPage(); await q.setViewport({ width: w, height: 860 }); await q.setRequestInterception(true);
+    q.on('request', r => (/cloudflareinsights/.test(r.url()) ? r.abort() : setTimeout(() => r.continue(), /\/site\/\w+\.js$/.test(r.url()) ? 500 : 0)));
+    await q.evaluateOnNewDocument(() => { window.shift = 0; new PerformanceObserver(l => l.getEntries().forEach(e => { if (e.startTime > 400) window.shift += e.value; })).observe({ type: 'layout-shift', buffered: true }); });
+    await q.goto(URL_MAIN, { waitUntil: 'load' }); await wait(700);
+    const moved = await q.evaluate(() => window.shift);
+    check(`${w}px: nothing jumps when the scripts arrive (layout shift ${moved.toFixed(3)})`, moved < 0.05);
     await q.close();
-    check('the room kept for the card and the school note matches the content at fourteen widths (within a few pixels where the text wraps differently)', !off.length, off.join(' ;; '));
   }
 
-  // 9. Footer: Tamdrin logo links to tamdrin.com.au.
+  // ---------- 15. Touch and phones ----------
+  for (const w of [320, 390, 768, 1040, 1280]) {
+    const small = [], wrapped = [];
+    const q = await b.newPage(); await q.setViewport({ width: w, height: 844 });
+    for (const f of ['index.html', 'funding.html', 'petition.html', 'news.html', 'school/majura-primary.html']) {
+      await q.goto(siteUrl(f), { waitUntil: 'load' }); await wait(300);
+      const r = await q.evaluate(() => ({
+        // Links inside a sentence are exempt (WCAG 2.2, 2.5.8); a switch is pressed through its label.
+        small: [...document.querySelectorAll('a, button, summary, label.switch')].filter(e => !e.closest('sup, p, li, .method, .squares') || e.matches('.btn, .link-btn, .filter'))
+          .map(e => [e.textContent.trim().slice(0, 24), e.getBoundingClientRect()]).filter(([, x]) => x.width > 1 && (x.width < 24 || x.height < 23.5)).map(([n, x]) => `${n} ${Math.round(x.width)}x${Math.round(x.height)}`),
+        tabs: [...document.querySelectorAll('.page-tabs a')].filter(e => e.getClientRects().length).map(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getClientRects().length; }),
+        spill: document.documentElement.scrollWidth - document.documentElement.clientWidth
+      }));
+      small.push(...r.small.map(x => `${f}: ${x}`));
+      if (r.tabs.some(n => n > 1) || r.spill > 0) wrapped.push(f);
+    }
+    check(`${w}px: every button and link outside a sentence is at least 24px to touch`, !small.length, small.slice(0, 5).join(' | '));
+    check(`${w}px: the page tabs stay on one line and nothing scrolls sideways`, !wrapped.length, wrapped.join(', '));
+    // Five-year chart: all bars stand on one line, and a bigger budget is a taller column. (A wrapped label once lifted 2027 above 2026.)
+    await q.goto(siteUrl('funding.html'), { waitUntil: 'load' }); await wait(200);
+    const cols = await q.evaluate(() => [...document.querySelectorAll('.tc')].map(c => { const bars = [...c.querySelectorAll('.tc-bar i')].map(i => i.getBoundingClientRect());
+      return { value: parseFloat(c.querySelector('.tc-v').textContent.slice(1)), foot: Math.round(Math.max(...bars.map(r => r.bottom))), top: Math.min(...bars.map(r => r.top)) }; }));
+    check(`${w}px: five-year bars share a baseline and are in height order`, cols.length === 5 && cols.every(c => c.foot === cols[0].foot) &&
+      cols.every(x => cols.every(y => (x.value > y.value) === (x.top < y.top) || x === y)), JSON.stringify(cols));
+    // News chart: the latest week is in view.
+    await q.goto(siteUrl('news.html'), { waitUntil: 'load' }); await wait(200);
+    check(`${w}px: the news chart shows its latest week without scrolling`, await q.evaluate(() => { const c = document.querySelector('.cov-chart'); return c.scrollWidth <= c.clientWidth + 1; }));
+    await q.close();
+  }
+  {
+    // What a school reports isn't a button, so it must not look like one. (It once shared a style with the news filters.)
+    const st = await p.evaluate(() => { location.hash = 'majura-primary'; return new Promise(r => setTimeout(() => { const c = getComputedStyle(document.querySelector('#card .report')); r({ cursor: c.cursor, border: c.borderTopWidth }); }, 300)); });
+    check('the reported changes on a card don\'t look like buttons', st.cursor !== 'pointer' && st.border === '0px', JSON.stringify(st));
+    // The calendar file: the three fixed dates, matching the steps on the petition page, in the format calendars expect.
+    const ics = fs.readFileSync(path.join(ROOT, 'site/key-dates.ics'), 'utf8'), pet = read('site/petition.html');
+    const days = [...ics.matchAll(/DTSTART;VALUE=DATE:(\d{4})(\d\d)(\d\d)/g)].map(m => new Date(Date.UTC(m[1], m[2] - 1, m[3])).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }));
+    check('the calendar file has the three fixed dates on the petition page, and is well formed', days.length === 3 && days.every(d => pet.includes(d)) && pet.includes('href="key-dates.ics"') &&
+      !/[^\r]\n/.test(ics) && ics.split('\r\n').every(l => Buffer.byteLength(l) <= 75) && (ics.match(/BEGIN:VEVENT/g) || []).length === (ics.match(/END:VEVENT/g) || []).length, days.join(', '));
+  }
+
+  // ---------- 16. Footer and visit counting ----------
+  // Footer: Tamdrin logo links to tamdrin.com.au.
   s = await p.evaluate(() => { const a = document.querySelector('footer a.maker'); return { href: a.href, alt: a.querySelector('img').alt }; });
   check('footer Tamdrin logo links to tamdrin.com.au', /^https:\/\/tamdrin\.com\.au\/?$/.test(s.href) && s.alt === 'Tamdrin', JSON.stringify(s));
 
-  // 10. Visit counting: one Cloudflare Web Analytics snippet on each page, a plain-words note in the footer, and no cookies or
+  // Visit counting: one Cloudflare Web Analytics snippet on each page, a plain-words note in the footer, and no cookies or
   //     stored data written by the site itself (Cloudflare's beacon is blocked above, so anything found here is ours).
   const beaconRe = /<script type='module' src='https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js' data-cf-beacon='\{"token": "[0-9a-f]{32}"\}'><\/script>/g;
-  const pagesHtml = ['index.html', 'funding.html', 'news.html', 'petition.html', '404.html', ...fs.readdirSync(path.join(ROOT, 'site/school')).map(f => 'school/' + f)].map(f => [f, fs.readFileSync(path.join(__dirname, '..', 'site', f), 'utf8')]);
+  const pagesHtml = ['index.html', 'funding.html', 'news.html', 'petition.html', '404.html', ...fs.readdirSync(path.join(ROOT, 'site/school')).map(f => 'school/' + f)].map(f => [f, fs.readFileSync(path.join(ROOT, 'site', f), 'utf8')]);
   const counts = pagesHtml.map(([f, h]) => `${f}:${(h.match(beaconRe) || []).length}:${/sets no cookies/.test(h)}`);
   const tokens = new Set(pagesHtml.map(([, h]) => (h.match(/"token": "([0-9a-f]{32})"/) || [])[1]));
   check('every page has the visit counter once, with the same token, and says in the footer that it sets no cookies',

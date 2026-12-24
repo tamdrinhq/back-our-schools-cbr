@@ -1,0 +1,41 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Back Our Schools CBR//Key dates//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:modelling-2027@back-our-schools-cbr
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:ACT school funding modelling due
+DESCRIPTION:The Assembly has ordered the ACT Government to release the mo
+ delling and advice behind the 2027 public school budgets by today. https:
+ //tamdrinhq.github.io/back-our-schools-cbr/petition.html
+URL:https://tamdrinhq.github.io/back-our-schools-cbr/petition.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:petition-closes-2027@back-our-schools-cbr
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270129
+SUMMARY:Last day to sign the school funding petition
+DESCRIPTION:The Legislative Assembly e-petition on 2027 public school fun
+ ding closes today. ACT residents can sign. https://epetitions.parliament.
+ act.gov.au/details/e-pet-112-26
+URL:https://epetitions.parliament.act.gov.au/details/e-pet-112-26
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:assembly-sits-2027@back-our-schools-cbr
+DTSTAMP:20261225T000000Z
+DTSTART;VALUE=DATE:20270202
+DTEND;VALUE=DATE:20270203
+SUMMARY:ACT Legislative Assembly sits
+DESCRIPTION:The first sitting day after the school funding petition close
+ s\, so the first day it can be presented. https://www.parliament.act.gov.
+ au/parliamentary-business/calendar
+URL:https://www.parliament.act.gov.au/parliamentary-business/calendar
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

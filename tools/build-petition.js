@@ -1,41 +1,39 @@
-// Writes site/petition.html, and refreshes two generated pieces of site/index.html: the short petition summary
-// in "What you can do" and the signature count in source S43. The count lives in one place: "petition" in data/site-config.json.
-// Run:  npm run petition
-// To update the count: re-read the petition page, change count and read in the config, then run  npm run petition.
-// That script also runs build-funding.js, because the funding page's source list repeats the S43 count.
-// The header and footer are copied from site/index.html (tools/page-shell.js), so run it again after editing those.
+// Writes everything about the Assembly petition:
+//   site/petition.html     the petition page
+//   site/key-dates.ics     the dates to act on, as a calendar file people can add to their phone
+//   site/index.html        the petition summary in "What you can do" and the count in source S43
+// Run:  npm run petition   (it also rebuilds the funding page, whose source list repeats the count)
+// To update the count: re-read the petition, change petition.count and petition.read in data/site-config.json, then run it.
 const fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '..');
-const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/site-config.json'), 'utf8'));
-const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fail = msg => { console.error(msg); process.exit(1); };
-const P = cfg.petition;
-if (!P || !Number.isInteger(P.count) || !P.read) fail('data/site-config.json needs "petition": { "count": 1193, "read": "21 December 2026" }');
-if (P.count > 2000) fail('The count has passed 2,000: widen the milestone bar (scale and ticks in tools/build-petition.js, and the styles) before updating.');
+const { ROOT, config, fail, updateIndex, block } = require('./shared');
+const { esc } = require('../site/common.js');
+const { page, sourceItems } = require('./page-shell');
+
+const PETITION = 'https://epetitions.parliament.act.gov.au/details/e-pet-112-26';
+const SCALE = 2000; // the milestone bar runs from 0 to this many signatures
+const P = config.petition;
+if (!P || !Number.isInteger(P.count) || !P.read) fail('data/site-config.json needs "petition": { "count": 1249, "read": "25 December 2026" }');
+if (P.count > SCALE) fail(`The count has passed ${SCALE}: raise SCALE and its ticks in tools/build-petition.js before updating.`);
 const n = P.count.toLocaleString('en-AU');
-const short = P.read.replace(/^(\d+) (\w{3})\w* (\d{4})$/, '$1 $2 $3'); // 21 December 2026 -> 21 Dec 2026
-const URL_ = 'https://epetitions.parliament.act.gov.au/details/e-pet-112-26';
+const readShort = P.read.replace(/^(\d+) (\w{3})\w* (\d{4})$/, '$1 $2 $3'); // 25 December 2026 -> 25 Dec 2026
 const sup = (...ids) => ids.map(i => `<sup class="src"><a href="#${i}">${i}</a></sup>`).join('');
 
-// 1. Refresh site/index.html (before page-shell reads it).
-const indexPath = path.join(ROOT, 'site/index.html');
-let index = fs.readFileSync(indexPath, 'utf8');
-const crlf = index.includes('\r\n');
-index = index.replace(/\r\n/g, '\n');
-
-// The milestone bar: scale to 2,000; only the Assembly's 500 is official, the rest are ours (labelled as such on the petition page).
-const passed = [1000, 1500, 2000].filter(v => P.count >= v).map(v => v.toLocaleString('en-AU'));
-const ours = !passed.length ? '' : passed.length === 1 ? `, and so has our ${passed[0]} marker` : `, and so have our ${passed.slice(0, -1).join(', ')} and ${passed[passed.length - 1]} markers`;
-const aria = `${n} signatures on a scale to 2,000. The Assembly's 500 line has ${P.count >= 500 ? 'passed' : 'not been reached'}${P.count >= 500 ? ours : ''}.`;
-const legend = `<p class="pet-legend">The ochre line is the Assembly's rule: from 500 signatures a petition also goes to a committee.${sup('S47', 'S48')} The other markers are ours, not Assembly thresholds.</p>`;
-// h: the heading level for the small headings, so each page's outline is in order (the main page's summary sits under an h2, the petition page under an h1).
+// ---------- Parts used on both pages ----------
+// The milestone bar. Only the first milestone is official: the Assembly's rule for sending a petition to a committee (S47, S48).
+// The others are our own markers, and the page says so.
+const MILESTONES = [500, 1000, 1500, 2000];
+const written = v => v.toLocaleString('en-AU'), at = v => `left:${(v / SCALE) * 100}%`;
+const ours = MILESTONES.slice(1).filter(v => P.count >= v).map(written);
+const barLabel = `${n} signatures on a scale to ${written(SCALE)}. The Assembly's 500 line has ${P.count >= 500 ? 'passed' : 'not been reached'}` +
+  (ours.length ? `, and so ${ours.length > 1 ? 'have' : 'has'} our ${ours.join(' and ')} marker${ours.length > 1 ? 's' : ''}.` : '.');
+// h: the level of the small heading, so each page's outline stays in order (h4 on the main page, h3 on the petition page).
 const bar = h => `<div class="pet-ms">
           <h${h} class="pet-h">How far it has come</h${h}>
-          <div class="pet-track" style="--p:${(P.count / 2000).toFixed(3).replace(/0+$/, '').replace(/\.$/, '')}" role="img" aria-label="${esc(aria)}">
-            <i class="pet-fill"></i><i class="pet-tick official" style="left:25%"></i><i class="pet-tick" style="left:50%"></i><i class="pet-tick" style="left:75%"></i>
+          <div class="pet-track" style="--p:${+(P.count / SCALE).toFixed(3)}" role="img" aria-label="${esc(barLabel)}">
+            <i class="pet-fill"></i>${MILESTONES.filter(v => v < SCALE).map((v, i) => `<i class="pet-tick${i ? '' : ' official'}" style="${at(v)}"></i>`).join('')}
           </div>
-          <div class="pet-ticks" aria-hidden="true"><span class="off-k" style="left:25%">500</span><span style="left:50%">1,000</span><span style="left:75%">1,500</span><span style="left:100%">2,000</span></div>
-          ${legend}
+          <div class="pet-ticks" aria-hidden="true">${MILESTONES.map((v, i) => `<span${i ? '' : ' class="off-k"'} style="${at(v)}">${written(v)}</span>`).join('')}</div>
+          <p class="pet-legend">The ochre line is the Assembly's rule: from 500 signatures a petition also goes to a committee.${sup('S47', 'S48')} The other markers are ours, not Assembly thresholds.</p>
         </div>`;
 const count = `<p class="pet-count"><b>${n}</b><span>signatures when we last looked, on ${esc(P.read)}${sup('S43')}</span></p>`;
 const lead = h => `<p class="pet-k">Legislative Assembly e-petition, for ACT residents${sup('S43')}</p>
@@ -44,23 +42,20 @@ const lead = h => `<p class="pet-k">Legislative Assembly e-petition, for ACT res
         <p data-petition-closed hidden>This petition closed to signatures on 28 January 2027.${sup('S43')}</p>
         ${count}`;
 
-const teaser = `<!-- petition-teaser:start (generated by tools/build-petition.js from data/site-config.json; edit the config, not this block) -->
-    <article class="petition teaser">
+// ---------- The summary on the main page ----------
+updateIndex([
+  block('petition-teaser', 'tools/build-petition.js from data/site-config.json', `    <article class="petition teaser">
       <div class="pet-main">
         ${lead(3)}
-        <div class="pet-btns"><a class="btn" href="${URL_}" rel="noopener" data-petition-open>Read and sign</a><a class="link-btn" href="petition.html">What it asks and what happens next</a></div>
+        <div class="pet-btns"><a class="btn" href="${PETITION}" rel="noopener" data-petition-open>Read and sign</a><a class="link-btn" href="petition.html">What it asks and what happens next</a></div>
       </div>
       ${bar(4)}
-    </article>
-    <!-- petition-teaser:end -->`;
-if (!/<!-- petition-teaser:start[\s\S]*?<!-- petition-teaser:end -->/.test(index)) fail('site/index.html has no petition-teaser markers.');
-index = index.replace(/<!-- petition-teaser:start[\s\S]*?<!-- petition-teaser:end -->/, () => teaser);
-if (!/[\d,]+ signatures when read on [^<]*?\./.test(index)) fail('Source S43 in site/index.html has no "N signatures when read on ..." sentence.');
-index = index.replace(/[\d,]+ signatures when read on [^<]*?\./, `${n} signatures when read on ${short}.`);
-fs.writeFileSync(indexPath, crlf ? index.replace(/\n/g, '\r\n') : index);
+    </article>`),
+  [/[\d,]+ signatures when read on [^<]*?\./, `${n} signatures when read on ${readShort}.`]
+]);
 
-// 2. The petition page.
-const { page, sourceItems } = require('./page-shell');
+// ---------- The petition page ----------
+const CALENDAR_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 2.8v4M16 2.8v4"/></svg>';
 const asks = [
   'keep every public school at no less than its 2026 spending in 2027 and 2028, with more where needed',
   'refer the funding modelling to an Assembly committee or the Auditor-General for review, with findings published',
@@ -69,7 +64,7 @@ const asks = [
 const steps = [
   ['2027-01-15', '15 January 2027', 'Modelling due', 'The government\'s school funding modelling is due.', ['S19']],
   ['2027-01-28', '28 January 2027', 'Petition closes', 'Last day for ACT residents to sign.', ['S43']],
-  ['', 'First chance after it closes', 'Presented to the Assembly', 'Its signatures are read out. 2027 sitting dates aren\'t out yet.', ['S28', 'S47', 'S49']],
+  ['', 'From 2 February 2027', 'Presented to the Assembly', 'The first sitting day after it closes. The request and the number of signatures are read out.', ['S28', 'S49']],
   ['', 'Within three months of tabling', 'Minister replies', 'In writing, and published.', ['S47', 'S48']],
   ['', 'After the reply', 'Committee decides', 'Whether to inquire, within 28 days of the reply.', ['S47', 'S48']]];
 const cited = ['S19', 'S28', 'S43', 'S44', 'S47', 'S48', 'S49'];
@@ -87,7 +82,7 @@ const main = `<main id="main" class="pet-page">
     <article class="petition">
       <div class="pet-main">
         ${lead(2)}
-        <div class="pet-btns"><a class="btn" href="${URL_}" rel="noopener" data-petition-open>Read and sign</a><button class="link-btn" type="button" id="sharePet" data-petition-open>Share the petition</button></div>
+        <div class="pet-btns"><a class="btn" href="${PETITION}" rel="noopener" data-petition-open>Read and sign</a><button class="link-btn" type="button" id="sharePet" data-petition-open>Share the petition</button></div>
       </div>
       <div class="pet-asks">
         <h3 class="pet-h">It asks the ACT Government to</h3>
@@ -102,6 +97,7 @@ const main = `<main id="main" class="pet-page">
           <ol class="pet-next">
             ${steps.map(([d, when, h, t, ids]) => `<li${d ? ` data-date="${d}"` : ''}><span class="when">${when}</span><strong>${h}</strong><p>${t}${sup(...ids)}</p></li>`).join('\n            ')}
           </ol>
+          <p class="pet-cal" data-petition-open><a class="link-btn" href="key-dates.ics" download>${CALENDAR_ICON}Add the dates to your calendar</a></p>
         </div>
       </div>
     </article>
@@ -122,7 +118,7 @@ const main = `<main id="main" class="pet-page">
 </section>
 </main>`;
 
-// A source link that points into the closed "Sources" box opens the box first. The share pop-up is for the "Share the petition" button.
+// The pop-up shows the link to copy by hand if the browser blocks copying.
 const scripts = `
 <div class="toast" id="toast" role="status"></div>
 <dialog class="share-dlg" id="shareDlg" aria-labelledby="shareDlgH">
@@ -131,12 +127,30 @@ const scripts = `
   <textarea id="shareText" rows="4" readonly></textarea>
   <form method="dialog"><button type="submit" class="btn">Done</button></form>
 </dialog>
+<script src="common.js"></script>
 <script src="petition.js"></script>
-<script>(function(){function o(){var e=location.hash&&document.getElementById(location.hash.slice(1));if(!e)return;for(var d=e.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;e.scrollIntoView()}addEventListener('hashchange',o);document.addEventListener('click',function(ev){var a=ev.target.closest&&ev.target.closest('a[href^="#"]');if(a)setTimeout(o,0)});o()})()</script>`;
+<script>BOS.openBoxesForLinks()</script>`;
 
 const html = page({
-  title: 'The Assembly petition', file: 'petition.html', current: 'petition', main, scripts, note: 'tools/build-petition.js from data/site-config.json',
+  title: 'The Assembly petition', file: 'petition.html', main, scripts, note: 'tools/build-petition.js from data/site-config.json',
   description: 'The ACT Legislative Assembly e-petition on 2027 public school funding: what it asks for, how many people have signed and what happens after it closes.'
 });
 fs.writeFileSync(path.join(ROOT, 'site/petition.html'), html);
-console.log(`wrote site/petition.html and refreshed the petition summary in site/index.html: ${n} signatures, read ${P.read}`);
+
+// ---------- The calendar file ----------
+// All-day events for the dates that are fixed. Census day and the minister's reply aren't, so they are left out.
+// The format (RFC 5545) wants CRLF line endings, commas and semicolons escaped, and lines of 75 bytes at most.
+const events = [
+  ['modelling', '20270115', '20270116', 'ACT school funding modelling due', 'The Assembly has ordered the ACT Government to release the modelling and advice behind the 2027 public school budgets by today.', config.siteUrl + 'petition.html'],
+  ['petition-closes', '20270128', '20270129', 'Last day to sign the school funding petition', 'The Legislative Assembly e-petition on 2027 public school funding closes today. ACT residents can sign.', PETITION],
+  ['assembly-sits', '20270202', '20270203', 'ACT Legislative Assembly sits', 'The first sitting day after the school funding petition closes, so the first day it can be presented.', 'https://www.parliament.act.gov.au/parliamentary-business/calendar']
+];
+const text = s => s.replace(/([\\,;])/g, '\\$1');
+const fold = line => line.match(/.{1,73}/g).join('\r\n '); // the text is plain ASCII, so characters are bytes
+const stamp = new Date(`${P.read} UTC`).toISOString().slice(0, 10).replace(/-/g, '') + 'T000000Z';
+const calendar = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${config.siteName}//Key dates//EN`, 'CALSCALE:GREGORIAN',
+  ...events.flatMap(([id, from, to, title, about, link]) => ['BEGIN:VEVENT', `UID:${id}-2027@back-our-schools-cbr`, `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${from}`, `DTEND;VALUE=DATE:${to}`, `SUMMARY:${text(title)}`, `DESCRIPTION:${text(about + ' ' + link)}`, `URL:${link}`, 'TRANSP:TRANSPARENT', 'END:VEVENT']),
+  'END:VCALENDAR'];
+fs.writeFileSync(path.join(ROOT, 'site/key-dates.ics'), calendar.map(fold).join('\r\n') + '\r\n');
+console.log(`wrote site/petition.html, site/key-dates.ics and the summary in site/index.html: ${n} signatures, read ${P.read}`);

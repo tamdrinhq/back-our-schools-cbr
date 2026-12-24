@@ -37,8 +37,8 @@
     <nav class="main-nav" aria-label="Sections"><a href="index.html#students">What it means</a><a href="index.html#every-school">Every school</a><a href="index.html#act">What you can do</a><a href="funding.html">Where funding goes</a><a href="petition.html">Petition</a><a href="news.html" aria-current="page">News</a></nav>
     <a class="btn" href="index.html#act">Take action</a>
   </div>
-  <!-- Phones and narrow screens, where the section links don't fit: the three pages as tabs. -->
-  <nav class="page-tabs" aria-label="Pages"><div class="wrap"><a href="index.html">Your school</a><a href="funding.html">Where funding goes</a><a href="petition.html">The petition</a><a href="news.html" aria-current="page">In the news</a></div></nav>
+  <!-- Phones and narrow screens, where the section links don't fit: the pages as tabs, in words short enough for one line. -->
+  <nav class="page-tabs" aria-label="Pages"><div class="wrap"><a href="index.html">Your school</a><a href="funding.html">Funding</a><a href="petition.html">Petition</a><a href="news.html" aria-current="page">News</a></div></nav>
 </header>
 
 <main id="main" class="news-page">
@@ -48,9 +48,9 @@
     <p class="small news-note">Headlines are the publishers' own words. We include opinion from different sides, and a link isn't an endorsement. Free means we found no subscription wall when we looked; a publisher can change that at any time. Figures in a story may differ from ours because they can compare different years; our figures and their sources are on the <a href="index.html#sources">main page</a>. Missed a story? <a href="https://github.com/tamdrinhq/back-our-schools-cbr/issues" rel="noopener">Tell us</a>.</p>
     <figure class="cov" aria-labelledby="covH">
       <figcaption><h2 class="h3" id="covH">Coverage week by week</h2><p class="small">Each square is one story. The week starts on the Monday shown. 2 earlier stories are counted at the left. The busiest week has 11 stories.</p></figcaption>
-      <div class="cov-chart" role="img" tabindex="0" aria-label="Earlier: 2; Week of 21 Sep: 4; Week of 28 Sep: 0; Week of 5 Oct: 2; Week of 12 Oct: 0; Week of 19 Oct: 0; Week of 26 Oct: 1; Week of 2 Nov: 1; Week of 9 Nov: 1; Week of 16 Nov: 11; Week of 23 Nov: 8; Week of 30 Nov: 6; Week of 7 Dec: 6; Week of 14 Dec: 11">
+      <div class="cov-chart" role="img" tabindex="0" aria-label="Earlier: 2; Week of 21 Sep: 6; Week of 28 Sep: 0; Week of 5 Oct: 2; Week of 12 Oct: 0; Week of 19 Oct: 0; Week of 26 Oct: 1; Week of 2 Nov: 1; Week of 9 Nov: 1; Week of 16 Nov: 11; Week of 23 Nov: 8; Week of 30 Nov: 6; Week of 7 Dec: 6; Week of 14 Dec: 11">
         <div class="cov-col"><div class="cov-stack"><i class="k-0"></i><i class="k-0"></i></div><span class="cov-n">2</span><span class="cov-w">Earlier</span></div>
-        <div class="cov-col"><div class="cov-stack"><i class="k-0"></i><i class="k-0"></i><i class="k-1"></i><i class="k-2"></i></div><span class="cov-n">4</span><span class="cov-w">21 Sep</span></div>
+        <div class="cov-col"><div class="cov-stack"><i class="k-0"></i><i class="k-0"></i><i class="k-0"></i><i class="k-1"></i><i class="k-1"></i><i class="k-2"></i></div><span class="cov-n">6</span><span class="cov-w">21 Sep</span></div>
         <div class="cov-col"><div class="cov-stack"></div><span class="cov-n">0</span><span class="cov-w">28 Sep</span></div>
         <div class="cov-col"><div class="cov-stack"><i class="k-0"></i><i class="k-0"></i></div><span class="cov-n">2</span><span class="cov-w">5 Oct</span></div>
         <div class="cov-col"><div class="cov-stack"></div><span class="cov-n">0</span><span class="cov-w">12 Oct</span></div>
@@ -71,7 +71,7 @@
         <caption class="vh">Stories each week, by type</caption>
         <thead><tr><th scope="col">Week</th><th scope="col">News</th><th scope="col">Opinion</th><th scope="col">Editorial</th><th scope="col">Letters</th><th scope="col">Government statement</th><th scope="col">All</th></tr></thead>
         <tbody><tr><th scope="row">Earlier</th><td>2</td><td>–</td><td>–</td><td>–</td><td>–</td><td>2</td></tr>
-        <tr><th scope="row">Week of 21 Sep</th><td>2</td><td>1</td><td>1</td><td>–</td><td>–</td><td>4</td></tr>
+        <tr><th scope="row">Week of 21 Sep</th><td>3</td><td>2</td><td>1</td><td>–</td><td>–</td><td>6</td></tr>
         <tr><th scope="row">Week of 28 Sep</th><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>0</td></tr>
         <tr><th scope="row">Week of 5 Oct</th><td>2</td><td>–</td><td>–</td><td>–</td><td>–</td><td>2</td></tr>
         <tr><th scope="row">Week of 12 Oct</th><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>0</td></tr>
@@ -90,19 +90,19 @@
     </figure>
     <div class="filters" id="newsFilters" hidden>
       <div class="filter-row" role="group" aria-label="Type of story">
-        <button type="button" class="chip" data-group="kind" data-value="" aria-pressed="true">All types <span class="n">53</span></button>
-        <button type="button" class="chip" data-group="kind" data-value="News" aria-pressed="false">News <span class="n">38</span></button>
-        <button type="button" class="chip" data-group="kind" data-value="Opinion" aria-pressed="false">Opinion <span class="n">5</span></button>
-        <button type="button" class="chip" data-group="kind" data-value="Editorial" aria-pressed="false">Editorial <span class="n">3</span></button>
-        <button type="button" class="chip" data-group="kind" data-value="Letters" aria-pressed="false">Letters <span class="n">3</span></button>
-        <button type="button" class="chip" data-group="kind" data-value="Government statement" aria-pressed="false">Government statement <span class="n">4</span></button>
+        <button type="button" class="filter" data-group="kind" data-value="" aria-pressed="true">All types <span class="n">55</span></button>
+        <button type="button" class="filter" data-group="kind" data-value="News" aria-pressed="false">News <span class="n">39</span></button>
+        <button type="button" class="filter" data-group="kind" data-value="Opinion" aria-pressed="false">Opinion <span class="n">6</span></button>
+        <button type="button" class="filter" data-group="kind" data-value="Editorial" aria-pressed="false">Editorial <span class="n">3</span></button>
+        <button type="button" class="filter" data-group="kind" data-value="Letters" aria-pressed="false">Letters <span class="n">3</span></button>
+        <button type="button" class="filter" data-group="kind" data-value="Government statement" aria-pressed="false">Government statement <span class="n">4</span></button>
       </div>
       <div class="filter-row" role="group" aria-label="Access">
-        <button type="button" class="chip" data-group="access" data-value="" aria-pressed="true">Any access <span class="n">53</span></button>
-        <button type="button" class="chip" data-group="access" data-value="free" aria-pressed="false">Free to read <span class="n">30</span></button>
-        <button type="button" class="chip" data-group="access" data-value="paid" aria-pressed="false">May need a subscription <span class="n">23</span></button>
+        <button type="button" class="filter" data-group="access" data-value="" aria-pressed="true">Any access <span class="n">55</span></button>
+        <button type="button" class="filter" data-group="access" data-value="free" aria-pressed="false">Free to read <span class="n">31</span></button>
+        <button type="button" class="filter" data-group="access" data-value="paid" aria-pressed="false">May need a subscription <span class="n">24</span></button>
       </div>
-      <p class="count" id="newsCount" role="status" aria-live="polite">Showing 53 of 53 stories</p>
+      <p class="count" id="newsCount" role="status" aria-live="polite">Showing 55 of 55 stories</p>
       <p class="none" id="newsNone" hidden>No stories match both choices. Try All types or Any access.</p>
     </div>
     <section class="news-month" aria-labelledby="m0">
@@ -273,6 +273,12 @@
         <li data-kind="News" data-access="paid"><time datetime="2026-09-24">24 Sep</time>
           <span class="story-link"><a href="https://www.canberratimes.com.au/story/9355310/act-public-schools-face-violence-risk-after-2027-budget-cuts/" rel="noopener">ACT school budget changes trigger crisis planning and safety fears</a><span class="outlet">The Canberra Times, may need a subscription</span></span>
           <span class="tags"><span class="tag k-0">News</span><span class="tag paid">Subscription</span></span></li>
+        <li data-kind="Opinion" data-access="paid"><time datetime="2026-09-23">23 Sep</time>
+          <span class="story-link"><a href="https://www.canberratimes.com.au/story/9354938/angela-burroughs-rachel-stephen-smith-owes-public-school-parents-an-explanation/" rel="noopener">Front up and explain to public school families why you&#39;re making these cuts</a><span class="outlet">The Canberra Times, may need a subscription</span></span>
+          <span class="tags"><span class="tag k-1">Opinion</span><span class="tag paid">Subscription</span></span></li>
+        <li data-kind="News" data-access="free"><time datetime="2026-09-23">23 Sep</time>
+          <span class="story-link"><a href="https://region.com.au/government-rejects-claims-public-specialist-school-funding-will-be-cut-under-new-budget-model/1002192/" rel="noopener">Government rejects claims public specialist school funding will be cut</a><span class="outlet">Region Canberra</span></span>
+          <span class="tags"><span class="tag k-0">News</span><span class="tag free">Free</span></span></li>
         <li data-kind="News" data-access="paid"><time datetime="2026-09-23">23 Sep</time>
           <span class="story-link"><a href="https://www.canberratimes.com.au/story/9354528/act-public-schools-face-budget-cuts-58-schools-hit/" rel="noopener">Data reveals 58 ACT public schools facing funding cuts</a><span class="outlet">The Canberra Times, may need a subscription</span></span>
           <span class="tags"><span class="tag k-0">News</span><span class="tag paid">Subscription</span></span></li>
@@ -309,7 +315,7 @@
     <div class="colophon">
       <p class="made"><span>Made with <svg class="heart" viewBox="0 0 24 24" role="img" aria-label="love"><path d="M12 20.5C5.5 16 3 13 3 9.2 3 6.6 5 4.6 7.6 4.6c1.8 0 3.4 1 4.4 2.6 1-1.6 2.6-2.6 4.4-2.6 2.6 0 4.6 2 4.6 4.6 0 3.8-2.5 6.8-9 11.3z"/></svg> by</span></p>
       <a class="maker" href="https://tamdrin.com.au" rel="noopener"><img src="brand/tamdrin-logo.svg" alt="Tamdrin" width="168" height="34" onerror="this.replaceWith('Tamdrin')"></a>
-      <p class="checked">Links checked 22 December 2026.</p>
+      <p class="checked">Links checked 25 December 2026.</p>
       <p class="checked priv">Visits are counted with Cloudflare Web Analytics, which sets no cookies.</p>
     </div>
   </div>

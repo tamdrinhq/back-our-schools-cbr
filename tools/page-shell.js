@@ -1,51 +1,45 @@
-// Shared by the page generators (build-news.js, build-funding.js).
-// Copies the header and footer out of site/index.html so every page stays alike, and wraps a body in the page shell.
-const fs = require('fs'), path = require('path');
-const ROOT = path.resolve(__dirname, '..');
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
-const config = JSON.parse(read('data/site-config.json'));
-const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fail = msg => { console.error(msg); process.exit(1); };
-const index = read('site/index.html');
+// The page every generator writes into: the header and footer copied out of site/index.html, so all pages stay alike, plus
+// the source list, the licence credit and the "View as a table" box. Edit the header, footer or a source in site/index.html,
+// then run  npm run build.
+const { read, config, fail } = require('./shared');
+const { esc } = require('../site/common.js');
+let indexHtml; // read on first use, so a generator can update site/index.html before it copies from it
+const index = () => (indexHtml ??= read('site/index.html'));
 const cut = (a, b) => {
-  const i = index.indexOf(a), j = index.indexOf(b);
+  const i = index().indexOf(a), j = index().indexOf(b);
   if (i < 0 || j < 0) fail(`Missing marker in site/index.html: ${i < 0 ? a : b}`);
-  return index.slice(i, j + b.length);
+  return index().slice(i, j + b.length);
 };
-// current: 'funding', 'petition', 'news', 'school' or 'none'. Section links point back to the main page; the current page's link and tab are marked.
-const PAGES = { funding: ['funding.html', 'Where funding goes'], petition: ['petition.html', 'Petition'], news: ['news.html', 'News'] };
-function header(current) {
-  let h = cut('<header class="site-head">', '</header>')
-    .replace(/href="#(?!top)/g, 'href="index.html#').replace('href="#top" aria-label', 'href="index.html" aria-label')
-    .replace('<a href="index.html" aria-current="page">Your school</a>', current === 'school' ? '<a href="index.html" aria-current="page">Your school</a>' : '<a href="index.html">Your school</a>');
-  if (current === 'school') return h; // a school's own page belongs to "Your school"
-  if (current === 'none') return h.replace(' aria-current="page"', ''); // the not-found page marks no tab
-  const [file] = PAGES[current];
-  const re = new RegExp(`<a href="${file.replace('.', '\\.')}">`, 'g');
-  if (!re.test(h)) fail('Header has no link to ' + file);
-  return h.replace(re, `<a href="${file}" aria-current="page">`);
+// The header links to the main page's sections, so on other pages those links get the main page's address.
+const fromMainPage = html => html.replace(/href="#top"/g, 'href="index.html"').replace(/href="#/g, 'href="index.html#');
+// file: the page whose link and tab are marked as current ('index.html' for the school pages), or '' for the not-found page.
+function header(file) {
+  const h = fromMainPage(cut('<header class="site-head">', '</header>')).replace(' aria-current="page"', '');
+  if (!file) return h;
+  if (!h.includes(`<a href="${file}">`)) fail('The header has no link to ' + file);
+  return h.replaceAll(`<a href="${file}">`, `<a href="${file}" aria-current="page">`);
 }
 // The visit counter is copied from site/index.html too, so there is one snippet to change.
 const beacon = () => cut('<!-- Cloudflare Web Analytics -->', '<!-- End Cloudflare Web Analytics -->');
-const footer = checked => cut('<footer class="site-foot">', '</footer>')
-  .replace(/href="#(?!top)/g, 'href="index.html#').replace('href="#top"', 'href="index.html"')
-  .replace(/<p class="checked">[^<]*<\/p>/, m => checked ? `<p class="checked">${esc(checked)}</p>` : m);
+// checked: what the footer says was checked and when, if it differs from the main page's line.
+const footer = checked => fromMainPage(cut('<footer class="site-foot">', '</footer>'))
+  .replace(/<p class="checked">[\s\S]*?<\/p>/, line => (checked ? `<p class="checked">${esc(checked)}</p>` : line));
 // Source list items (<li id="S1">...</li>) from the main page, so a page can show the sources it cites.
 function sourceItems() {
   const items = {};
-  for (const m of index.matchAll(/<li id="(S\d+)">([\s\S]*?)<\/li>/g)) items[m[1]] = m[2].trim();
+  for (const m of index().matchAll(/<li id="(S\d+)">([\s\S]*?)<\/li>/g)) items[m[1]] = m[2].trim();
   return items;
 }
 // The licence credit for the government figures, as written on the main page, so other pages that use those figures carry the same words.
 function licenceNote() {
-  const m = index.match(/<p class="small licence-note">[\s\S]*?<\/p>/);
+  const m = index().match(/<p class="small licence-note">[\s\S]*?<\/p>/);
   if (!m) fail('site/index.html has no licence note (<p class="small licence-note">).');
   return m[0];
 }
 // root: '../' for a page one folder down (site/school/): web addresses that start from the site's own folder get that prefix.
 // root can also be the full web address of the site, for a page that may be served from any folder (404.html).
 // image: the link-preview picture; robots: for a page that should stay out of search results; canonical: false for a page with no address of its own.
-function document_({ title, description, file, current, main, extraHead = '', scripts = '', note, checked, root = '', image = 'cards/overview-wide.png', imageAlt = '', robots = '', canonical = true }) {
+function page({ title, description, file, current, main, extraHead = '', scripts = '', note, checked, root = '', image = 'cards/overview-wide.png', imageAlt = '', robots = '', canonical = true }) {
   const html = `<!DOCTYPE html>
 <html lang="en-AU">
 <head>
@@ -77,7 +71,7 @@ function document_({ title, description, file, current, main, extraHead = '', sc
 <!-- Generated by ${note}. Do not edit by hand. -->
 <a class="skip" href="#main">Skip to content</a>
 
-${header(current)}
+${header(current ?? file)}
 
 ${main}
 
@@ -88,14 +82,8 @@ ${beacon()}
 `;
   return root ? html.replace(/(href|src)="(?!https?:|#|mailto:|data:)/g, `$1="${root}`) : html;
 }
-// Every chart gets a plain table and a CSV of the same numbers. writeCsv() saves site/data/<name>.csv; tableView() returns the closed
-// "View as a table" box, which sits right under the chart. Rows are arrays; the first column is the row heading.
-const csvCell = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
-function writeCsv(name, head, rows) {
-  fs.mkdirSync(path.join(ROOT, 'site/data'), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, `site/data/${name}.csv`), [head, ...rows].map(r => r.map(csvCell).join(',')).join('\n') + '\n');
-  return `data/${name}.csv`;
-}
+// The closed "View as a table" box that sits right under a chart, with a link to the same numbers as a CSV.
+// Rows are arrays; the first column is the row heading.
 function tableView({ caption, head, rows, csv, note = '' }) {
   return `<details class="tbl-view">
       <summary>View as a table</summary>
@@ -107,4 +95,4 @@ function tableView({ caption, head, rows, csv, note = '' }) {
       <p class="tbl-foot">${note ? `<span class="small">${note}</span>` : ''}<a class="link-btn" href="${csv}" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>Download the data (CSV)</a></p>
     </details>`;
 }
-module.exports = { ROOT, read, config, esc, fail, sourceItems, licenceNote, page: document_, writeCsv, tableView };
+module.exports = { page, sourceItems, licenceNote, tableView };

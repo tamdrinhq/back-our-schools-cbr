@@ -2,12 +2,12 @@
 // Run:  npm run sitefiles       (run it again after adding a school or a page)
 // The school pages are listed from site/data.js. Share pages (site/s/) are left out: they only redirect.
 const fs = require('fs'), path = require('path');
-const { ROOT, config, esc, page } = require('./page-shell');
-const dataJs = fs.readFileSync(path.join(ROOT, 'site/data.js'), 'utf8');
-const schools = JSON.parse(dataJs.slice(dataJs.indexOf('['), dataJs.lastIndexOf(']') + 1));
+const { ROOT, config, fail, readSchools } = require('./shared');
+const { esc } = require('../site/common.js');
+const { page } = require('./page-shell');
 
-const pages = ['', 'funding.html', 'petition.html', 'news.html', ...schools.map(s => `school/${s.id}.html`)];
-for (const f of pages) if (f && !fs.existsSync(path.join(ROOT, 'site', f))) { console.error('Missing page for the sitemap: site/' + f + '. Run its generator first.'); process.exit(1); }
+const pages = ['', 'funding.html', 'petition.html', 'news.html', ...readSchools().SCHOOLS.map(s => `school/${s.id}.html`)];
+for (const f of pages) if (f && !fs.existsSync(path.join(ROOT, 'site', f))) fail(`Missing page for the sitemap: site/${f}. Run its generator first.`);
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages.map(f => `  <url><loc>${esc(config.siteUrl + f)}</loc></url>`).join('\n')}
@@ -29,7 +29,7 @@ const main = `<main id="main" class="nf-page">
   </div>
 </main>`;
 const html = page({
-  title: "Page not found", file: '404.html', current: 'none', main, root: config.siteUrl, canonical: false, robots: 'noindex',
+  title: "Page not found", file: '404.html', current: '', main, root: config.siteUrl, canonical: false, robots: 'noindex',
   description: "That page isn't here. Find your school, see where funding goes, read about the petition or the news.",
   note: 'tools/build-sitefiles.js'
 });

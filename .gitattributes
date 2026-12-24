@@ -2,5 +2,5 @@
 # so Git on Windows (which may write CRLF) and Git on Linux agree on what has changed.
 * text=auto
 
-# CSV files are kept exactly as written (Python's csv module writes CRLF, as the CSV standard suggests).
-*.csv -text
+# Calendar files need CRLF endings, so Git leaves them as written.
+*.ics -text

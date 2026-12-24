@@ -6,12 +6,13 @@
 // The header and footer are copied from site/index.html (tools/page-shell.js) so the pages stay alike.
 // The list is complete without JavaScript. site/news.js adds the filter buttons on top.
 const fs = require('fs'), path = require('path');
-const csv = require('./csv');
-const { ROOT, read, config, esc, fail, page, writeCsv, tableView } = require('./page-shell');
+const { ROOT, readCsv, config, fail, writeCsv } = require('./shared');
+const { esc } = require('../site/common.js');
+const { page, tableView } = require('./page-shell');
 const KINDS = ['News', 'Opinion', 'Editorial', 'Letters', 'Government statement'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-const rows = csv(read('data/news.csv'));
+const rows = readCsv('data/news.csv');
 rows.forEach(r => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) fail('Bad date: ' + r.date);
   if (!KINDS.includes(r.kind)) fail('Unknown kind: ' + r.kind);
@@ -67,7 +68,7 @@ ${colsData.map(c => `        <div class="cov-col"><div class="cov-stack">${[...c
     </figure>`;
 
 const count = (f) => rows.filter(f).length;
-const chip = (group, value, label, n, pressed) => `<button type="button" class="chip" data-group="${group}" data-value="${esc(value)}" aria-pressed="${pressed}">${esc(label)} <span class="n">${n}</span></button>`;
+const chip = (group, value, label, n, pressed) => `<button type="button" class="filter" data-group="${group}" data-value="${esc(value)}" aria-pressed="${pressed}">${esc(label)} <span class="n">${n}</span></button>`;
 const filters = `<div class="filters" id="newsFilters" hidden>
       <div class="filter-row" role="group" aria-label="Type of story">
         ${chip('kind', '', 'All types', rows.length, 'true')}
@@ -94,7 +95,7 @@ ${body}
 </main>`;
 
 const html = page({
-  title: 'In the news', file: 'news.html', current: 'news', main, note: 'tools/build-news.js from data/news.csv',
+  title: 'In the news', file: 'news.html', main, note: 'tools/build-news.js from data/news.csv',
   description: 'News and opinion about the 2027 ACT public school budgets, newest first, with links to each publisher.',
   checked: `Links checked ${config.newsChecked}.`,
   scripts: '\n<script src="news.js" defer></script>'

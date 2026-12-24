@@ -1,31 +1,23 @@
-// News page filters. The page lists every story without this script; here we only add the filter buttons.
-// Two groups of buttons (type, access). A story shows when it matches the pressed button in each group.
-(function () {
-  var box = document.getElementById('newsFilters');
-  if (!box) return;
-  var items = [].slice.call(document.querySelectorAll('.news-list li'));
-  var months = [].slice.call(document.querySelectorAll('.news-month'));
-  var count = document.getElementById('newsCount'), none = document.getElementById('newsNone');
-  var state = { kind: '', access: '' };
-  function apply() {
-    var shown = 0;
-    items.forEach(function (li) {
-      var ok = (!state.kind || li.dataset.kind === state.kind) && (!state.access || li.dataset.access === state.access);
-      li.hidden = !ok;
-      if (ok) shown++;
-    });
-    months.forEach(function (m) { m.hidden = !m.querySelector('li:not([hidden])'); });
-    count.textContent = 'Showing ' + shown + ' of ' + items.length + ' stories';
-    none.hidden = shown !== 0;
-    [].forEach.call(box.querySelectorAll('.chip'), function (b) {
-      b.setAttribute('aria-pressed', String(state[b.dataset.group] === b.dataset.value));
-    });
-  }
-  box.addEventListener('click', function (e) {
-    var b = e.target.closest('.chip');
-    if (!b) return;
-    state[b.dataset.group] = b.dataset.value;
-    apply();
+// The filter buttons on the news page. The page lists every story without this script; it only adds the buttons.
+// Two groups (type of story, access). A story shows when it matches the pressed button in each group.
+{
+  const box = document.getElementById('newsFilters'), count = document.getElementById('newsCount'), none = document.getElementById('newsNone');
+  const stories = [...document.querySelectorAll('.news-list li')], months = document.querySelectorAll('.news-month');
+  const buttons = box.querySelectorAll('.filter');
+  const chosen = { kind: '', access: '' }; // '' is "All types" and "Any access"
+
+  box.addEventListener('click', e => {
+    const button = e.target.closest('.filter');
+    if (!button) return;
+    chosen[button.dataset.group] = button.dataset.value;
+
+    const matches = li => (!chosen.kind || li.dataset.kind === chosen.kind) && (!chosen.access || li.dataset.access === chosen.access);
+    stories.forEach(li => (li.hidden = !matches(li)));
+    months.forEach(m => (m.hidden = !m.querySelector('li:not([hidden])')));
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(chosen[b.dataset.group] === b.dataset.value)));
+    const shown = stories.filter(li => !li.hidden).length;
+    count.textContent = `Showing ${shown} of ${stories.length} stories`;
+    none.hidden = shown > 0;
   });
   box.hidden = false;
-})();
+}

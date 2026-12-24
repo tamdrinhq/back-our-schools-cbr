@@ -1,4 +1,7 @@
-/* Back Our Schools CBR — styles (v1.4, "planning report"). Tokens and rules are documented in DESIGN.md. One rule set per component. */
+/* Back Our Schools CBR: the styles for every page. The colours, type and rules are explained in DESIGN.md.
+   In order: fonts, tokens, base, buttons, header; the main page from top to bottom; footer and pop-ups; responsive rules for those;
+   then the news, funding and petition pages with their own responsive rules; print; the no-script list; the school pages; and
+   the tables under charts. One set of rules for each component. */
 
 /* ---------- Fonts: self-hosted variable fonts (SIL Open Font License, see fonts/). Latin subset, from Fontsource. ---------- */
 @font-face{font-family:"Atkinson Hyperlegible Next";font-style:normal;font-weight:200 800;font-display:swap;
@@ -48,7 +51,7 @@ p{margin:0 0 12px;text-wrap:pretty}
 .small{font-size:14px;color:var(--muted)}
 .cut{color:var(--cut-text)} .up{color:var(--up-text)}
 /* Figures line up in tables and lists. Large standalone figures keep proportional digits. */
-table,.bar .v,.bar .rk,.bd-row .lbl,.timeline time{font-variant-numeric:tabular-nums}
+table,.bar .v,.bar .rk,.bd-row .lbl,.timeline .when{font-variant-numeric:tabular-nums}
 
 /* Citations: quiet superscripts that link to the source list */
 sup.src{font:500 10.5px/1 var(--sans);letter-spacing:0;vertical-align:6px;margin-left:2px;white-space:nowrap}
@@ -76,13 +79,13 @@ sup.src a:hover,sup.src a:focus-visible{color:var(--ink);text-decoration:underli
 .wordmark{display:flex;align-items:center;gap:11px;font:500 18.5px var(--display);color:var(--ink);text-decoration:none;white-space:nowrap}
 .wordmark svg{width:30px;height:30px}
 .main-nav{display:flex;gap:26px}
-.main-nav a{font:400 16px var(--display);color:var(--ink-2);text-decoration:none;white-space:nowrap}
+.main-nav a{padding:6px 0;font:400 16px var(--display);color:var(--ink-2);text-decoration:none;white-space:nowrap}
 .main-nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:8px;text-decoration-color:var(--line-2)}
 .main-nav a[aria-current=page]{color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-color:var(--ochre);text-decoration-thickness:3px;text-underline-offset:9px}
-/* The two pages as tabs, only where the section links don't fit (see the 1040px rule). */
+/* The pages as tabs, only where the section links don't fit (see the 1040px rule). */
 .page-tabs{display:none;border-top:var(--hair)}
 .site-head .page-tabs .wrap{justify-content:flex-start;gap:28px;height:46px}
-.page-tabs a{display:flex;align-items:center;height:46px;font:500 16px var(--display);color:var(--muted);text-decoration:none;border-bottom:3px solid transparent}
+.page-tabs a{display:flex;white-space:nowrap;align-items:center;height:46px;font:500 16px var(--display);color:var(--muted);text-decoration:none;border-bottom:3px solid transparent}
 .page-tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ochre)}
 .site-head .btn{min-height:40px;padding:0 18px;font-size:15.5px}
 
@@ -121,8 +124,9 @@ sup.src a:hover,sup.src a:focus-visible{color:var(--ink);text-decoration:underli
 .srs-mini a{color:var(--on-dark);text-decoration-color:rgba(248,248,244,.45)}
 .srs-mini a:hover{text-decoration-color:var(--on-dark)}
 .srs-mini sup.src a{color:var(--on-dark-2)}
-.sm-links{display:flex;flex-wrap:wrap;gap:4px 24px;font:500 15px var(--display)}
-.srs-mini .sm-links{margin-top:8px}
+.sm-links{display:flex;flex-wrap:wrap;gap:0 24px;font:500 15px var(--display)}
+.sm-links a{padding:3px 0}
+.srs-mini .sm-links{margin-top:5px;margin-bottom:-3px}
 
 /* ---------- School picker (accessible listbox with crests) ---------- */
 .combo{position:relative}
@@ -179,14 +183,15 @@ sup.src a:hover,sup.src a:focus-visible{color:var(--ink);text-decoration:underli
 .map-key i.fewer{background:var(--cut);box-shadow:none}
 .map-key i.feed{box-shadow:none;border:2px dashed var(--ink)}
 .switch{display:flex;align-items:center;gap:8px;min-height:32px;font:500 14px var(--sans);color:var(--ink);cursor:pointer}
-.switch input{appearance:none;width:36px;height:20px;border-radius:99px;border:1.5px solid var(--ink);background:var(--paper);position:relative;margin:0;cursor:pointer;flex:none;transition:background .15s}
+.switch input{appearance:none;box-sizing:border-box;width:36px;height:20px;border-radius:99px;border:1.5px solid var(--ink);background:var(--paper);position:relative;margin:0;cursor:pointer;flex:none;transition:background .15s}
 .switch input::after{content:"";position:absolute;top:2.5px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--ink);transition:left .15s,background .15s}
 .switch input:checked{background:var(--ink)}.switch input:checked::after{left:19px;background:var(--paper)}
 
 /* ---------- School card: a report spread under the cover ---------- */
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .card-band{padding:64px 0 0}
-.school-card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,4fr);grid-template-areas:"head head head" "lead num rep";gap:24px 48px;scroll-margin-bottom:24px;border-top:var(--rule);padding-top:24px;color:var(--ink-2);animation:fade .25s ease}
+.school-card{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,4fr);grid-template-areas:"head head head" "lead num rep";gap:24px 48px;scroll-margin-bottom:24px;border-top:var(--rule);padding-top:24px;color:var(--ink-2)}
+.school-card.fresh{animation:fade .25s ease}
 .school-card .c-head{grid-area:head;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .school-card .c-head .h3{font-size:32px;font-weight:400;line-height:1.15}
 .school-card .meta{font-size:15px;color:var(--muted);margin:4px 0 0}
@@ -206,16 +211,18 @@ sup.src a:hover,sup.src a:focus-visible{color:var(--ink);text-decoration:underli
 .school-card .facts .dd-note{display:block;font:400 13.5px/1.5 var(--sans);color:var(--muted)}
 .school-card .more{font:500 16.5px var(--display);color:var(--ink);text-decoration:underline;text-decoration-color:var(--ochre);text-decoration-thickness:2px;text-underline-offset:6px;white-space:nowrap;padding:8px 0}
 .school-card .more:hover{text-decoration-color:var(--ink)}
-.tag{font:500 12px var(--sans);letter-spacing:0;color:var(--ink);border:1px solid var(--line-2);border-radius:var(--r);padding:1px 7px;margin-left:8px;vertical-align:4px}
+/* A small outlined label: "Gungahlin" beside a school's name, and the type and access tags on the news page. */
+.tag{font:500 13px var(--sans);letter-spacing:0;color:var(--ink);border:1px solid var(--line-2);border-radius:var(--r);padding:1px 9px;white-space:nowrap}
+.h3 .tag,h1 .tag{margin-left:8px;vertical-align:4px}
 .card-slot:empty{display:none}
 
 /* What the school community has reported (impacts.js) */
 .c-imp{align-self:stretch}
 .c-imp-h{margin:0 0 12px;font:500 15px var(--display);color:var(--muted)}
-.chips{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 20px}
-.chip{display:flex;gap:11px;align-items:flex-start;font-size:14.5px;line-height:1.45}
-.chip b{display:block;color:var(--ink)}
-.chip svg{flex:none;width:30px;height:30px;padding:6px;border-radius:50%;background:var(--cut-soft);fill:none;stroke:var(--cut-text);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.reports{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 20px}
+.report{display:flex;gap:11px;align-items:flex-start;font-size:14.5px;line-height:1.45}
+.report b{display:block;color:var(--ink)}
+.report svg{flex:none;width:30px;height:30px;padding:6px;border-radius:50%;background:var(--cut-soft);fill:none;stroke:var(--cut-text);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .c-imp.none p{margin:0;font-size:15px;color:var(--muted)}
 
 /* ---------- Key figures ---------- */
@@ -245,18 +252,24 @@ section.alt{background:var(--stone)}
 .section-head h2{margin-bottom:14px}
 .section-head p{margin:0}
 
-/* ---------- What's changing: four steps in a row, joined by a line ---------- */
-
-/* Budget breakdown */
+/* ---------- Why the budget changes: two stacked bars, and three figures that lead to the funding page ---------- */
 .breakdown{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;margin-top:56px;border-top:var(--rule);padding-top:28px}
 .breakdown h3{margin-bottom:10px}
 .bd-chart{display:flex;flex-direction:column;gap:18px}
 .bd-row .lbl{display:flex;justify-content:space-between;gap:12px;font:500 16px var(--display);color:var(--ink);margin-bottom:6px}
+.bd-row .lbl span:last-child{flex:none}
 .bd-bar{display:flex;height:34px;overflow:hidden;background:var(--stone-2)}
 .bd-bar span{display:block;height:100%;transition:width .4s ease}
 .bd-key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
 .bd-key i{display:inline-block;width:11px;height:11px;margin-right:6px}
 .c-base{background:var(--ink)}.c-eq{background:#8495A8}.c-one{background:repeating-linear-gradient(135deg,var(--cut) 0 5px,var(--cut-light) 5px 10px)}.c-exc{background:var(--up-light)}
+
+.fund-teaser{margin-top:56px}
+.fund-teaser ul{list-style:none;margin:0 0 24px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.fund-teaser ul a{display:grid;gap:6px;height:100%;border-top:var(--rule);padding-top:14px;text-decoration:none;color:var(--ink-2)}
+.fund-teaser ul a:hover b{text-decoration:underline;text-decoration-color:var(--ochre);text-decoration-thickness:3px;text-underline-offset:6px}
+.fund-teaser b{font:300 clamp(28px,3.2vw,40px)/1.1 var(--display);color:var(--ink)}
+.fund-teaser span{font-size:15.5px;line-height:1.5}
 
 /* ---------- Funding standard (SRS) ---------- */
 .srs-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
@@ -298,6 +311,7 @@ section.alt{background:var(--stone)}
 .bar .track{position:relative;height:16px}
 .bar .track::before{content:"";position:absolute;left:50%;top:-14px;bottom:-14px;border-left:1.5px solid var(--ink)}
 .bar .fill{position:absolute;top:0;height:100%}
+.bar .fill.cut{right:50%;background:var(--cut)}.bar .fill.up{left:50%;background:var(--up)}
 .bar.feeder .fill{opacity:.55}
 .bar .v{text-align:right;font-weight:700}
 .bar .rk{text-align:right;font-size:13.5px;color:var(--muted)}
@@ -320,7 +334,7 @@ section.alt{background:var(--stone)}
 .prk{font-size:13.5px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
 .prow .nm{display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden}
 /* The name, not the Gungahlin tag, is what gets trimmed if space runs out: the tag keeps its full width. */
-.prow .tag{margin-left:0;flex:none}
+.prow .tag{flex:none}
 .prow .nm-t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ptrack{position:relative;height:18px;background:linear-gradient(var(--line-2),var(--line-2)) 0 50%/100% 1px no-repeat}
 .pline{position:absolute;top:50%;height:3px;margin-top:-1.5px}
@@ -414,7 +428,7 @@ section.alt{background:var(--stone)}
 .timeline li::before{content:"";position:absolute;left:0;top:0;width:14px;height:14px;border-radius:50%;background:var(--ink)}
 .timeline li.now::before{background:var(--ochre);box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
 .timeline li.future::before{background:var(--paper);box-shadow:inset 0 0 0 2px var(--ink)}
-.timeline time{display:block;font:500 17px var(--display);color:var(--ink);margin-bottom:6px}
+.timeline .when{display:block;font:500 17px var(--display);color:var(--ink);margin-bottom:6px}
 
 /* ---------- All the numbers (table) ---------- */
 .table-card{background:var(--paper);border-top:var(--rule)}
@@ -545,13 +559,12 @@ ol.sources li:target{background:#F6E7C4}
   .kpis{gap:28px}
   .breakdown{margin-top:40px}
 
-  .pics{grid-template-columns:minmax(0,1fr);gap:40px}
   .prow,.per-axis{grid-template-columns:24px minmax(0,1fr) 76px 66px;grid-template-areas:"rk nm nm nm" ". tr v d";row-gap:4px;column-gap:10px}
   .per-axis{grid-template-areas:". nm nm nm" ". tr v d"}
   .per-axis>span:first-child{display:none}
   .prow .prk,.per-axis>span:first-child{grid-area:rk}.prow .nm,.per-axis>span:nth-child(2){grid-area:nm}.ptrack,.per-axis .ax{grid-area:tr}.pv,.per-axis>span:nth-child(4){grid-area:v}.pd,.per-axis>span:nth-child(5){grid-area:d}
   .prow .nm{flex-wrap:wrap;row-gap:4px} /* on the narrowest phones the Gungahlin tag drops under the name instead of shortening it */
-  .pic{gap:18px}
+  .pics{gap:28px}.pic{gap:18px}
   .stu-cols{grid-template-columns:minmax(0,1fr);gap:22px}
 }
 
@@ -580,7 +593,7 @@ ol.sources li:target{background:#F6E7C4}
   .school-card .delta{font-size:76px}
   .school-card .sub{font-size:17px}
   .school-card .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .chips{grid-template-columns:minmax(0,1fr)}
+  .reports{grid-template-columns:minmax(0,1fr)}
 
   .figures{padding:40px 0 44px}
   .kpis{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:20px}
@@ -610,6 +623,7 @@ ol.sources li:target{background:#F6E7C4}
   .sum-extra ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   .petition .pet-title{font-size:24px}
   .pet-count b{font-size:46px}
+  .pics{grid-template-columns:minmax(0,1fr);gap:36px}
   .picto{height:96px}
   .pic-n{font-size:48px}
   .stu-note{margin-top:40px;padding:16px;font-size:15.5px}
@@ -626,6 +640,7 @@ ol.sources li:target{background:#F6E7C4}
 @media (max-width:380px){
   .wordmark{font-size:15.5px}
   .site-head .btn{padding:0 12px}
+  .combo-btn .b-name{white-space:normal}
 }
 /* ---------- In the news (news.html) ---------- */
 .news-page{padding:64px 0 96px}
@@ -660,6 +675,8 @@ ol.sources li:target{background:#F6E7C4}
 .ch-head .lead{margin:0}
 .ch-body{display:grid;gap:56px}
 .ch-body figure{margin:0}
+/* A chart's table, and the line that explains the chart, belong to the chart above them, so they sit closer than the next picture. */
+.ch-body>.tbl-view,.ch-body>.small{margin-top:-34px}
 .ch-body figcaption{margin-bottom:20px}
 .ch-body figcaption h3{margin-bottom:6px}
 
@@ -715,7 +732,7 @@ ol.sources li:target{background:#F6E7C4}
 .chapter .srs-how{margin-top:0}
 
 /* Five years */
-.tcols{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;align-items:end}
+.tcols{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px;align-items:start} /* start, not end: a label that wraps must not lift its bar off the shared baseline */
 .tc{display:flex;flex-direction:column;gap:6px}
 .tc-v{font:500 clamp(17px,2vw,24px) var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
 .tc-bar{position:relative;height:260px;display:flex;flex-direction:column;justify-content:flex-end;border-bottom:3px solid var(--ink)}
@@ -762,7 +779,6 @@ ol.sources li:target{background:#F6E7C4}
 .sw-dot{position:absolute;width:13px;height:13px;margin-left:-6.5px;border-radius:50%}
 .sw-dot.b{background:var(--cut)}
 .sw-dot.a{background:var(--paper);border:2.5px solid var(--up)}
-.sw-dot.off{border-style:dashed}
 .sw-axis{position:relative;height:26px;margin:8px 0 0;font-size:14px;color:var(--muted)}
 .sw-axis span{position:absolute;top:0;white-space:nowrap}
 .sw-axis span:nth-child(2){transform:translateX(-50%);color:var(--ink);font-weight:500}
@@ -787,12 +803,6 @@ ol.sources.page-src{columns:1;color:var(--muted)}
 .ch-src a{color:var(--ink);text-underline-offset:4px}
 .pipe svg{display:block;width:32px;height:32px;margin-bottom:12px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .srs-how .cta{margin:28px 0 0}
-.fund-teaser{margin-top:56px}
-.fund-teaser ul{list-style:none;margin:0 0 24px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.fund-teaser ul a{display:grid;gap:6px;height:100%;border-top:var(--rule);padding-top:14px;text-decoration:none;color:var(--ink-2)}
-.fund-teaser ul a:hover b{text-decoration:underline;text-decoration-color:var(--ochre);text-decoration-thickness:3px;text-underline-offset:6px}
-.fund-teaser b{font:300 clamp(28px,3.2vw,40px)/1.1 var(--display);color:var(--ink)}
-.fund-teaser span{font-size:15.5px;line-height:1.5}
 /* ---------- Petition: milestones and what happens next ---------- */
 .pet-path{grid-column:1/-1;border-top:2px solid var(--ochre);padding-top:28px;display:grid;gap:36px}
 .pet-ms .pet-h,.pet-next-wrap .pet-h{margin:0 0 6px}
@@ -805,6 +815,7 @@ ol.sources.page-src{columns:1;color:var(--muted)}
 .pet-ticks span:last-child{transform:translateX(-100%)}
 .pet-ticks .off-k{color:var(--cut-text)}
 .pet-legend{margin:0;font-size:14px;color:var(--muted)}
+.pet-cal{margin:14px 0 0}
 .pet-next{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 20px}
 .pet-next li{position:relative;padding-top:26px}
 .pet-next li::before{content:"";position:absolute;top:6px;left:0;right:-20px;border-top:2px solid var(--line-2)}
@@ -819,13 +830,12 @@ ol.sources.page-src{columns:1;color:var(--muted)}
 /* ---------- News: filters, tags and coverage chart ---------- */
 .filters{margin:28px 0 4px}
 .filter-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:1.5px solid var(--line-2);border-radius:var(--r);background:transparent;font:500 15.5px var(--display);color:var(--ink);cursor:pointer;transition:background .15s,color .15s}
-.chip:hover{border-color:var(--ink)}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on-dark)}
-.chip .n{font-weight:400;opacity:.75}
+.filter{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:1.5px solid var(--line-2);border-radius:var(--r);background:transparent;font:500 15.5px var(--display);color:var(--ink);cursor:pointer;transition:background .15s,color .15s}
+.filter:hover{border-color:var(--ink)}
+.filter[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on-dark)}
+.filter .n{font-weight:400;opacity:.75}
 .filters .count{margin:14px 0 0;font:500 16px var(--display);color:var(--ink)}
 .filters .none{margin:8px 0 0}
-.tag{font:500 13px var(--sans);color:var(--ink);border:1px solid var(--line-2);border-radius:var(--r);padding:1px 9px;white-space:nowrap}
 .tag.free{background:var(--up-soft);border-color:transparent;color:var(--up-text)}
 .tag.paid{background:var(--stone);border-color:transparent}
 .cov{margin:36px 0 0}
@@ -879,6 +889,10 @@ ol.sources.page-src{columns:1;color:var(--muted)}
   .wf-bar{left:6%;right:6%}
   .sm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .faq summary{font-size:17.5px}
+  /* The whole chart fits, so the latest weeks show without scrolling. Every second week is labelled. */
+  .cov-chart{gap:0;padding-left:8px;padding-right:8px}.cov-col{flex:1 1 0}
+  .cov-stack i{width:14px}
+  .cov-w{font-size:12px}.cov-col:nth-child(even) .cov-w{visibility:hidden}
   .pet-path{gap:28px}
 }
 
@@ -972,43 +986,6 @@ ol.sources.page-src{columns:1;color:var(--muted)}
 .school-card .more-row{display:block}
 .sp-more{margin:20px 0 0;font-size:15px;color:var(--muted)}
 @media print{.sp-more{font-size:9pt;margin-top:8pt}}
-
-/* ---------- Room kept for what the scripts fill in, so the page doesn't jump while it loads ----------
-   The heights are those of Majura Primary's card and note, the school shown when none is chosen, measured at each width where they change.
-   app.js adds the class "ready" to <html> once it has filled the page in, which lifts these minimums, so a shorter school leaves no gap.
-   tools/qa.js checks that the room still matches the card at fourteen widths, so change them together if the card's content changes. */
-html:not(.ready) .combo-btn{min-height:66px}
-html:not(.ready) .houses{min-height:46px}
-html:not(.ready) .srs-mini{min-height:203px}
-html:not(.ready) .card-band .school-card{min-height:640px}
-@media (max-width:1185px){html:not(.ready) .card-band .school-card{min-height:663px}}
-@media (max-width:1105px){html:not(.ready) .card-band .school-card{min-height:804px}}
-@media (max-width:1045px){html:not(.ready) .card-band .school-card{min-height:758px}}
-@media (max-width:925px){html:not(.ready) .card-band .school-card{min-height:781px}html:not(.ready) .srs-mini{min-height:225px}}
-@media (max-width:900px){
-  html:not(.ready) .card-slot:empty{display:block}
-  html:not(.ready) .card-slot{min-height:767px}
-  html:not(.ready) .srs-mini{min-height:161px}
-}
-@media (max-width:830px){html:not(.ready) .card-slot{min-height:758px}}
-@media (max-width:682px){html:not(.ready) .card-slot{min-height:781px}}
-@media (max-width:672px){html:not(.ready) .card-slot{min-height:804px}}
-@media (max-width:632px){html:not(.ready) .srs-mini{min-height:182px}}
-@media (max-width:628px){html:not(.ready) .card-slot{min-height:850px}}
-@media (max-width:602px){html:not(.ready) .card-slot{min-height:971px}}
-@media (max-width:555px){html:not(.ready) .srs-mini{min-height:203px}}
-@media (max-width:522px){html:not(.ready) .card-slot{min-height:994px}}
-@media (max-width:506px){html:not(.ready) .card-slot{min-height:1018px}}
-@media (max-width:453px){html:not(.ready) .srs-mini{min-height:225px}}
-@media (max-width:434px){html:not(.ready) .card-slot{min-height:1042px}html:not(.ready) .houses{min-height:42px}}
-@media (max-width:430px){html:not(.ready) .card-slot{min-height:1069px}}
-@media (max-width:424px){html:not(.ready) .card-slot{min-height:1091px}html:not(.ready) .houses{min-height:40px}}
-@media (max-width:418px){html:not(.ready) .card-slot{min-height:1114px}}
-@media (max-width:414px){html:not(.ready) .card-slot{min-height:1142px}}
-@media (max-width:352px){html:not(.ready) .card-slot{min-height:1165px}}
-@media (max-width:345px){html:not(.ready) .card-slot{min-height:1216px}html:not(.ready) .houses{min-height:34px}}
-@media (max-width:335px){html:not(.ready) .card-slot{min-height:1291px}html:not(.ready) .srs-mini{min-height:246px}}
-@media (max-width:325px){html:not(.ready) .card-slot{min-height:1362px}html:not(.ready) .houses{min-height:32px}}
 
 /* ---------- "View as a table" under a chart ---------- */
 .tbl-view{margin-top:18px;border-top:var(--hair)}
