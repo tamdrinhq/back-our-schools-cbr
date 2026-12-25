@@ -4,7 +4,7 @@
   "repoUrl": "https://github.com/tamdrinhq/back-our-schools-cbr",
   "checked": "25 December 2026",
   "newsChecked": "25 December 2026",
-  "petition": { "count": 1249, "read": "25 December 2026" },
+  "petition": { "count": 1260, "read": "25 December 2026" },
   "cardsAccessed": "8 Dec 2026",
   "howToChange": "After any change run: npm run build. siteUrl (keep the trailing slash) and repoUrl: the only place the addresses are set; if siteUrl changes, also run npm run cards. checked: when the budget pages (S1, S2) and the funding standard (S41) were last read against the site. newsChecked: when the news links were last checked. petition: the signature count and the date it was read. cardsAccessed: the date printed on the image cards; change it only when you redraw them with npm run cards."
 }

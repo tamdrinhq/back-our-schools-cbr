@@ -23,7 +23,7 @@ One row for each source the site cites, in ID order. The same list, as visitors 
 
 | ID | Type | Source | Used for | Read |
 |----|------|--------|----------|------|
-| S43 | P | [E-petition e-PET-112-26](https://epetitions.parliament.act.gov.au/details/e-pet-112-26), posted 14 Dec 2026, closes 28 Jan 2027 | The four requests, sponsor and signature count (331 on 14 Dec, 882 on 17 Dec, 1,177 on 20 Dec, 1,193 on 21 Dec, 1,203 on 22 Dec, 1,249 on 25 Dec) | 25 Dec 2026 |
+| S43 | P | [E-petition e-PET-112-26](https://epetitions.parliament.act.gov.au/details/e-pet-112-26), posted 14 Dec 2026, closes 28 Jan 2027 | The four requests, sponsor and signature count (331 on 14 Dec, 882 on 17 Dec, 1,177 on 20 Dec, 1,193 on 21 Dec, 1,203 on 22 Dec, 1,260 on 25 Dec) | 25 Dec 2026 |
 | S28 | P | ACT Legislative Assembly, [Petitions](https://www.parliament.act.gov.au/visit-and-learn/learn/resources/tx/petitions) (explainer) | An e-petition is presented on the next sitting day after it closes, with its request and the number of signatures read out | 25 Dec 2026 |
 | S47 | P | ACT Legislative Assembly, [E-petitions information and guidelines](https://epetitions.parliament.act.gov.au/e-petitions-information-and-guidelines.pdf) (PDF) | The minister replies within three months; 500 signatures sends it to a committee | 21 Dec 2026 |
 | S48 | P | ACT Legislative Assembly, [Rules concerning petitions](https://epetitions.parliament.act.gov.au/rules) (standing orders 99A, 99B, 100) | The committee says within 28 days of the reply whether it will inquire | 25 Dec 2026 |

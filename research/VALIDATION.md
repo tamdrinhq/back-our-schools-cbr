@@ -13,7 +13,7 @@ The latest full check only. Earlier reports are in the change history (`git log 
 | Every column for our 23 schools, 2023 to 2027 | S1 and S2, live pages, compared by SHA-256 | Identical |
 | Changes, per-student figures and both ACT-wide ranks | Recalculated by a new, separate script (`tools/build-data.js`) | Every value equal to the old scripts', including the reduction ranks, which had been typed by hand |
 | Funding standard amounts | S41, live page | Unchanged. Final indexation is expected in August 2027 |
-| Petition | S43, live page | 1,249 signatures. Title, sponsor, dates and all four requests match |
+| Petition | S43, live page | 1,260 signatures. Title, sponsor, dates and all four requests match |
 | News, The Canberra Times | All 24 links opened in a browser, which earlier checks couldn't do | Every headline and date matches |
 | News, new stories | Searches of the outlets and the web | None on this topic after 18 December. Two from 23 September had been missed and are added (55 in all) |
 
